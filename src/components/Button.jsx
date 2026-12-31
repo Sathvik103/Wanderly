@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 
 const VARIANTS = {
   primary: 'bg-action text-white hover:bg-navy',
@@ -14,7 +15,7 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: 'min-h-9 px-3.5 py-1.5 text-sm gap-1.5',
+  sm: 'min-h-9 [@media(pointer:coarse)]:min-h-11 px-3.5 py-1.5 text-sm gap-1.5',
   md: 'min-h-11 px-5 py-2.5 text-sm gap-2',
   lg: 'min-h-[52px] px-6 py-3 text-base gap-2.5',
 };
@@ -36,14 +37,16 @@ export default function Button({
   to,
   ...rest
 }) {
-  const classes = `tap group inline-flex items-center justify-center rounded text-center font-semibold leading-tight disabled:pointer-events-none disabled:opacity-50 ${
+  // A label ending in dots means the work is under way, so it always comes with the spinner.
+  const busy = typeof children === 'string' && /(\.\.\.|…)\s*$/.test(children);
+  const classes = `tap group inline-flex items-center justify-center rounded text-center font-semibold leading-tight disabled:pointer-events-none ${busy ? 'disabled:opacity-80' : 'disabled:opacity-50'} ${
     VARIANTS[variant] || VARIANTS.primary
   } ${SIZES[size] || SIZES.md} ${className}`;
   const content = (
     <>
-      {iconLeft && <span className="shrink-0">{iconLeft}</span>}
+      {busy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : iconLeft && <span className="shrink-0">{iconLeft}</span>}
       {children}
-      {iconRight && <span className="arrow-nudge shrink-0">{iconRight}</span>}
+      {!busy && iconRight && <span className="arrow-nudge shrink-0">{iconRight}</span>}
     </>
   );
 

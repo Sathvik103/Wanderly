@@ -1,14 +1,34 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Compass, Search } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import PublicLayout from '../layouts/PublicLayout';
-import DestinationCard from '../components/DestinationCard';
 import EmptyState from '../components/EmptyState';
-import PageHeader from '../components/PageHeader';
+import MonthStage from '../features/explore/MonthStage';
+import PlaceTile from '../features/explore/PlaceTile';
+import PlaceView from '../features/explore/PlaceView';
 import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { POPULAR_DESTINATIONS, TRAVEL_VIBES } from '../data/mockData';
+
+/** Rows of two and three in turn, with the last row stretched to fill the width. */
+function tileSpans(count) {
+  const spans = [];
+  for (let row = 0; spans.length < count; row += 1) {
+    const left = count - spans.length;
+    if (left === 1) spans.push('col-span-2 lg:col-span-12');
+    else if (left === 2 || left === 4) spans.push('lg:col-span-6', 'lg:col-span-6');
+    else if (row % 2) spans.push('lg:col-span-4', 'lg:col-span-4', 'lg:col-span-4');
+    else spans.push(...(row % 4 ? ['lg:col-span-5', 'lg:col-span-7'] : ['lg:col-span-7', 'lg:col-span-5']));
+  }
+  return spans;
+}
+
+/** How wide a tile is drawn, so the browser fetches a photograph that fits it. */
+const sizesOf = (span) => {
+  const columns = Number(span.match(/lg:col-span-(\d+)/)[1]);
+  return `(min-width: 1024px) ${Math.round((columns / 12) * 90)}vw, ${span.startsWith('col-span-2') ? 94 : 47}vw`;
+};
 
 export default function ExplorePage() {
   const navigate = useNavigate();
@@ -16,6 +36,7 @@ export default function ExplorePage() {
   const { invitations } = useTrips();
   const [query, setQuery] = useState('');
   const [selectedVibe, setSelectedVibe] = useState('All');
+  const [opened, setOpened] = useState(null);
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -36,87 +57,60 @@ export default function ExplorePage() {
     });
   }, [query, selectedVibe]);
 
-  const isUnfiltered = !query.trim() && selectedVibe === 'All';
-  const lead = isUnfiltered ? filtered[0] : null;
-  const rest = lead ? filtered.slice(1) : filtered;
-
-  const handleSelectDestination = (destination) => {
+  const open = useCallback((place, poster) => setOpened({ place, poster }), []);
+  const plan = useCallback((destination) => {
     navigate(`/trips/new?destination=${encodeURIComponent(`${destination.name}, ${destination.country}`)}`);
-  };
+  }, [navigate]);
+  const spans = tileSpans(filtered.length);
 
   const Layout = isAuthenticated ? DashboardLayout : PublicLayout;
   const content = (
     <div>
-      <PageHeader
-        title="Explore India"
-        description="Pick a place to start from. Dates, people and budget come next."
-        actions={
-          <div className="relative w-full sm:w-80">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search places or things to do"
-              aria-label="Search destinations"
-              className="h-11 w-full border pl-10 pr-3 text-base sm:text-sm"
-            />
-          </div>
-        }
-      />
+      <MonthStage onOpen={open} onPlan={plan} covered={Boolean(opened)} />
 
-      <div className="flex flex-col gap-3 py-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by travel style">
-          {['All', ...TRAVEL_VIBES].map((vibe) => (
-            <button
-              key={vibe}
-              type="button"
-              aria-pressed={selectedVibe === vibe}
-              onClick={() => setSelectedVibe(vibe)}
-              className={`tap min-h-10 shrink-0 rounded border px-3.5 text-sm font-medium ${
-                selectedVibe === vibe
-                  ? 'border-navy bg-navy text-white'
-                  : 'border-slate-300 bg-white text-ink hover:border-navy'
-              }`}
-            >
-              {vibe}
-            </button>
-          ))}
+      <div className="mt-12 flex flex-col gap-5 sm:mt-16 lg:flex-row lg:items-end lg:justify-between">
+        <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1] tracking-[-0.04em]">Or pick a mood</h2>
+        <div className="relative w-full lg:w-96">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Beach, rafting, forts" aria-label="Search destinations" className="field pl-12" />
         </div>
-        <p aria-live="polite" className="tnum shrink-0 text-sm text-muted">
-          {filtered.length} of {POPULAR_DESTINATIONS.length} places
-        </p>
       </div>
+      <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by travel style">
+        {['All', ...TRAVEL_VIBES].map((vibe) => (
+          <button
+            key={vibe}
+            type="button"
+            aria-pressed={selectedVibe === vibe}
+            onClick={() => setSelectedVibe(vibe)}
+            className={`tap min-h-11 shrink-0 rounded-xl px-4 text-base font-medium ${selectedVibe === vibe ? 'bg-action text-white' : 'bg-white text-ink hover:bg-pale'}`}
+          >
+            {vibe}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="sr-only">{filtered.length} of {POPULAR_DESTINATIONS.length} places</p>
 
       {filtered.length === 0 ? (
-        <EmptyState
-          icon={Compass}
-          title="No places match"
-          description="Try a different search or travel style."
-          actionLabel="Clear search and filters"
-          onAction={() => {
-            setQuery('');
-            setSelectedVibe('All');
-          }}
-        />
+        <div className="mt-8">
+          <EmptyState
+            icon={Compass}
+            title="No places match"
+            description="Try a different search or travel style."
+            actionLabel="Clear search and filters"
+            onAction={() => {
+              setQuery('');
+              setSelectedVibe('All');
+            }}
+          />
+        </div>
       ) : (
-        <div key={selectedVibe} className="tab-enter">
-          {lead && (
-            <div className="mb-12 mt-2">
-              <DestinationCard destination={lead} onSelect={handleSelectDestination} featured />
-            </div>
-          )}
-          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {rest.map((destination) => (
-              <DestinationCard
-                key={destination.id}
-                destination={destination}
-                onSelect={handleSelectDestination}
-              />
-            ))}
-          </div>
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:gap-5">
+          {filtered.map((destination, index) => (
+            <PlaceTile key={destination.id} place={destination} onOpen={open} onPlan={plan} className={spans[index]} sizes={sizesOf(spans[index])} />
+          ))}
         </div>
       )}
+      {opened && <PlaceView key={opened.place.id} place={opened.place} poster={opened.poster} onClose={() => setOpened(null)} onPlan={plan} />}
     </div>
   );
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Calendar, MapPin, CheckCircle2, Mail } from 'lucide-react';
+import Loader from '../components/Loader';
 import PublicLayout from '../layouts/PublicLayout';
 import Button from '../components/Button';
 import WanderlyLogo from '../assets/WanderlyLogo';
@@ -75,7 +76,7 @@ export default function InvitationAcceptPage() {
           <div className="mb-6 flex justify-center"><WanderlyLogo showTagline /></div>
 
           {authLoading ? (
-            <div className="flex justify-center py-8"><div className="h-8 w-8 animate-spin rounded-full border-2 border-action border-t-transparent" /></div>
+            <Loader compact title="One moment" />
           ) : !isAuthenticated ? (
             <div className="text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded bg-action/10 text-action"><Mail className="h-7 w-7" /></div>
@@ -87,10 +88,7 @@ export default function InvitationAcceptPage() {
               </div>
             </div>
           ) : isLoading ? (
-            <div className="flex flex-col items-center gap-3 py-8">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-action border-t-transparent" />
-              <p className="text-sm text-muted">Checking your invitation...</p>
-            </div>
+            <Loader compact title="Opening your invitation" />
           ) : error ? (
             <div className="text-center">
               <h1 className="text-2xl font-bold text-ink">Invitation unavailable</h1>

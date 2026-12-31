@@ -18,6 +18,7 @@ import {
   TrainFront,
 } from 'lucide-react';
 import Button from '../../components/Button';
+import Loader from '../../components/Loader';
 import EmptyState from '../../components/EmptyState';
 import SectionHead from '../../components/SectionHead';
 import { tripService } from '../../services/tripService';
@@ -858,7 +859,7 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
             <label className="space-y-1">
               <span className="field-label">Passengers sharing</span>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 min="1"
                 value={vehicleForm.passengers}
                 onChange={(e) => setVehicleForm((p) => ({ ...p, passengers: e.target.value }))}
@@ -870,7 +871,7 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
                 Mileage (km/{FUEL_PRESETS[vehicleForm.fuelType]?.unit || 'L'})
               </span>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.5"
                 min="1"
                 value={vehicleForm.mileage}
@@ -883,7 +884,7 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
                 Fuel price (₹/{FUEL_PRESETS[vehicleForm.fuelType]?.unit || 'L'})
               </span>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 min="0"
                 value={vehicleForm.fuelPriceINR}
                 onChange={(e) => setVehicleForm((p) => ({ ...p, fuelPriceINR: e.target.value }))}
@@ -893,7 +894,7 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
             <label className="space-y-1">
               <span className="field-label">Toll charges (optional ₹)</span>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 min="0"
                 placeholder="Unavailable / Auto"
                 value={vehicleForm.tollChargesINR}
@@ -904,7 +905,7 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
             <label className="space-y-1">
               <span className="field-label">Parking / permit (₹)</span>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 min="0"
                 value={vehicleForm.otherCostsINR}
                 onChange={(e) => setVehicleForm((p) => ({ ...p, otherCostsINR: e.target.value }))}
@@ -921,10 +922,7 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
 
       {/* Results Area */}
       {loading && !isReady ? (
-        <div role="status" className="max-w-sm py-8">
-          <p className="mb-3 text-base font-medium">Looking up trains, buses and roads</p>
-          <div className="line-loader" />
-        </div>
+        <Loader compact title="Looking up trains, buses and roads" className="min-h-64" />
       ) : (
         <div key={activeDirection} className="tab-enter space-y-5">
           {filteredOptions.length === 0 ? (

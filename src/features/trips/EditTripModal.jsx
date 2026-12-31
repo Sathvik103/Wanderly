@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
+import DateField from '../../components/DateField';
+import Stepper from '../../components/Stepper';
 import Modal from '../../components/Modal';
 import Button from '../../components/Button';
 import BudgetSelector, { MAX_BUDGET } from '../../components/BudgetSelector';
@@ -78,7 +80,7 @@ export default function EditTripModal({
       return 'Destination is required and must be 120 characters or fewer.';
     }
     if (!cleanStart || cleanStart.length > 120) {
-      return 'Starting location is required and must be 120 characters or fewer.';
+      return 'Leaving from is required and must be 120 characters or fewer.';
     }
     if (!form.startDate || !form.endDate) {
       return 'Start and end dates are required.';
@@ -144,8 +146,7 @@ export default function EditTripModal({
       isOpen={isOpen}
       onClose={() => !busy && onClose()}
       title="Edit trip details"
-      subtitle="Update destination, travel dates, group size, budget, or trip notes."
-      size="lg"
+            size="lg"
     >
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -179,7 +180,7 @@ export default function EditTripModal({
 
           <div>
             <label htmlFor="edit-trip-starting" className="field-label">
-              Starting location
+              Leaving from
             </label>
             <input
               id="edit-trip-starting"
@@ -192,59 +193,19 @@ export default function EditTripModal({
           </div>
 
           <div>
-            <label htmlFor="edit-trip-start" className="field-label">
-              Start date
-            </label>
-            <input
-              id="edit-trip-start"
-              type="date"
-              min={getUtcTodayIsoDate()}
-              value={form.startDate}
-              onChange={(e) => setForm((prev) => ({
-                ...prev,
-                startDate: e.target.value,
-                endDate: prev.endDate < e.target.value ? e.target.value : prev.endDate,
-              }))}
-              className="field"
-            />
+            <p className="field-label">When</p>
+            <DateField compact start={form.startDate} end={form.endDate} min={getUtcTodayIsoDate()} onChange={(startDate, endDate) => setForm((prev) => ({ ...prev, startDate, endDate }))} />
           </div>
 
           <div>
-            <label htmlFor="edit-trip-end" className="field-label">
-              End date
-            </label>
-            <input
-              id="edit-trip-end"
-              type="date"
-              min={form.startDate || undefined}
-              value={form.endDate}
-              onChange={(e) => setForm((prev) => ({ ...prev, endDate: e.target.value }))}
-              className="field"
-            />
+            <label htmlFor="edit-trip-members" className="field-label">Travellers, at least the {acceptedCount} already in</label>
+            <Stepper id="edit-trip-members" label="travellers" large min={acceptedCount} value={form.expectedMembers} onChange={(expectedMembers) => setForm((prev) => ({ ...prev, expectedMembers }))} />
           </div>
 
-          <div>
-            <label htmlFor="edit-trip-members" className="field-label">
-              Number of travellers
-            </label>
-            <input
-              id="edit-trip-members"
-              type="number"
-              min={acceptedCount}
-              max={30}
-              value={form.expectedMembers}
-              onChange={(e) => setForm((prev) => ({ ...prev, expectedMembers: e.target.value }))}
-              className="field"
-            />
-            <p className="mt-1 text-xs text-muted">
-              Minimum {acceptedCount} (accepted trip members are never removed).
-            </p>
-          </div>
-
-          <div>
+          <div className="sm:col-span-2">
             <BudgetSelector
               id="edit-trip-budget"
-              label="Organizer / default budget per Person"
+              label="Budget each"
               value={form.budgetPerPerson}
               onChange={(value) => setForm((prev) => ({ ...prev, budgetPerPerson: value }))}
             />
@@ -252,7 +213,7 @@ export default function EditTripModal({
 
           <div className="sm:col-span-2">
             <label htmlFor="edit-trip-description" className="field-label">
-              Trip description & notes
+              Notes for the group
             </label>
             <textarea
               id="edit-trip-description"

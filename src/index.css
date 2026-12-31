@@ -49,14 +49,10 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
   body {
     min-width: 320px;
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
     background-color: var(--paper);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -64,7 +60,7 @@
   }
 
   #root {
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   h1,
@@ -149,11 +145,87 @@
 
   /* Text field, select, textarea. 16px on phones so iOS does not zoom. */
   .field {
-    @apply block min-h-11 w-full border px-3.5 py-2.5 text-base text-ink sm:text-sm;
+    @apply block min-h-[3.25rem] w-full rounded-xl border-0 bg-white px-4 py-3 text-base text-ink;
+    box-shadow: inset 0 0 0 1px #b9cbdd;
+  }
+
+  .field:hover {
+    box-shadow: inset 0 0 0 1px #7f9bb8;
+  }
+
+  .field:focus {
+    box-shadow: inset 0 0 0 2px var(--action);
+  }
+
+  select.field {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23586A81' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.9rem center;
+    background-repeat: no-repeat;
+    background-size: 1.15rem;
+  }
+
+  /* The answer to a page's main question. */
+  .line-field {
+    @apply block w-full rounded-none border-0 border-b-2 border-slate-300 bg-transparent px-0 pb-3 pt-1 font-semibold tracking-[-0.03em] text-ink;
+    font-size: clamp(1.5rem, 3.4vw, 2.35rem);
+  }
+
+  .line-field:focus {
+    border-color: var(--action) !important;
+    box-shadow: none !important;
+  }
+
+  .number-plain {
+    appearance: textfield;
+  }
+
+  .number-plain::-webkit-inner-spin-button,
+  .number-plain::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .slide {
+    height: 2.75rem;
+    appearance: none;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--action) var(--at), var(--line) var(--at)) center / 100% 6px no-repeat;
+  }
+
+  .slide::-webkit-slider-thumb {
+    width: 30px;
+    height: 30px;
+    appearance: none;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--action);
+    box-shadow: 0 3px 12px rgba(15, 33, 56, 0.35);
+  }
+
+  .slide::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--action);
+    box-shadow: 0 3px 12px rgba(15, 33, 56, 0.35);
+  }
+
+  .ticket {
+    filter: drop-shadow(0 18px 26px rgba(18, 59, 99, 0.16));
+  }
+
+  /* Two bites and a dotted line where it would tear. */
+  .ticket-stub {
+    border-top: 2px dashed #b9cde0;
+    -webkit-mask: radial-gradient(circle 12px at 0 0, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 0, transparent 98%, #000) 100% 0 / 51% 100% no-repeat;
+    mask: radial-gradient(circle 12px at 0 0, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 0, transparent 98%, #000) 100% 0 / 51% 100% no-repeat;
   }
 
   .field-label {
-    @apply mb-1.5 block text-sm font-semibold text-ink;
+    @apply mb-2 block text-base font-semibold text-ink;
   }
 
   /* Text link that draws its underline from the left. */
@@ -164,7 +236,7 @@
 
   .tap {
     transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease,
-      color 150ms ease;
+      color 150ms ease, box-shadow 200ms ease, opacity 200ms ease;
   }
 
   .tap:active:not(:disabled) {
@@ -179,11 +251,11 @@
   }
 
   .photo-zoom {
-    transition: transform 600ms var(--ease-out);
+    transition: transform 900ms cubic-bezier(0.22, 0.7, 0.3, 1);
   }
 
   .group:hover .photo-zoom {
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 
   .arrow-nudge {
@@ -206,9 +278,64 @@
 
 /* ---------------------------------------------------------------- Motion */
 
-/* Page content: one short settle when a route opens. */
-.page-enter {
-  animation: rise 320ms var(--ease-out) both;
+/* Page to page: the new page dissolves in over the old one. The header holds still. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: fade 420ms ease both;
+  mix-blend-mode: normal;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+.nav-mark {
+  view-transition-name: nav-mark;
+}
+
+/* Shown only when there is really something to wait for. */
+.loader-in {
+  animation: fade 260ms ease 80ms both;
+}
+
+.day-words {
+  animation: day-words 900ms var(--ease-out) both;
+}
+
+@keyframes day-words {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The text under a step opens and closes with the choice. */
+.step-text {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 320ms var(--ease-in-out), opacity 220ms ease;
+}
+
+.step-text.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.rise-in {
+  animation: rise 460ms var(--ease-out) var(--d, 0ms) both;
 }
 
 @keyframes rise {
@@ -512,20 +639,34 @@
   .hero-sky {
     --peak: 33svh;
   }
+}
 
-  .deck-name {
-    font-size: 0.875rem;
-  }
+/* The cards wait until the mountain has settled, then fade in where they stand. */
+.hero-cards {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 1200ms ease, transform 1400ms var(--ease-out);
+}
+
+.hero-cards[data-in] {
+  opacity: 1;
+  transform: none;
 }
 
 /* The cards take whatever height is left between the headline and the booking bar. */
 .deck {
-  --deck-h: clamp(7.5rem, calc(100svh - var(--peak) - 7vw - 280px), 11.5rem);
+  --deck-h: clamp(7rem, 15svh, 7.75rem);
   --deck-shift: calc(var(--deck-h) * 0.87);
   height: var(--deck-h);
-  width: calc(var(--deck-h) * 0.75);
+  width: calc(var(--deck-h) * 0.88);
   transform-style: preserve-3d;
   will-change: transform;
+}
+
+@media (max-width: 639px) {
+  .deck-name {
+    font-size: 0.8125rem;
+  }
 }
 
 @media (min-width: 640px) {
@@ -533,6 +674,7 @@
     --bar: 200px;
     --deck-h: clamp(9rem, calc(68svh - min(6.8vw, 15svh) - var(--bar) - 96px), 20rem);
     --deck-shift: var(--deck-h);
+    width: calc(var(--deck-h) * 0.75);
     margin-right: calc(var(--deck-h) * 0.35);
   }
 
@@ -547,9 +689,22 @@
   }
 }
 
+/* 1 for the front card. Cards behind it only show where they stick out, so what comes
+   through the front card is the mountain and not the next photograph. */
+@property --under {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 .deck-card {
-  box-shadow: 0 2px 6px rgba(15, 33, 56, 0.16), 0 30px 60px -20px rgba(15, 33, 56, 0.6);
-  transition: transform 620ms var(--ease-out), opacity 360ms ease;
+  --under: 1;
+  box-shadow: 0 2px 6px rgba(15, 33, 56, 0.12), 0 24px 48px -22px rgba(15, 33, 56, 0.5);
+  transition: transform 1100ms cubic-bezier(0.45, 0.05, 0.25, 1), opacity 900ms ease, --under 900ms ease;
+}
+
+.deck-photo {
+  mask-image: linear-gradient(to right, rgb(0 0 0 / var(--under)) 58%, #000 80%), linear-gradient(to top, rgb(0 0 0 / var(--under)) 84%, #000 95%);
 }
 
 .drift {
@@ -569,6 +724,41 @@
   }
 }
 
+.panel-swap {
+  animation: fade 420ms ease both;
+}
+
+/* Panels hung on a field. */
+.pop {
+  transform-origin: 20% 0;
+  animation: pop 200ms var(--ease-out);
+}
+
+.pop[data-up] {
+  transform-origin: 20% 100%;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+}
+
+.sheet-up {
+  animation: sheet-up 380ms var(--ease-drawer);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.sheet-scrim {
+  animation: fade 220ms ease;
+}
+
 .peak-scene {
   container-type: size;
   background: linear-gradient(180deg, #1f558f 0%, #3a7dbf 34%, #a3caee 64%);
@@ -585,11 +775,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .lift {
-    transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+    transition: transform 360ms var(--ease-out), box-shadow 360ms var(--ease-out);
   }
 
   .lift:hover {
-    transform: translateY(-5px);
+    transform: translateY(-3px);
     box-shadow: 0 2px 6px rgba(15, 33, 56, 0.08), 0 30px 54px -22px rgba(15, 33, 56, 0.4);
   }
 }
@@ -685,7 +875,7 @@
 }
 
 .photo-drift {
-  animation: photo-drift 12s linear both;
+  animation: photo-drift 16s cubic-bezier(0.2, 0.5, 0.4, 1) both;
 }
 
 @keyframes photo-drift {
@@ -695,15 +885,6 @@
   to {
     transform: scale(1.1);
   }
-}
-
-/* A deck of cards that deals the front one off the bottom. */
-.deal {
-  transition: transform 520ms var(--ease-drawer), opacity 300ms ease;
-}
-
-.deal-shade {
-  transition: opacity 420ms ease;
 }
 
 .reel {
@@ -782,5 +963,288 @@
   .photo-viewer,
   .print-hide {
     display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------ Explore, stories */
+.place-view::backdrop {
+  background: rgba(15, 33, 56, 0.72);
+}
+
+.place-view[open],
+.place-view[open]::backdrop {
+  animation: fade 260ms ease both;
+}
+
+/* Photographs left on a table. */
+.prints {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+
+.print {
+  grid-row: 1;
+  grid-column: 1 / span 8;
+  align-self: start;
+  padding: 0.6rem 0.6rem 0.75rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(15, 33, 56, 0.1), 0 24px 44px -24px rgba(15, 33, 56, 0.5);
+  rotate: -3deg;
+}
+
+.print:nth-child(2) {
+  grid-column: 5 / span 8;
+  margin-top: 24%;
+  rotate: 2.5deg;
+}
+
+.print:nth-child(3) {
+  grid-column: 2 / span 8;
+  margin-top: 56%;
+  rotate: -1deg;
+}
+
+/* The trip card on Create a trip. */
+.trip-card {
+  perspective: 1400px;
+}
+
+.trip-card-body {
+  box-shadow: 0 3px 8px rgba(15, 33, 56, 0.12), 0 36px 60px -32px rgba(15, 33, 56, 0.6);
+  transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+  transition: transform 500ms var(--ease-out);
+}
+
+.trip-card-light {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.2), transparent 38%);
+  opacity: 0;
+  transform: translate(calc(var(--light-x, 0%) / 2), calc(var(--light-y, 0%) / 2));
+  transition: opacity 400ms ease, transform 300ms var(--ease-out);
+}
+
+.trip-card[data-lit] .trip-card-light {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------ Photographs loading */
+.photo-wait {
+  background: rgba(120, 184, 237, 0.34);
+  animation: photo-wait 900ms ease-in-out infinite alternate;
+}
+
+/* Only opacity moves, so a page full of waiting photographs still scrolls smoothly. */
+@keyframes photo-wait {
+  from {
+    opacity: 0.4;
+  }
+}
+
+.photo-arrive {
+  animation: photo-arrive 520ms ease;
+}
+
+.photo-drift.photo-arrive {
+  animation: photo-drift 16s cubic-bezier(0.2, 0.5, 0.4, 1) both, photo-arrive 520ms ease;
+}
+
+@keyframes photo-arrive {
+  from {
+    opacity: 0.2;
+  }
+}
+
+/* ------------------------------------------------------------ Places */
+.tile-plan {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: flex;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: opacity 200ms ease, transform 200ms var(--ease-out), background-color 150ms ease;
+}
+
+.tile-plan-text {
+  display: none;
+}
+
+.tile-plan:active {
+  transform: scale(0.97);
+}
+
+.tile-plan:focus-visible {
+  outline-color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile-plan {
+    top: 1.1rem;
+    right: 1.1rem;
+    padding: 0 1rem 0 1.15rem;
+    border-radius: 0.6rem;
+  }
+
+  .tile-plan-text {
+    display: inline;
+  }
+
+  .place-tile:not(:hover, :focus-within) .tile-plan {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  .tile-plan:hover {
+    background: var(--pale);
+  }
+}
+
+/* ------------------------------------------------------------ The travel year */
+.year-tile {
+  position: relative;
+  flex: 1 0 6.25rem;
+  height: 9.5rem;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: var(--pale);
+  color: var(--ink);
+  text-align: left;
+  transition: flex-grow 420ms var(--ease-drawer), flex-basis 420ms var(--ease-drawer);
+}
+
+.year-tile.is-own {
+  flex-grow: 1.5;
+}
+
+.year-tile[aria-pressed='true'] {
+  flex: 3.6 0 12rem;
+}
+
+.year-tile-shade,
+.year-tile-veil {
+  position: absolute;
+  inset: 0;
+  transition: opacity 320ms ease;
+}
+
+.year-tile-shade {
+  background: linear-gradient(180deg, transparent 35%, rgba(15, 33, 56, 0.88));
+}
+
+/* An idea has no dark foot until it is chosen, so its pale colours stay clean. */
+.year-tile:not(.is-own, [aria-pressed='true']) .year-tile-shade {
+  opacity: 0;
+}
+
+.year-tile-veil {
+  background: linear-gradient(180deg, rgba(220, 238, 255, 0.55), rgba(237, 245, 253, 0.93) 78%);
+}
+
+.year-tile-words {
+  position: absolute;
+  inset: auto 0.7rem 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: color 320ms ease;
+}
+
+.year-tile-name {
+  display: -webkit-box;
+  width: 10.5rem;
+  margin-bottom: 0.3rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1.3rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.year-tile.is-own,
+.year-tile[aria-pressed='true'] {
+  color: #fff;
+}
+
+.year-tile[aria-pressed='true'] .year-tile-veil {
+  opacity: 0;
+}
+
+.year-tile[aria-pressed='true'] .year-tile-name {
+  opacity: 1;
+  transition: opacity 260ms ease 160ms;
+}
+
+@media (min-width: 1024px) {
+  .year-tile {
+    flex-basis: 0;
+    height: 12rem;
+  }
+
+  .year-tile[aria-pressed='true'] {
+    flex-basis: 0;
+    min-width: 12rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .year-tile:hover {
+    color: #fff;
+  }
+
+  .year-tile:hover .year-tile-veil {
+    opacity: 0;
+  }
+
+  .year-tile:not(.is-own, [aria-pressed='true']):hover .year-tile-shade {
+    opacity: 1;
+  }
+
+  .print {
+    transition: rotate 420ms var(--ease-out), translate 420ms var(--ease-out);
+  }
+
+  .print:hover {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+}
+
+/* ------------------------------------------------------------ Phones */
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.section-rail {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* A held finger should press a control, not select its label. Words people copy stay selectable. */
+button,
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The skip button steps back while a phone reader is on the move, so it never sits on the words. */
+@media (max-width: 1439px) {
+  .section-rail {
+    transition: opacity 220ms ease, transform 220ms var(--ease-out);
+  }
+
+  .section-rail[data-away] {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
   }
 }

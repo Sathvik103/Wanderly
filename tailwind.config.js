@@ -20,6 +20,8 @@ const blueScale = {
 };
 
 export default {
+  // Touch screens fake a hover on tap and leave it on, so hover styles are for a mouse only.
+  future: { hoverOnlyWhenSupported: true },
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {

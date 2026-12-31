@@ -81,8 +81,8 @@ export default function DashboardLayout({
     'flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-medium text-ink transition-colors hover:bg-wash';
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-paper text-ink overflow-x-clip">
-      <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <div className="min-h-[100dvh] overflow-x-clip bg-paper text-ink">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-white">
         <div className="frame flex h-[4.5rem] items-stretch justify-between gap-4">
           <Link to="/" aria-label="Wanderly home" className="flex shrink-0 items-center">
             <WanderlyLogo compact />
@@ -96,13 +96,14 @@ export default function DashboardLayout({
                   key={item.id}
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center border-b-2 border-t-2 border-t-transparent text-[15px] transition-colors hover:text-action ${
+                  className={`relative flex items-center text-[15px] transition-colors hover:text-action ${
                     active
-                      ? 'border-b-action font-semibold text-ink'
-                      : 'border-b-transparent font-medium text-muted'
+                      ? 'font-semibold text-ink'
+                      : 'font-medium text-muted'
                   }`}
                 >
                   {item.label}
+                  {active && <span aria-hidden="true" className="nav-mark absolute inset-x-0 bottom-0 h-0.5 bg-action" />}
                 </Link>
               );
             })}
@@ -114,7 +115,7 @@ export default function DashboardLayout({
               size="sm"
               aria-label="New trip"
               iconLeft={<Plus className="h-4 w-4" strokeWidth={2.25} />}
-              className="max-sm:h-10 max-sm:w-10 max-sm:!px-0"
+              className="max-sm:h-11 max-sm:w-11 max-sm:!px-0 max-[359px]:hidden"
             >
               <span className="hidden sm:inline">New trip</span>
             </Button>
@@ -223,7 +224,7 @@ export default function DashboardLayout({
         )}
       </header>
 
-      <main className="frame page-enter pb-20 pt-6 sm:pt-10">{children}</main>
+      <main className="frame pb-20 pt-6 sm:pt-10">{children}</main>
 
       <LogoutConfirmModal
         isOpen={logoutConfirmOpen}

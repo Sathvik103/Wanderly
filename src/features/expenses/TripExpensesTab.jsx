@@ -4,6 +4,7 @@ import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import MemberAvatar from '../../components/MemberAvatar';
 import Modal from '../../components/Modal';
+import OptionTiles from '../../components/OptionTiles';
 import { categoryOf } from '../../components/category';
 import Ledger from './Ledger';
 import SpendByCategory from './SpendByCategory';
@@ -17,6 +18,28 @@ import { formatCurrency } from '../../utils/formatters';
 import { getGroupPreferences } from '../../utils/preferences';
 import { getMyMoney } from '../../utils/tripInsights';
 
+
+/** The group as faces to press. */
+function PeoplePick({ label, members, chosen, onPick }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-x-4 gap-y-3">
+      {members.map((member) => {
+        const on = chosen.includes(member.id);
+        return (
+          <button key={member.id} type="button" aria-pressed={on} onClick={() => onPick(member.id)} className="tap flex w-16 flex-col items-center gap-2 text-[15px]">
+            <span
+              style={{ backgroundColor: member.avatarColor || '#3072B5' }}
+              className={`flex h-14 w-14 items-center justify-center rounded-full text-lg font-bold text-white transition-[box-shadow,opacity] duration-200 ${on ? 'shadow-[0_0_0_3px_#fff,0_0_0_6px_#3072B5]' : 'opacity-45'}`}
+            >
+              {member.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}
+            </span>
+            <span className={`w-full truncate text-center ${on ? 'font-bold' : 'text-muted'}`}>{member.name.split(' ')[0]}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function TripExpensesTab({ trip, readOnly = false }) {
   const { addExpense, updateExpense, deleteExpense } = useTrips();
@@ -254,139 +277,70 @@ export default function TripExpensesTab({ trip, readOnly = false }) {
           onClose={() => !saving && setModalOpen(false)}
           title={
             editingExpenseId
-              ? 'Edit group expense'
-              : 'Add group expense'
+              ? 'Edit expense'
+              : 'New expense'
           }
-          subtitle="Everyone you pick below shares it equally."
-        >
-          <form onSubmit={handleSaveExpense} className="space-y-4">
-            <div>
-              <label className="field-label">
-                Expense title
-              </label>
-
+                  >
+          <form onSubmit={handleSaveExpense} className="space-y-6">
+            <label className="flex items-baseline gap-1 border-b-2 border-line pb-2 text-[clamp(3rem,12vw,4.25rem)] font-bold leading-none tracking-[-0.05em] text-navy focus-within:border-action">
+              <span className="sr-only">Amount in rupees</span>
+              <span aria-hidden="true">₹</span>
               <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputMode="decimal"
+                value={form.amount}
+                onChange={(e) => {
+                  setForm({ ...form, amount: e.target.value });
+                  setError('');
+                }}
+                placeholder="0"
+                className="number-plain min-w-0 flex-1 border-0 !bg-transparent p-0 !shadow-none [font:inherit] [letter-spacing:inherit]"
+              />
+            </label>
+
+            <div>
+              <label htmlFor="expense-title" className="field-label">What was it for?</label>
+              <input
+                id="expense-title"
                 type="text"
                 value={form.title}
                 onChange={(e) => {
                   setForm({ ...form, title: e.target.value });
                   setError('');
                 }}
-                placeholder="e.g., Dinner by the lake"
+                placeholder="Dinner by the lake"
                 className="field"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="field-label">
-                  Amount (₹)
-                </label>
+            <OptionTiles
+              label="Category"
+              columns="grid-cols-2 sm:grid-cols-3"
+              options={EXPENSE_CATEGORIES.map((name) => ({ value: name, label: categoryOf(name).short, icon: categoryOf(name).icon }))}
+              value={form.category}
+              onChange={(category) => setForm({ ...form, category })}
+            />
 
-                <input
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={form.amount}
-                  onChange={(e) => {
-                    setForm({ ...form, amount: e.target.value });
-                    setError('');
-                  }}
-                  placeholder="1200"
-                  className="field"
-                />
-              </div>
-
-              <div>
-                <label className="field-label">
-                  Category
-                </label>
-
-                <select
-                  value={form.category}
-                  onChange={(e) =>
-                    setForm({ ...form, category: e.target.value })
-                  }
-                  className="field"
-                >
-                  {EXPENSE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="field-label">
-                  Paid by
-                </label>
-
-                <select
-                  value={form.paidById}
-                  onChange={(e) =>
-                    setForm({ ...form, paidById: e.target.value })
-                  }
-                  className="field"
-                >
-                  {trip.members.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="field-label">
-                  Date
-                </label>
-
-                <input
-                  type="date"
-                  value={form.date}
-                  onChange={(e) =>
-                    setForm({ ...form, date: e.target.value })
-                  }
-                  className="field"
-                />
-              </div>
+            <div>
+              <p className="field-label">Who paid?</p>
+              <PeoplePick label="Paid by" members={trip.members} chosen={[form.paidById]} onPick={(id) => setForm({ ...form, paidById: id })} />
             </div>
 
             <div>
-              <label className="field-label mb-2">
-                Split equally among
-              </label>
+              <p className="field-label flex justify-between gap-3">
+                Split between
+                {Number(form.amount) > 0 && form.splitAmongIds.length > 0 && (
+                  <span className="tnum font-medium text-muted">{formatCurrency(Number(form.amount) / form.splitAmongIds.length)} each</span>
+                )}
+              </p>
+              <PeoplePick label="Split between" members={trip.members} chosen={form.splitAmongIds} onPick={toggleSplitMember} />
+            </div>
 
-              <div className="flex flex-wrap gap-2">
-                {trip.members.map((m) => {
-                  const checked = form.splitAmongIds.includes(m.id);
-
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      aria-pressed={checked}
-                      onClick={() => toggleSplitMember(m.id)}
-                      className={`inline-flex items-center tap min-h-11 gap-2 rounded px-3.5 text-[15px] font-medium ${
-                        checked
-                          ? 'bg-action text-white'
-                          : 'bg-wash text-muted'
-                      }`}
-                    >
-                      <MemberAvatar
-                        name={m.name}
-                        color={m.avatarColor}
-                        size="xs"
-                      />
-
-                      {m.name.split(' ')[0]}
-                    </button>
-                  );
-                })}
-              </div>
+            <div>
+              <label htmlFor="expense-date" className="field-label">When</label>
+              <input id="expense-date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="field" />
             </div>
 
             {error && (

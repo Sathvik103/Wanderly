@@ -5,6 +5,7 @@ import AuthFormShell from '../features/auth/AuthFormShell';
 import Button from '../components/Button';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { IS_DEMO } from '../services/apiClient';
+import Loader from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { validateLogin } from '../utils/validators';
@@ -26,11 +27,7 @@ export default function LoginPage() {
     : '/dashboard';
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-paper text-ink">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-action border-t-transparent" />
-      </div>
-    );
+    return <main><Loader full title="One moment" /></main>;
   }
 
   if (isAuthenticated) {
@@ -143,7 +140,7 @@ export default function LoginPage() {
         )}
 
         <div>
-          <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-ink">
+          <label htmlFor="login-email" className="field-label">
             Email
           </label>
           <div className="relative">
@@ -159,7 +156,7 @@ export default function LoginPage() {
                 setSubmitError('');
               }}
               placeholder="Enter your email"
-              className="h-12 w-full border pl-11 pr-4 text-base text-ink"
+              className="field pl-11"
             />
           </div>
           {errors.email && <p className="mt-1.5 text-sm text-rose-700">{errors.email}</p>}
@@ -184,7 +181,7 @@ export default function LoginPage() {
                 setSubmitError('');
               }}
               placeholder="Enter your password"
-              className="h-12 w-full border pl-11 pr-12 text-base text-ink"
+              className="field pl-11 pr-12"
             />
             <button
               type="button"

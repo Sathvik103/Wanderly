@@ -4,10 +4,12 @@ import { Receipt, Search } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import SmartImage from '../components/SmartImage';
 import { categoryOf } from '../components/category';
+import Loader from '../components/Loader';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Ledger from '../features/expenses/Ledger';
 import PeopleBalances from '../features/expenses/PeopleBalances';
 import SpendByCategory from '../features/expenses/SpendByCategory';
+import TravelStory from '../features/trips/TravelStory';
 import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { formatCurrency } from '../utils/formatters';
@@ -81,10 +83,7 @@ export default function ExpensesPage() {
       {tripsError && <p role="alert" className="mb-6 rounded bg-rose-50 px-4 py-3 text-sm text-rose-700">{tripsError}</p>}
 
       {tripsLoading && !tripsInitialized ? (
-        <div role="status" className="max-w-sm py-16">
-          <p className="mb-3 text-base font-medium">Adding it all up</p>
-          <div className="line-loader" />
-        </div>
+        <Loader title="Adding it all up" />
       ) : !spending.length ? (
         <EmptyState
           icon={Receipt}
@@ -105,6 +104,8 @@ export default function ExpensesPage() {
             </div>
             {people.length > 0 && <PeopleBalances people={people} light />}
           </section>
+
+          <TravelStory trips={trips} user={user} />
 
           <section>
             <h2 className={heading}>What each trip cost</h2>

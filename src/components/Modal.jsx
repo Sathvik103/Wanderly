@@ -99,23 +99,23 @@ export default function Modal({ isOpen, onClose, title, subtitle, children, size
         }`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-5 sm:px-7">
+        <div className="flex shrink-0 items-start justify-between gap-4 px-5 pt-6 sm:px-8 sm:pt-7">
           <div>
-            <h3 id="modal-title" className="text-xl font-bold text-ink">
+            <h3 id="modal-title" className="text-[1.75rem] font-bold leading-tight tracking-[-0.035em] text-ink">
               {content.title}
             </h3>
-            {content.subtitle && <p className="mt-1 text-sm text-muted">{content.subtitle}</p>}
+            {content.subtitle && <p className="mt-1.5 text-base text-muted">{content.subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="tap -mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded text-muted hover:bg-wash hover:text-ink"
+            className="tap -mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded text-muted hover:bg-wash hover:text-ink"
             aria-label="Close dialog"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6">
+        <div className="overflow-y-auto overscroll-contain px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-8 sm:pb-8">
           {content.children}
         </div>
       </div>

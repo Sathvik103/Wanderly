@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Plus, ThumbsDown, ThumbsUp } from 'lucide-react';
 import SectionHead from '../../components/SectionHead';
 import Button from '../../components/Button';
+import OptionTiles from '../../components/OptionTiles';
 import Modal from '../../components/Modal';
 import SmartImage from '../../components/SmartImage';
 import EmptyState from '../../components/EmptyState';
@@ -183,10 +184,9 @@ export default function TripVotingTab({ trip, readOnly = false }) {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Suggest a place to vote on"
-        subtitle="Your friends can upvote or pass on this recommendation"
-      >
-        <form onSubmit={handleSuggest} className="space-y-4">
+        title="Suggest a place"
+              >
+        <form onSubmit={handleSuggest} className="space-y-6">
           <div>
             <label className="field-label">Place name</label>
             <input
@@ -201,39 +201,22 @@ export default function TripVotingTab({ trip, readOnly = false }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="field-label">Category</label>
-              <select
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="field"
-              >
-                <option value="Food & Culture">Food &amp; Culture</option>
-                <option value="Nature & Views">Nature &amp; Views</option>
-                <option value="Adventure">Adventure</option>
-                <option value="Art & Nightlife">Art &amp; Nightlife</option>
-                <option value="Wellness & Spa">Wellness &amp; Spa</option>
-              </select>
-            </div>
-            <div>
-              <label className="field-label">
-                Estimated cost (₹)
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={form.estimatedCost}
-                onChange={(e) => setForm({ ...form, estimatedCost: e.target.value })}
-                className="field"
-              />
-            </div>
+          <OptionTiles
+            label="Category"
+            columns="grid-cols-2 sm:grid-cols-3"
+            options={['Food & Culture', 'Nature & Views', 'Adventure', 'Art & Nightlife', 'Wellness & Spa'].map((name) => ({ value: name, label: name }))}
+            value={form.category}
+            onChange={(category) => setForm({ ...form, category })}
+          />
+
+          <div>
+            <label htmlFor="suggest-cost" className="field-label">About how much each? (₹)</label>
+            <input id="suggest-cost" type="number" inputMode="decimal" min="0" step="1" value={form.estimatedCost} onChange={(e) => setForm({ ...form, estimatedCost: e.target.value })} className="field" />
           </div>
 
           <div>
             <label className="field-label">
-              Short description
+              Why go?
             </label>
             <textarea
               rows={3}

@@ -30,7 +30,7 @@ export default function Ledger({ entries, user, showTrip = false, onEdit, onDele
   }, [entries]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {days.map(([key, items]) => {
         const [date, weekday] = dayLabel(key);
         return (
@@ -47,27 +47,27 @@ export default function Ledger({ entries, user, showTrip = false, onEdit, onDele
                 const mine = sharers.some((member) => isMe(member, user));
                 const Icon = categoryOf(item.category).icon;
                 return (
-                  <li key={`${item.trip.id}-${item.id}`} className="group grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-4 sm:px-5">
+                  <li key={`${item.trip.id}-${item.id}`} className="group grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 px-4 py-3.5 max-sm:items-start sm:gap-x-4 sm:px-5 sm:py-4">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-pale text-navy"><Icon className="h-5 w-5" aria-label={item.category} /></span>
                     <div className="min-w-0">
                       <p className="text-base font-semibold leading-snug [overflow-wrap:anywhere]">{item.title}</p>
                       <p className="mt-0.5 text-[15px] leading-snug text-muted">
                         {isMe(payer, user) ? 'You' : firstName(payer?.name)} paid, {sharers.length === 1 ? `for ${isMe(sharers[0], user) ? 'you' : firstName(sharers[0].name)}` : `split ${sharers.length} ways`}
-                        {showTrip && <>, <Link to={item.trip.status === 'Completed' ? `/trips/${item.trip.id}` : `/trips/${item.trip.id}?tab=expenses`} className="font-medium text-action underline-offset-2 hover:underline">{item.trip.name}</Link></>}
+                        {showTrip && <><span className="max-sm:hidden">, </span><Link to={item.trip.status === 'Completed' ? `/trips/${item.trip.id}` : `/trips/${item.trip.id}?tab=expenses`} className="font-medium text-action underline-offset-2 hover:underline max-sm:block max-sm:truncate max-sm:py-1">{item.trip.name}</Link></>}
                       </p>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-end max-sm:gap-1">
                       <span className="hidden -space-x-0.5 md:flex">
                         {sharers.slice(0, 5).map((member) => <MemberAvatar key={member.id} name={member.name} color={member.avatarColor} size="xs" />)}
                       </span>
-                      <span className="tnum min-w-[5.5rem] text-right">
+                      <span className="tnum text-right sm:min-w-[5.5rem]">
                         <span className="block text-lg font-bold leading-tight tracking-[-0.02em]">{formatCurrency(item.amount)}</span>
                         <span className="text-sm text-muted">{mine ? `${formatCurrency(item.amount / sharers.length)} yours` : 'Not yours'}</span>
                       </span>
                       {onEdit && (
-                        <span className="-mr-2 flex max-sm:flex-col">
-                          <button type="button" disabled={busyId === item.id} onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="tap flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-pale hover:text-action disabled:opacity-40"><Pencil className="h-4 w-4" /></button>
-                          <button type="button" disabled={busyId === item.id} onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="tap flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
+                        <span className="-mr-2 flex max-sm:-mb-2">
+                          <button type="button" disabled={busyId === item.id} onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="tap flex h-11 w-11 items-center sm:h-10 sm:w-10 justify-center rounded-full text-muted hover:bg-pale hover:text-action disabled:opacity-40"><Pencil className="h-4 w-4" /></button>
+                          <button type="button" disabled={busyId === item.id} onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="tap flex h-11 w-11 items-center sm:h-10 sm:w-10 justify-center rounded-full text-muted hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
                         </span>
                       )}
                     </div>

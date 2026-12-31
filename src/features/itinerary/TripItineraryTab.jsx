@@ -1,7 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, CloudSun, Download, Loader2, Plus, RefreshCw, Route } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CloudSun,
+  Download,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Route,
+  Sunrise,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import Button from '../../components/Button';
+import OptionTiles from '../../components/OptionTiles';
 import Modal from '../../components/Modal';
 import EmptyState from '../../components/EmptyState';
 import CostBar from '../../components/CostBar';
@@ -427,7 +441,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
         )}
         {undecided && !hasApproved && (
           <Button disabled={approving} onClick={handleApprove} iconLeft={<Check className="h-4 w-4" />}>
-            {approving ? 'Saving approval...' : `Approve itinerary (${approvalCount}/${acceptedCount})`}
+            {approving ? 'Saving approval...' : <span>Approve <span className="max-sm:sr-only">itinerary </span>({approvalCount}/{acceptedCount})</span>}
           </Button>
         )}
       </SectionHead>
@@ -623,7 +637,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
               )}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-navy/15 pt-6">
+            <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-navy/15 pt-6 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-3 max-sm:[&>p]:w-full">
               {displayedMeta.status && (
                 <p className="mr-auto flex items-center gap-3 text-base font-medium">
                   {approvers.length > 0 && <MemberAvatarGroup members={approvers} max={5} size="sm" />}
@@ -638,7 +652,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
                     setSelectedVersion(event.target.value);
                     setSelectedDay(1);
                   }}
-                  className="field !w-auto max-w-60"
+                  className="field sm:!w-auto sm:max-w-60"
                 >
                   <option value="current">Current plan</option>
                   {versionHistory.slice().reverse().map((version) => (
@@ -650,7 +664,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
               )}
               {editable && (
                 <Button variant="outline" disabled={impactLoading} onClick={handleOpenWeatherImpact} iconLeft={impactLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudSun className="h-4 w-4" />}>
-                  Check weather impact
+                  Check weather
                 </Button>
               )}
               <Button variant="outline" disabled={downloadingPdf} onClick={handleDownloadPdf} iconLeft={downloadingPdf ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}>
@@ -738,42 +752,26 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
       <Modal
         isOpen={addModalOpen}
         onClose={() => setAddModalOpen(false)}
-        title="Add itinerary activity"
-        subtitle="Add a custom stop to any day of your trip"
-      >
-        <form onSubmit={handleAddActivity} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="field-label">Day</label>
-              <select
-                value={form.day}
-                onChange={(e) => setForm({ ...form, day: Number(e.target.value) })}
-                className="field"
+        title="Add a stop"
               >
-                {displayedItinerary.map((d) => (
-                  <option key={d.day} value={d.day}>
-                    Day {d.day}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="field-label">Time slot</label>
-              <select
-                value={form.slot}
-                onChange={(e) => setForm({ ...form, slot: e.target.value })}
-                className="field"
-              >
-                <option value="Morning">Morning</option>
-                <option value="Afternoon">Afternoon</option>
-                <option value="Evening">Evening</option>
-              </select>
-            </div>
-          </div>
+        <form onSubmit={handleAddActivity} className="space-y-6">
+          <OptionTiles
+            label="Day"
+            columns="grid-cols-3 sm:grid-cols-4"
+            options={displayedItinerary.map((d) => ({ value: d.day, label: `Day ${d.day}` }))}
+            value={form.day}
+            onChange={(day) => setForm({ ...form, day })}
+          />
+          <OptionTiles
+            label="Time of day"
+            options={[{ value: 'Morning', label: 'Morning', icon: Sunrise }, { value: 'Afternoon', label: 'Afternoon', icon: Sun }, { value: 'Evening', label: 'Evening', icon: Moon }]}
+            value={form.slot}
+            onChange={(slot) => setForm({ ...form, slot })}
+          />
 
           <div>
             <label className="field-label">
-              Activity title
+              What is it?
             </label>
             <input
               type="text"
@@ -818,7 +816,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
                 Cost per person (₹)
               </label>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 min="0"
                 step="1"
                 value={form.cost}
@@ -829,7 +827,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
             <div>
               <label className="field-label">Duration (minutes)</label>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 min="15"
                 max="600"
                 value={form.visitDurationMinutes}

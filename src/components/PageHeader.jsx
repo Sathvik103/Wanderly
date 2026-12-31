@@ -4,7 +4,7 @@ import React from 'react';
 export default function PageHeader({ title, description, actions, className = '' }) {
   return (
     <header
-      className={`flex flex-col gap-5 pb-4 sm:flex-row sm:items-end sm:justify-between ${className}`}
+      className={`flex flex-col gap-4 pb-4 sm:gap-5 sm:flex-row sm:items-end sm:justify-between ${className}`}
     >
       <div className="min-w-0">
         <h1 className="text-[clamp(2.25rem,5vw,4rem)] font-bold leading-none tracking-[-0.04em] text-ink">

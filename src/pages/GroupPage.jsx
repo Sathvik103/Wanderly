@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Mail, Plus, Search, Users } from 'lucide-react';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
-import MemberAvatar from '../components/MemberAvatar';
+import MemberAvatar, { MemberAvatarGroup } from '../components/MemberAvatar';
 import PageHeader from '../components/PageHeader';
 import PhotoFade from '../components/PhotoFade';
 import SmartImage from '../components/SmartImage';
+import Loader from '../components/Loader';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
@@ -63,7 +64,7 @@ function Person({ person }) {
   const latest = person.trips.find(({ member }) => member.preferencesSubmitted)?.member;
   const others = [...person.tastes].filter((taste) => !person.shared.has(taste));
   return (
-    <div key={person.key} id="person" className="tab-enter grid gap-8 rounded-3xl bg-navy p-6 text-white shadow-float sm:p-9 lg:grid-cols-[5fr_7fr] lg:gap-12">
+    <div key={person.key} id="person" className="tab-enter grid gap-6 rounded-3xl bg-navy p-5 text-white shadow-float sm:p-9 lg:grid-cols-[5fr_7fr] lg:gap-12">
       <div className="min-w-0">
         <h2 className="text-[clamp(2rem,3.5vw,3.25rem)] font-bold leading-[1] tracking-[-0.045em] [overflow-wrap:anywhere]">{person.name}</h2>
         {person.email && <a href={`mailto:${person.email}`} className="mt-3 inline-flex min-h-11 items-center gap-2.5 text-base text-pale underline-offset-4 hover:underline [overflow-wrap:anywhere]"><Mail className="h-4 w-4 shrink-0" />{person.email}</a>}
@@ -76,9 +77,9 @@ function Person({ person }) {
       </div>
       <div className="min-w-0">
         <p className="text-lg font-semibold">{plural(person.trips.length, 'trip')} together</p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        <ul className="no-scrollbar mt-3 grid gap-3 max-sm:-mx-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:auto-cols-[68%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-5 sm:mt-4 sm:grid-cols-2">
           {person.trips.map(({ trip, member }) => (
-            <li key={trip.id}>
+            <li key={trip.id} className="snap-start">
               <Link to={`/trips/${trip.id}`} className="tap group relative flex h-36 flex-col justify-end overflow-hidden rounded-2xl p-4">
                 <SmartImage src={getTripPhotos(trip, { width: 700, max: 1 })[0]?.src} alt="" className="photo-zoom absolute inset-0 h-full w-full object-cover" />
                 <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.05),rgba(15,33,56,0.88))]" />
@@ -105,7 +106,7 @@ function Crew({ trip, invitations, user, offset }) {
 
   return (
     <li className="grid overflow-hidden rounded-3xl bg-white shadow-card lg:grid-cols-[5fr_7fr]">
-      <Link to={`/trips/${trip.id}`} className="relative isolate flex min-h-[16rem] flex-col justify-end overflow-hidden bg-navy p-6 text-white focus-visible:-outline-offset-4 focus-visible:outline-white sm:p-8">
+      <Link to={`/trips/${trip.id}`} className="relative isolate flex min-h-[11.5rem] flex-col justify-end overflow-hidden bg-navy p-5 sm:min-h-[16rem] text-white focus-visible:-outline-offset-4 focus-visible:outline-white sm:p-8">
         <PhotoFade photos={photos} offset={offset} delay={6200} />
         <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.05)_20%,rgba(15,33,56,0.88))]" />
         <span className="relative text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]">{trip.name}</span>
@@ -115,13 +116,19 @@ function Crew({ trip, invitations, user, offset }) {
         </span>
       </Link>
 
-      <div className="min-w-0 p-6 sm:p-8">
+      <div className="min-w-0 p-5 sm:p-8">
         <p className="text-lg font-semibold">
           {finished
             ? `${plural(members.length, 'person', 'people')} went`
             : [`${members.length} going`, holding && `${holding} asked`, free && `${plural(free, 'seat')} free`].filter(Boolean).join(', ')}
         </p>
-        <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+        {finished && members.length > 0 && (
+          <div className="mt-4 flex items-center gap-3.5 sm:hidden">
+            <MemberAvatarGroup members={members} max={4} />
+            <p className="min-w-0 text-[15px] leading-snug text-muted">{members.map((member) => (isMe(member, user) ? 'You' : firstName(member.name || member.email))).join(', ')}</p>
+          </div>
+        )}
+        <ul className={`mt-5 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2 sm:gap-y-4 ${finished ? 'max-sm:hidden' : ''}`}>
           {members.map((member) => (
             <li key={member.id || member.email} className="flex min-w-0 items-center gap-3.5">
               <MemberAvatar name={member.name || member.email} color={member.avatarColor} size="lg" />
@@ -236,7 +243,7 @@ export default function GroupPage() {
       {invitationsFailed && <p role="status" className="mt-4 rounded-2xl bg-amber-50 px-5 py-4 text-[15px] text-amber-950">Some invitations could not be loaded. The people below are up to date.</p>}
 
       {tripsLoading && !tripsInitialized ? (
-        <div role="status" aria-label="Loading your people" className="max-w-sm py-16"><div className="line-loader" /></div>
+        <Loader title="Calling everyone over" />
       ) : tripsError && !trips.length ? null : !trips.length ? (
         <EmptyState icon={Users} title="Nobody here yet" description="Start a trip or accept an invitation, and the people you travel with appear here." actionLabel="Create a trip" onAction={() => navigate('/trips/new')} className="mt-6" />
       ) : !visiblePeople.length && !crews.length ? (
@@ -265,7 +272,7 @@ export default function GroupPage() {
             </section>
           )}
 
-          <section className="mt-16 sm:mt-20">
+          <section className="mt-12 sm:mt-20">
             <div className="flex flex-wrap items-end justify-between gap-5">
               <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.035em]">Who is on which trip</h2>
               <div role="group" aria-label="Which trips" className="flex flex-wrap gap-2">

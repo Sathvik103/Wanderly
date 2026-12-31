@@ -1,11 +1,9 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Pause, Play, ThumbsDown, ThumbsUp } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, ThumbsDown, ThumbsUp } from 'lucide-react';
 import MemberAvatar from '../../components/MemberAvatar';
-import { useCycle } from '../../hooks/useCycle';
-import { useReveal } from '../../hooks/useReveal';
 import { formatCurrency } from '../../utils/formatters';
 import { calculateExpenseSplits } from '../../utils/splitCalculator';
-import { useScene } from '../../hooks/useScene';
+import { prefersStill, useScene } from '../../hooks/useScene';
 import { PHOTOS, photo } from './scenery';
 
 /* One example trip, reused by every fragment so the numbers agree with each other. */
@@ -23,9 +21,9 @@ const EXPENSES = [
 ];
 
 const PLACES = [
-  { id: 'roots', name: 'Double Decker Root Bridge', likes: 3, dislikes: 0 },
-  { id: 'dawki', name: 'Dawki River boats', likes: 2, dislikes: 1 },
-  { id: 'falls', name: 'Nohkalikai Falls', likes: 2, dislikes: 0 },
+  { id: 'roots', name: 'Double Decker Root Bridge', dislikes: 0 },
+  { id: 'dawki', name: 'Dawki River boats', dislikes: 1 },
+  { id: 'falls', name: 'Nohkalikai Falls', dislikes: 0 },
 ];
 
 const DAYS = [
@@ -49,34 +47,26 @@ const DAYS = [
   },
 ];
 
-function BudgetFragment() {
-  const [shown, setShown] = useState(false);
-  const ref = useReveal({ onReveal: () => setShown(true) });
+function BudgetFragment({ play }) {
   const max = Math.max(...CREW.map((person) => person.budget));
   const limit = Math.min(...CREW.map((person) => person.budget));
-
   return (
-    <div ref={ref}>
+    <div>
       <ul className="space-y-3">
         {CREW.map((person, index) => (
-          <li key={person.id} className="grid grid-cols-[4rem_1fr_4.75rem] items-center gap-3 text-base">
+          <li key={person.id} className="grid grid-cols-[3.75rem_1fr_4.75rem] items-center gap-3 text-base">
             <span className="font-medium">{person.name}</span>
-            <span className="h-6 overflow-hidden rounded-md">
+            <span className="h-6">
               <span
-                className="block h-full origin-left rounded-md bg-blue transition-transform duration-700 ease-out"
-                style={{
-                  width: `${(person.budget / max) * 100}%`,
-                  transform: shown ? 'none' : 'scaleX(0.02)',
-                  transitionDelay: `${[80, 150, 205, 245][index]}ms`,
-                  backgroundColor: person.avatarColor,
-                }}
+                className={`block h-full rounded-md ${play ? 'bar-grow' : ''}`}
+                style={{ width: `${(person.budget / max) * 100}%`, animationDelay: `${[120, 240, 340, 420][index]}ms`, backgroundColor: person.avatarColor }}
               />
             </span>
             <span className="tnum text-right font-semibold">{formatCurrency(person.budget)}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
+      <p className={`mt-5 flex items-baseline justify-between border-t border-line pt-4 ${play ? 'rise-in' : ''}`} style={{ '--d': '760ms' }}>
         <span className="text-base text-muted">The plan is built to fit</span>
         <span className="tnum text-3xl font-bold tracking-[-0.03em]">{formatCurrency(limit)}</span>
       </p>
@@ -84,8 +74,12 @@ function BudgetFragment() {
   );
 }
 
-function VoteFragment() {
+/* The order the example votes come in. */
+const BALLOTS = ['dawki', 'roots', 'falls', 'roots', 'dawki', 'roots', 'falls'];
+
+function VoteFragment({ play }) {
   const [votes, setVotes] = useState({});
+  const [counted, setCounted] = useState(play && !prefersStill() ? 0 : BALLOTS.length);
   const rows = useRef(new Map());
   const positions = useRef(new Map());
 
@@ -93,11 +87,18 @@ function VoteFragment() {
     () =>
       PLACES.map((place) => ({
         ...place,
-        likes: place.likes + (votes[place.id] === 'like' ? 1 : 0),
+        likes: BALLOTS.slice(0, counted).filter((id) => id === place.id).length + (votes[place.id] === 'like' ? 1 : 0),
         dislikes: place.dislikes + (votes[place.id] === 'dislike' ? 1 : 0),
       })).sort((a, b) => b.likes - b.dislikes - (a.likes - a.dislikes)),
-    [votes]
+    [votes, counted]
   );
+
+  // Votes come in one at a time, the way they do from friends.
+  useEffect(() => {
+    if (counted >= BALLOTS.length) return undefined;
+    const timer = window.setTimeout(() => setCounted((count) => count + 1), counted ? 420 : 700);
+    return () => window.clearTimeout(timer);
+  }, [counted]);
 
   // FLIP: rows travel to their new rank instead of jumping.
   useLayoutEffect(() => {
@@ -109,7 +110,7 @@ function VoteFragment() {
       positions.current.set(id, top);
       if (before === undefined || before === top || still) return;
       element.animate([{ transform: `translateY(${before - top}px)` }, { transform: 'none' }], {
-        duration: 320,
+        duration: 420,
         easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
       });
     });
@@ -159,7 +160,7 @@ function VoteFragment() {
   );
 }
 
-function DayFragment() {
+function DayFragment({ play }) {
   const [day, setDay] = useState(2);
   const current = DAYS.find((item) => item.day === day);
   return (
@@ -181,11 +182,12 @@ function DayFragment() {
           </button>
         ))}
       </div>
-      <ol key={day} className="tab-enter">
-        {current.stops.map(([time, place, length]) => (
+      <ol key={day}>
+        {current.stops.map(([time, place, length], index) => (
           <li
             key={time}
-            className="grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-3 border-b border-line py-3.5"
+            className={`grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-3 border-b border-line py-3.5 ${play ? 'rise-in' : ''}`}
+            style={{ '--d': `${[80, 200, 290][index]}ms` }}
           >
             <span className="tnum text-xl font-bold tracking-[-0.02em]">{time}</span>
             <span className="text-base font-medium leading-snug">{place}</span>
@@ -197,10 +199,10 @@ function DayFragment() {
   );
 }
 
-function SettleFragment() {
+function SettleFragment({ play }) {
   const { settlements, totalSpent } = useMemo(() => calculateExpenseSplits(CREW, EXPENSES), []);
   return (
-    <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    <div className="grid gap-y-5">
       <div>
         <ul className="border-t border-line text-base">
           {EXPENSES.map((expense) => (
@@ -216,8 +218,8 @@ function SettleFragment() {
         </p>
       </div>
       <ul className="border-t border-line">
-        {settlements.map((item) => (
-          <li key={item.id} className="flex items-center gap-2 border-b border-line py-2 text-base">
+        {settlements.map((item, index) => (
+          <li key={item.id} className={`flex items-center gap-2 border-b border-line py-2 text-base ${play ? 'rise-in' : ''}`} style={{ '--d': `${[300, 440, 550][index] || 600}ms` }}>
             <MemberAvatar name={item.from.name} color={item.from.avatarColor} size="xs" />
             <span className="font-medium">{item.from.name}</span>
             <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-label="pays" />
@@ -238,7 +240,6 @@ const CARDS = [
     text: 'Everyone enters what they are comfortable spending. The plan fits the lowest number, so nobody has to say it out loud.',
     photo: PHOTOS.backwater,
     alt: 'Rowing past houseboats on the Kerala backwaters',
-    note: ['4 of 4', 'budgets are in'],
     Demo: BudgetFragment,
   },
   {
@@ -248,7 +249,6 @@ const CARDS = [
     text: 'Anyone can suggest a place. Vote yes or pass, and the list keeps itself in order.',
     photo: PHOTOS.windPalace,
     alt: 'Decorated horses outside the Hawa Mahal in Jaipur',
-    note: ['3 to 0', 'for the root bridge'],
     Demo: VoteFragment,
   },
   {
@@ -258,7 +258,6 @@ const CARDS = [
     text: 'A timed plan for each day with the travel between stops worked out. Replan one day without touching the rest.',
     photo: PHOTOS.hillTown,
     alt: 'A hill town under low cloud',
-    note: ['07:30', 'leave for Cherrapunji'],
     Demo: DayFragment,
   },
   {
@@ -268,118 +267,89 @@ const CARDS = [
     text: 'Log what you pay along the way. Wanderly works out the fewest transfers that settle it.',
     photo: PHOTOS.beachHuts,
     alt: 'Painted beach huts under palms in Goa',
-    note: ['3', 'transfers to settle up'],
     Demo: SettleFragment,
   },
 ];
 
-/** Where a card sits, counted from the front. The last seat is a card that has just been dealt off. */
-const SEATS = [
-  { transform: 'none', opacity: 1, shade: 0 },
-  { transform: 'translate3d(0, -20px, 0) scale(0.955)', opacity: 1, shade: 0.45 },
-  { transform: 'translate3d(0, -38px, 0) scale(0.91)', opacity: 1, shade: 0.7 },
-  { transform: 'translate3d(0, 34px, 0) scale(1.01)', opacity: 0, shade: 0 },
-];
-
 /**
- * Four parts of a trip as one deck of cards, each with the real interface in it. The deck deals
- * itself, any card can be picked from the row above it, and it stops once someone uses a card.
+ * Four parts of a trip. Pick one and its photograph dissolves in while the real interface on top
+ * of it plays through once. Nothing changes until someone asks for it.
  */
 export default function TripStack() {
   const root = useRef(null);
-  const cards = useRef([]);
-  const cycle = useCycle(CARDS.length, { delay: 7000 });
+  const stage = useRef(null);
+  const [at, setAt] = useState(0);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setSeen(true);
+      observer.disconnect();
+    }, { threshold: 0.35 });
+    observer.observe(stage.current);
+    return () => observer.disconnect();
+  }, []);
 
   useScene(root, ({ view, x, y }) => {
-    cards.current.forEach((card) => {
-      if (!card) return;
-      const drift = (view - 0.5) * 2;
-      card.querySelector('[data-pan]').style.transform = `translate3d(${x * -10}px, ${drift * -4}%, 0) scale(1.14)`;
-      card.querySelector('[data-note]').style.transform = `translate3d(${x * 16}px, ${y * 10 + drift * -14}px, 0)`;
+    const drift = (view - 0.5) * 2;
+    stage.current.querySelectorAll('[data-pan]').forEach((photo) => {
+      photo.style.transform = `translate3d(${x * -8}px, ${drift * -3}%, 0) scale(1.1)`;
     });
+    stage.current.querySelector('[data-work]').style.transform = `translate3d(${x * 8}px, ${y * 5}px, 0)`;
   });
 
   return (
-    <section id="how-it-works" ref={root} className="scroll-mt-[-3.5rem] bg-paper pb-20 pt-16 sm:pb-28 sm:pt-24">
+    <section id="how-it-works" ref={root} className="scroll-mt-[-4rem] bg-paper pb-20 pt-20 sm:pb-28 sm:pt-28">
       <div className="frame">
-        <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-end">
-          <h2 className="text-[clamp(2.4rem,4.5vw,4rem)] font-bold leading-[0.98] tracking-[-0.04em] text-ink lg:col-span-7">
-            How a trip comes together
-          </h2>
-          <p className="max-w-[46ch] text-lg leading-relaxed text-muted lg:col-span-5 lg:pb-1.5">
-            An example trip to Meghalaya with Asha, Dev, Meera and Kabir. The cards work, so try a
-            vote or switch the day.
-          </p>
-        </div>
+        <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] font-bold leading-[0.96] tracking-[-0.045em] text-ink">How a trip comes together</h2>
 
-        <div ref={cycle.ref} {...cycle.holdProps} className="mt-9 sm:mt-12">
-          <div className="flex items-end gap-3">
-            <div className="grid min-w-0 flex-1 grid-cols-4 gap-2 sm:gap-4" role="group" aria-label="Parts of a trip">
-              {CARDS.map((card, index) => {
-                const on = index === cycle.index;
-                return (
-                  <button
-                    key={card.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => cycle.go(index)}
-                    className={`group flex min-h-12 flex-col justify-end gap-2.5 text-left text-[15px] font-semibold leading-tight tracking-[-0.01em] transition-colors sm:text-lg ${on ? 'text-ink' : 'text-muted hover:text-action'}`}
-                  >
-                    {card.short}
-                    <span className="relative block h-1 w-full overflow-hidden rounded-full bg-slate-300">
-                      {on && (
-                        <span
-                          key={String(cycle.running)}
-                          className={`absolute inset-0 origin-left rounded-full bg-action ${cycle.running ? 'seg-fill' : ''}`}
-                          style={{ '--wait': `${cycle.delay}ms` }}
-                        />
-                      )}
-                    </span>
+        <div className="mt-8 grid gap-x-12 gap-y-6 lg:mt-10 lg:grid-cols-[4fr_8fr] lg:items-center">
+          <ol className="no-scrollbar max-lg:-mx-4 max-lg:flex max-lg:gap-6 max-lg:overflow-x-auto max-lg:px-4">
+            {CARDS.map((card, index) => {
+              const on = index === at;
+              return (
+                <li key={card.id} className="shrink-0 lg:border-t lg:border-line lg:last:border-b">
+                  <button type="button" aria-pressed={on} onClick={() => setAt(index)} className={`relative w-full text-left font-bold tracking-[-0.03em] transition-colors duration-200 max-lg:min-h-12 max-lg:pb-2 max-lg:text-lg lg:py-5 lg:text-[clamp(1.5rem,2.3vw,2.1rem)] lg:leading-tight ${on ? 'text-ink' : 'text-muted hover:text-action'}`}>
+                    <span className="lg:hidden">{card.short}</span>
+                    <span className="hidden lg:inline">{card.title}</span>
+                    <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-[3px] origin-left rounded-full bg-action transition-transform duration-300 lg:hidden ${on ? '' : 'scale-x-0'}`} />
                   </button>
+                  <div className={`step-text hidden lg:grid ${on ? 'is-open' : ''}`} aria-hidden={!on}>
+                    <p className="overflow-hidden text-lg leading-relaxed text-muted"><span className="block max-w-[38ch] pb-6">{card.text}</span></p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div ref={stage} className="relative lg:h-[min(42rem,calc(100svh-15rem))] lg:min-h-[33rem]">
+            <div className="relative aspect-[16/11] overflow-hidden rounded-3xl bg-pale lg:absolute lg:inset-0 lg:aspect-auto">
+              {CARDS.map((card, index) => (
+                <img
+                  key={card.id}
+                  data-pan
+                  src={photo(card.photo, 1600)}
+                  alt={index === at ? card.alt : ''}
+                  loading="lazy"
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out will-change-transform ${index === at ? '' : 'opacity-0'}`}
+                />
+              ))}
+            </div>
+            <div data-work className="relative mx-3 -mt-16 will-change-transform sm:mx-8 lg:absolute lg:bottom-8 lg:right-8 lg:mx-0 lg:mt-0 lg:w-[27rem]">
+            <div key={at} className="panel-swap grid rounded-3xl bg-white p-5 shadow-float sm:p-7">
+              {CARDS.map(({ id, title, text, Demo }, index) => {
+                const on = index === at;
+                return (
+                  <div key={`${id}-${on && seen}`} inert={on ? undefined : ''} className={`col-start-1 row-start-1 min-w-0 ${on ? '' : 'invisible lg:hidden'}`}>
+                    <h3 className="text-2xl font-bold leading-tight tracking-[-0.03em] text-ink lg:sr-only">{title}</h3>
+                    <p className="mb-5 mt-2 text-base leading-relaxed text-muted lg:hidden">{text}</p>
+                    <Demo play={on && seen} />
+                  </div>
                 );
               })}
             </div>
-            <button
-              type="button"
-              aria-label={cycle.playing ? 'Pause the cards' : 'Play the cards'}
-              onClick={() => cycle.setPlaying((value) => !value)}
-              className="tap -mb-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-pale"
-            >
-              {cycle.playing ? <Pause className="h-4 w-4" fill="currentColor" strokeWidth={0} /> : <Play className="h-4 w-4" fill="currentColor" strokeWidth={0} />}
-            </button>
-          </div>
-
-          <div className="mt-14 grid">
-            {CARDS.map(({ id, title, text, photo: picture, alt, note, Demo }, index) => {
-              const place = (index - cycle.index + CARDS.length) % CARDS.length;
-              const seat = SEATS[place];
-              return (
-                <article
-                  key={id}
-                  ref={(element) => {
-                    cards.current[index] = element;
-                  }}
-                  inert={place ? '' : undefined}
-                  onPointerDown={() => cycle.setPlaying(false)}
-                  className="deal relative col-start-1 row-start-1 grid origin-top overflow-hidden rounded-3xl bg-white shadow-card max-lg:content-start lg:h-[min(36rem,calc(100svh-22.5rem))] lg:min-h-[29.5rem] lg:grid-cols-2"
-                  style={{ transform: seat.transform, opacity: seat.opacity, zIndex: CARDS.length - place }}
-                >
-                  <div className="flex flex-col justify-center p-6 sm:p-10 xl:p-14">
-                    <h3 className="text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-[1.04] tracking-[-0.035em] text-ink">{title}</h3>
-                    <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-muted sm:text-lg">{text}</p>
-                    <div className="mt-7"><Demo /></div>
-                  </div>
-                  <div className="relative order-first aspect-[16/10] overflow-hidden bg-pale lg:order-none lg:aspect-auto">
-                    <img data-pan src={photo(picture, 1200)} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover will-change-transform" />
-                    <p data-note className="absolute bottom-5 left-5 rounded-2xl bg-white px-5 py-3.5 text-ink shadow-float will-change-transform sm:bottom-8 sm:left-8">
-                      <span className="tnum block text-2xl font-bold tracking-[-0.03em] sm:text-3xl">{note[0]}</span>
-                      <span className="text-sm text-muted sm:text-base">{note[1]}</span>
-                    </p>
-                  </div>
-                  <span aria-hidden="true" className="deal-shade pointer-events-none absolute inset-0 bg-pale" style={{ opacity: seat.shade }} />
-                </article>
-              );
-            })}
+            </div>
           </div>
         </div>
       </div>

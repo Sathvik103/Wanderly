@@ -128,7 +128,7 @@ export const unsplash = (id, width = 1400) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=78`;
 
 const photoKey = (src = '') => src.match(/photo-(\d+)/)?.[1] || src;
-const atWidth = (src, width) =>
+export const atWidth = (src, width) =>
   src.includes('images.unsplash.com') ? src.replace(/([?&])w=\d+/, `$1w=${width}`) : src;
 
 /**

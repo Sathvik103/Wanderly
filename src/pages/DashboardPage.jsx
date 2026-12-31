@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Plus, Search } from 'lucide-react';
+import Loader from '../components/Loader';
 import DashboardLayout from '../layouts/DashboardLayout';
 import ActivityCard from '../components/ActivityCard';
 import Button from '../components/Button';
@@ -12,11 +13,12 @@ import MoneySnapshot from '../features/trips/MoneySnapshot';
 import NeedsYou from '../features/trips/NeedsYou';
 import NextTripBanner from '../features/trips/NextTripBanner';
 import TripPoster, { InvitationPoster, NewTripPoster, posterSpans } from '../features/trips/TripPoster';
-import YearLine from '../features/trips/YearLine';
+import TravelYear from '../features/trips/TravelYear';
 import DuplicateTripModal from '../features/trips/DuplicateTripModal';
 import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { useToast } from '../context/ToastContext';
+import { glideTo } from '../utils/glide';
 import { getPeopleBalances, getTasks } from '../utils/tripInsights';
 
 export default function DashboardPage({ tripsOnly = false }) {
@@ -162,7 +164,7 @@ export default function DashboardPage({ tripsOnly = false }) {
 
   const handleShowInvitations = () => {
     setActiveTripTab('invitations');
-    document.getElementById('trips')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    glideTo(document.getElementById('trips'));
   };
 
   const invitationsSection = (
@@ -174,10 +176,7 @@ export default function DashboardPage({ tripsOnly = false }) {
       )}
 
       {invitationsLoading && invitations.length === 0 ? (
-        <div role="status" className="py-8">
-          <p className="mb-3 text-sm text-muted">Checking for invitations</p>
-          <div className="line-loader" />
-        </div>
+        <Loader compact title="Checking for invitations" />
       ) : invitations.length === 0 ? (
         <p className="border-b border-line py-8 text-base text-muted">
           No invitations waiting. When a friend adds you to a trip, it shows up here.
@@ -215,10 +214,7 @@ export default function DashboardPage({ tripsOnly = false }) {
     return (
       <DashboardLayout invitationCount={invitations.length} onShowInvitations={handleShowInvitations}>
         {tripsLoading && trips.length === 0 ? (
-          <div role="status" className="rounded-3xl bg-pale px-6 pb-8 pt-64 sm:px-10">
-            <p className="mb-3 text-base text-ink">Loading your trips</p>
-            <div className="line-loader" />
-          </div>
+          <Loader title="Finding your trips" />
         ) : (
           <NextTripBanner trip={nextTrip} />
         )}
@@ -284,7 +280,7 @@ export default function DashboardPage({ tripsOnly = false }) {
         title="Your trips"
         actions={
           <>
-            <div className="relative w-full sm:w-64">
+            <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 type="search"
@@ -303,7 +299,7 @@ export default function DashboardPage({ tripsOnly = false }) {
       />
 
       <div className="mb-6 mt-3">
-        <YearLine trips={upcomingTrips} invitations={invitations} onOpenInvitations={handleShowInvitations} />
+        {!(tripsLoading && trips.length === 0) && <TravelYear trips={trips} invitations={invitations} onOpenInvitations={handleShowInvitations} />}
       </div>
 
       <section id="trips" className="scroll-mt-24">
@@ -318,10 +314,7 @@ export default function DashboardPage({ tripsOnly = false }) {
 
           {activeTripTab === 'active' && (
             tripsLoading && trips.length === 0 ? (
-              <div role="status" className="py-10">
-                <p className="mb-3 text-sm text-muted">Loading your trips</p>
-                <div className="line-loader" />
-              </div>
+              <Loader title="Finding your trips" />
             ) : searchQuery.trim() && upcomingTrips.length === 0 ? (
               <EmptyState
                 title="No trips match that search"

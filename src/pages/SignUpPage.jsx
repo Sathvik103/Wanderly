@@ -13,6 +13,7 @@ import Button from '../components/Button';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import PasswordRequirementsChecklist from '../components/PasswordRequirementsChecklist';
 import { IS_DEMO } from '../services/apiClient';
+import Loader from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { validateSignUp } from '../utils/validators';
@@ -40,11 +41,7 @@ export default function SignUpPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-paper text-ink">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-action border-t-transparent" />
-      </div>
-    );
+    return <main><Loader full title="One moment" /></main>;
   }
 
   if (isAuthenticated) {

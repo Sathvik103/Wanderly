@@ -14,13 +14,13 @@ export default function AuthFormShell({
   footerLinkState,
 }) {
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-[minmax(480px,5fr)_7fr]">
+    <main className="grid min-h-[100dvh] bg-white lg:grid-cols-[minmax(480px,5fr)_7fr]">
       <div className="flex flex-col px-5 py-6 sm:px-10 lg:px-14">
         <Link to="/" className="self-start" aria-label="Wanderly home">
           <WanderlyLogo />
         </Link>
 
-        <section className="page-enter mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">
+        <section className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">
           <h1 className="text-[2.25rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[2.75rem]">
             {title}
           </h1>

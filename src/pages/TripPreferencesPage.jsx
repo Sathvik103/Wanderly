@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import Loader from '../components/Loader';
 import AppLayout from '../layouts/AppLayout';
 import Button from '../components/Button';
 import MemberPreferencesForm from '../features/preferences/MemberPreferencesForm';
@@ -62,9 +63,7 @@ export default function TripPreferencesPage() {
   if (isLoading) {
     return (
       <AppLayout title="Your trip preferences">
-        <div className="flex justify-center panel py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-action border-t-transparent" />
-        </div>
+        <Loader title="Fetching your answers" />
       </AppLayout>
     );
   }
@@ -85,9 +84,9 @@ export default function TripPreferencesPage() {
       <div className="mx-auto max-w-3xl space-y-5">
         <Link
           to={`/trips/${tripId}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-action hover:text-navy"
+          className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-action hover:text-navy"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" />
           Back to trip
         </Link>
 

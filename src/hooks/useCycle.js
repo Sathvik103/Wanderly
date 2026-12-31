@@ -6,7 +6,7 @@ import { prefersStill } from './useScene';
  * while it is off screen, and while the tab is hidden; with reduced motion it only moves by hand.
  * Spread `holdProps` on the element that should pause it, and put `ref` on the same element.
  */
-export function useCycle(count, { delay = 4500, start = 0, offset = 0 } = {}) {
+export function useCycle(count, { delay = 4500, start = 0, offset = 0, pause = false } = {}) {
   const ref = useRef(null);
   const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(() => !prefersStill());
@@ -39,7 +39,7 @@ export function useCycle(count, { delay = 4500, start = 0, offset = 0 } = {}) {
     };
   }, []);
 
-  const running = playing && !held && seen && awake && count > 1;
+  const running = playing && !pause && !held && seen && awake && count > 1;
 
   useEffect(() => {
     if (!running) return undefined;

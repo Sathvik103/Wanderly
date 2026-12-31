@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PublicLayout from '../layouts/PublicLayout';
 import DuskScene from '../features/landing/DuskScene';
-import GateScene from '../features/landing/GateScene';
+import DayScene from '../features/landing/DayScene';
 import HeroScene from '../features/landing/HeroScene';
 import PlaceGallery from '../features/landing/PlaceGallery';
 import SectionRail from '../features/landing/SectionRail';
@@ -29,7 +29,7 @@ export default function LandingPage() {
   useEffect(() => {
     if (!location.hash) return undefined;
     const id = location.hash.replace('#', '');
-    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 60);
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }), 0);
     return () => window.clearTimeout(timer);
   }, [location]);
 
@@ -44,7 +44,7 @@ export default function LandingPage() {
       <SectionRail />
       <div id="top"><HeroScene /></div>
       <StatementScene />
-      <GateScene />
+      <DayScene />
       <TripStack />
 
       <div id="explore" className="scroll-mt-[-1rem]">

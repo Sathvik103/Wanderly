@@ -24,7 +24,8 @@ export default function PlaceGallery({ destinations, onSelect }) {
         items={destinations}
         cycle={cycle}
         label="Places to start with"
-        gap={28}
+        gap={24}
+        haze="#123B63"
         className="mt-10 h-[clamp(22rem,58svh,33rem)] cursor-grab active:cursor-grabbing sm:mt-12"
         cardClass="w-[72vw] max-w-[22rem]"
       >
@@ -33,16 +34,19 @@ export default function PlaceGallery({ destinations, onSelect }) {
             type="button"
             tabIndex={active ? 0 : -1}
             onClick={() => (active ? onSelect(place) : go())}
-            className="group relative block h-full w-full rounded-3xl bg-ink [clip-path:inset(0_round_1.5rem)] text-left focus-visible:outline-white"
+            className="group relative block h-full w-full bg-ink text-left focus-visible:-outline-offset-8 focus-visible:outline-white"
           >
-            <span data-pan className="absolute inset-0 block will-change-transform">
-              <SmartImage src={place.image} alt="" fallbackLabel="" className="h-full w-full object-cover" />
+            {/* The photograph stops just short of the edge, so none of it shows past the shading over it. */}
+            <span className="absolute inset-0 block [clip-path:inset(2.5px_round_1.4rem)]">
+              <span data-pan className="absolute inset-0 block will-change-transform">
+                <SmartImage src={place.image} alt="" fallbackLabel="" className="h-full w-full object-cover" />
+              </span>
             </span>
             <span className="absolute inset-x-0 bottom-0 block bg-[linear-gradient(180deg,transparent,rgba(15,33,56,0.9)_56%)] p-6 pt-24">
               <span className="block text-[1.75rem] font-bold leading-[1.05] tracking-[-0.03em]">{place.name}</span>
-              <span className="tnum mt-2 flex items-center justify-between gap-3 text-base">
+              <span className={`tnum mt-2 flex items-center justify-between gap-3 text-base transition-opacity duration-300 ${active ? '' : 'opacity-0'}`}>
                 {place.duration}, {formatCurrency(place.avgBudget)} each
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-navy transition-[background-color,opacity] duration-200 group-hover:bg-sky ${active ? '' : 'opacity-0'}`}>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-navy transition-colors duration-200 group-hover:bg-sky">
                   <ArrowRight className="h-5 w-5" />
                 </span>
               </span>

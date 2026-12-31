@@ -36,7 +36,7 @@ export default function StageTrack({ trip, light = false, onOpen, className = ''
               </span>
             </span>
             <span className={`mt-2 block text-[13px] font-semibold leading-tight sm:text-[15px] ${light ? 'text-white' : 'text-ink'}`}>
-              {stage.label}
+              <span className="max-[359px]:text-[11px]">{stage.label}</span>
               <span className="sr-only">{stage.done ? ', done' : ', not done'}</span>
             </span>
             <span className={`tnum mt-0.5 hidden text-sm leading-tight sm:block ${light ? 'text-white/90' : 'text-muted'}`}>{stage.detail}</span>

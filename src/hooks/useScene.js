@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { afterBoot } from '../utils/boot';
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const easeOut = (t) => 1 - (1 - t) ** 4;
@@ -19,7 +20,7 @@ export const prefersStill = () =>
  *   view   0 when its top meets the bottom of the window, 1 when its bottom leaves the top
  *   x, y   pointer position from the centre, -1 to 1 (0 on touch)
  *   intro  0 to 1 once, when the scene first plays
- * The loop sleeps whenever the scene is off screen or has settled. With reduced motion it
+ * The entrance waits for the opening screen to lift, so nobody misses it. The loop sleeps whenever the scene is off screen or has settled. With reduced motion it
  * draws a single resting frame.
  */
 export function useScene(ref, draw, { introMs = 0, rest = 0 } = {}) {
@@ -46,6 +47,7 @@ export function useScene(ref, draw, { introMs = 0, rest = 0 } = {}) {
     let last = 0;
     let visible = false;
     let started = 0;
+    let open = !introMs;
     const now = { p: null, view: 0, x: 0, y: 0 };
     const pointer = { x: 0, y: 0 };
 
@@ -71,8 +73,8 @@ export function useScene(ref, draw, { introMs = 0, rest = 0 } = {}) {
       now.view += (goal.view - now.view) * follow;
       now.x += (goal.x - now.x) * drift;
       now.y += (goal.y - now.y) * drift;
-      if (!started) started = time;
-      const intro = introMs ? easeOut(clamp((time - started) / introMs)) : 1;
+      if (!started && open) started = time;
+      const intro = !started ? 0 : introMs ? easeOut(clamp((time - started) / introMs)) : 1;
       drawRef.current({ ...now, intro, vw, vh });
 
       const settled =
@@ -114,6 +116,10 @@ export function useScene(ref, draw, { introMs = 0, rest = 0 } = {}) {
       { rootMargin: '20% 0px' }
     );
     visibility.observe(element);
+    const stopWaiting = open ? () => {} : afterBoot(() => {
+      open = true;
+      wake();
+    });
     const size = new ResizeObserver(measure);
     size.observe(element);
     size.observe(document.body);
@@ -123,6 +129,7 @@ export function useScene(ref, draw, { introMs = 0, rest = 0 } = {}) {
 
     return () => {
       cancelAnimationFrame(frame);
+      stopWaiting();
       visibility.disconnect();
       size.disconnect();
       window.removeEventListener('scroll', wake);

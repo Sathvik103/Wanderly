@@ -1,11 +1,13 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Pause, Play } from 'lucide-react';
+import PlacePicker from '../../components/PlacePicker';
 import Snow from '../../components/Snow';
 import { POPULAR_DESTINATIONS } from '../../data/mockData';
 import { getUtcTodayIsoDate, formatCurrency } from '../../utils/formatters';
 import { useCycle } from '../../hooks/useCycle';
-import { lerp, span, useScene } from '../../hooks/useScene';
+import { lerp, prefersStill, span, useScene } from '../../hooks/useScene';
+import { afterBoot } from '../../utils/boot';
 import { PHOTOS, masked } from './scenery';
 
 const DECK_IDS = ['dest-meghalaya', 'dest-kerala', 'dest-jaipur', 'dest-kashmir', 'dest-goa'];
@@ -15,11 +17,14 @@ const addDays = (iso, days) => {
   const [year, month, day] = iso.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 };
+/** The scene takes a second and a half to come to rest; the cards follow a moment after that. */
+const CARDS_AFTER_MS = 2700;
+const nameOf = (place) => `${place.name}, ${place.country}`;
 const tripLength = (place) => Math.max(1, (parseInt(place?.duration, 10) || 5) - 1);
 
 function Field({ id, title, children, className = '' }) {
   return (
-    <div className={`relative rounded-xl px-4 pb-2 pt-2.5 transition-colors focus-within:bg-wash hover:bg-wash ${className}`}>
+    <div className={`relative rounded-xl px-3 pb-1 pt-1.5 transition-colors sm:px-4 sm:pb-2 sm:pt-2.5 focus-within:bg-wash hover:bg-wash ${className}`}>
       <label htmlFor={id} className="block text-sm text-muted">{title}</label>
       {children}
     </div>
@@ -29,13 +34,17 @@ function Field({ id, title, children, className = '' }) {
 const fieldClass =
   'mt-0.5 block h-7 w-full min-w-0 border-0 !bg-transparent p-0 text-base font-semibold text-ink !shadow-none outline-none focus:outline-none';
 
-/** Where each card of the deck sits, counted back from the front one. */
+/**
+ * Where each card of the deck sits, counted back from the front one. Every card lets some of the
+ * mountain through. The last seat is the one a card slips into as it leaves the front: a few
+ * pixels back along the stack, fading, so the change never leaves the space the cards already take.
+ */
 const SEATS = [
-  { x: 0, y: 0, z: 0, r: 0, o: 1 },
-  { x: 58, y: -26, z: -120, r: 5, o: 1 },
-  { x: 108, y: -48, z: -240, r: 9, o: 1 },
-  { x: 140, y: -62, z: -340, r: 12, o: 0 },
-  { x: -120, y: 26, z: 90, r: -14, o: 0 },
+  { x: 0, y: 0, z: 0, r: 0, o: 0.84 },
+  { x: 58, y: -26, z: -120, r: 5, o: 0.72 },
+  { x: 108, y: -48, z: -240, r: 9, o: 0.5 },
+  { x: 124, y: -55, z: -290, r: 10.5, o: 0 },
+  { x: 22, y: -10, z: -50, r: 2, o: 0 },
 ];
 
 /**
@@ -45,14 +54,27 @@ const SEATS = [
 export default function HeroScene() {
   const navigate = useNavigate();
   const today = getUtcTodayIsoDate();
-  const cycle = useCycle(DECK.length, { delay: 3800 });
+  const cycle = useCycle(DECK.length, { delay: 5200, offset: CARDS_AFTER_MS + 1200 });
   const front = cycle.index;
   const [plan, setPlan] = useState({
-    destinationId: DECK[0].id,
+    destination: nameOf(DECK[0]),
     start: addDays(today, 21),
     end: addDays(today, 21 + tripLength(DECK[0])),
     travellers: 4,
   });
+
+  const [cardsIn, setCardsIn] = useState(prefersStill);
+  const swipe = useRef(null);
+  useEffect(() => {
+    let timer = 0;
+    const stop = afterBoot(() => {
+      timer = window.setTimeout(() => setCardsIn(true), CARDS_AFTER_MS);
+    });
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const section = useRef(null);
   const title = useRef(null);
@@ -95,13 +117,13 @@ export default function HeroScene() {
     { introMs: 1500 }
   );
 
-  const setPlace = (id) => {
+  const setPlace = (id, typed = '') => {
     const place = POPULAR_DESTINATIONS.find((item) => item.id === id);
     const seat = DECK.findIndex((item) => item.id === id);
     if (seat >= 0) cycle.go(seat);
     setPlan((previous) => ({
       ...previous,
-      destinationId: id,
+      destination: place ? nameOf(place) : typed,
       end: place ? addDays(previous.start, tripLength(place)) : previous.end,
     }));
   };
@@ -109,8 +131,7 @@ export default function HeroScene() {
   const handleSubmit = (event) => {
     event.preventDefault();
     const params = new URLSearchParams();
-    const place = POPULAR_DESTINATIONS.find((item) => item.id === plan.destinationId);
-    if (place) params.set('destination', `${place.name}, ${place.country}`);
+    if (plan.destination) params.set('destination', plan.destination);
     if (plan.start) params.set('start', plan.start);
     if (plan.end) params.set('end', plan.end);
     params.set('travellers', String(plan.travellers));
@@ -119,7 +140,7 @@ export default function HeroScene() {
 
   return (
     <section ref={section} className="relative h-[138svh] motion-reduce:h-auto">
-      <div className="hero-sky sticky top-0 h-[100svh] min-h-[660px] overflow-hidden">
+      <div className="hero-sky sticky top-0 h-[100svh] min-h-[560px] sm:min-h-[660px] overflow-clip">
         <div ref={farCloud} aria-hidden="true" className="layer inset-0">
           <img src="/scenes/mist-puff.webp" alt="" className="drift absolute left-[58%] top-[9%] w-[46vw] min-w-[420px] opacity-45" />
           <img src="/scenes/mist-puff.webp" alt="" className="drift-back absolute -left-[12%] top-[26%] w-[40vw] min-w-[380px] -scale-x-100 opacity-40" />
@@ -162,15 +183,21 @@ export default function HeroScene() {
               <p className="text-base leading-snug sm:hidden">Budget, votes, days and bills in one place.</p>
             </div>
 
+            <div className="hero-cards shrink-0" data-in={cardsIn || undefined} inert={cardsIn ? undefined : ''}>
             <div
               ref={(element) => {
                 deck.current = element;
                 cycle.ref.current = element;
               }}
               {...cycle.holdProps}
-              className="pointer-events-auto shrink-0 will-change-transform [perspective:1100px]"
+              onTouchStart={(event) => { swipe.current = event.touches[0].clientX; }}
+              onTouchEnd={(event) => {
+                const moved = event.changedTouches[0].clientX - swipe.current;
+                if (Math.abs(moved) > 32) (moved < 0 ? cycle.next : cycle.prev)();
+              }}
+              className="pointer-events-auto touch-pan-y will-change-transform [perspective:1100px]"
             >
-              <div ref={tilt} className="deck relative mr-10">
+              <div ref={tilt} className="deck relative mr-9">
                 {DECK.map((place, index) => {
                   const seat = SEATS[(index - front + DECK.length) % DECK.length];
                   const isFront = index === front;
@@ -183,17 +210,18 @@ export default function HeroScene() {
                       aria-pressed={isFront}
                       aria-label={`Choose ${place.name}, ${place.duration}, about ${formatCurrency(place.avgBudget)} each`}
                       onClick={() => setPlace(place.id)}
-                      className="deck-card absolute inset-0 overflow-hidden rounded-2xl bg-navy text-left text-white"
+                      className="deck-card absolute inset-0 rounded-2xl text-left text-white"
                       style={{
                         transform: `translate3d(calc(${seat.x / 320} * var(--deck-shift)), calc(${seat.y / 320} * var(--deck-shift)), ${seat.z}px) rotate(${seat.r / 3}deg)`,
                         opacity: seat.o,
                         pointerEvents: seat.o ? 'auto' : 'none',
+                        '--under': seat.z > -100 ? 1 : 0,
                       }}
                     >
-                      <img src={place.image} alt="" className="h-full w-full object-cover" />
-                      <span className={`absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(15,33,56,0.88)_55%)] px-3 pb-3 pt-10 transition-opacity duration-300 sm:px-[8%] sm:pb-[8%] sm:pt-16 ${isFront ? '' : 'opacity-0'}`}>
-                        <span className="deck-name block text-base font-bold leading-tight sm:tracking-[-0.02em]">{place.name}</span>
-                        <span className="tnum mt-1 hidden text-sm leading-snug text-white/90 sm:block lg:text-[15px]">
+                      <img src={place.image} alt="" className="deck-photo h-full w-full rounded-2xl object-cover" />
+                      <span className={`absolute inset-x-0 bottom-0 rounded-b-2xl bg-[linear-gradient(180deg,transparent,rgba(15,33,56,0.92)_55%)] px-2.5 pb-2.5 pt-8 transition-opacity sm:px-[8%] sm:pb-[8%] sm:pt-16 ${isFront ? 'delay-500 duration-500' : 'opacity-0 duration-300'}`}>
+                        <span className="deck-name block text-sm font-bold leading-tight sm:tracking-[-0.02em]">{place.name}</span>
+                        <span className="tnum mt-1 hidden text-sm leading-snug text-white sm:block lg:text-[15px]">
                           {place.duration}, {formatCurrency(place.avgBudget)} each
                         </span>
                       </span>
@@ -201,12 +229,12 @@ export default function HeroScene() {
                   );
                 })}
               </div>
-              <div className="absolute -right-1 bottom-0 flex flex-col gap-2 sm:-left-16 sm:right-auto">
+              <div className="absolute -bottom-2 -right-2 flex flex-col gap-2 sm:-left-16 sm:bottom-0 sm:right-auto">
                 <button
                   type="button"
                   aria-label="Next place"
                   onClick={cycle.next}
-                  className="tap relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-navy shadow-float hover:bg-pale sm:h-12 sm:w-12"
+                  className="tap relative hidden h-12 w-12 items-center justify-center rounded-full bg-white text-navy shadow-float hover:bg-pale sm:flex"
                 >
                   <ArrowRight className="h-5 w-5" />
                   {cycle.running && (
@@ -227,11 +255,12 @@ export default function HeroScene() {
                   type="button"
                   aria-label={cycle.playing ? 'Pause the places' : 'Play the places'}
                   onClick={() => cycle.setPlaying((value) => !value)}
-                  className="tap flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white shadow-float hover:bg-action sm:h-12 sm:w-12"
+                  className="tap flex h-11 w-11 items-center justify-center rounded-full text-white sm:h-12 sm:w-12 sm:bg-navy sm:shadow-float sm:hover:bg-action"
                 >
-                  {cycle.playing ? <Pause className="h-4 w-4" fill="currentColor" strokeWidth={0} /> : <Play className="h-4 w-4" fill="currentColor" strokeWidth={0} />}
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full max-sm:bg-navy max-sm:shadow-float">{cycle.playing ? <Pause className="h-4 w-4" fill="currentColor" strokeWidth={0} /> : <Play className="h-4 w-4" fill="currentColor" strokeWidth={0} />}</span>
                 </button>
               </div>
+            </div>
             </div>
           </div>
 
@@ -241,19 +270,21 @@ export default function HeroScene() {
             aria-label="Plan a trip"
             className="pointer-events-auto grid grid-cols-2 gap-1 rounded-2xl bg-white p-2 shadow-card will-change-transform sm:rounded-[1.25rem] min-[880px]:grid-cols-[1.7fr_1fr_1fr_0.7fr_auto]"
           >
-            <Field id="hero-destination" title="Destination" className="col-span-2 min-[880px]:col-span-1">
-              <select
-                id="hero-destination"
-                value={plan.destinationId}
-                onChange={(event) => setPlace(event.target.value)}
-                className={`${fieldClass} -ml-1 cursor-pointer`}
-              >
-                {POPULAR_DESTINATIONS.map((place) => (
-                  <option key={place.id} value={place.id}>{place.name}</option>
-                ))}
-                <option value="">Somewhere else</option>
-              </select>
-            </Field>
+            <PlacePicker
+              id="hero-destination"
+              value={plan.destination}
+              onChange={(destination, place) => setPlace(place?.id || '', destination)}
+              className="col-span-2 min-[880px]:col-span-1"
+              trigger={({ id, open, toggle }) => (
+                <button type="button" id={id} aria-haspopup="dialog" aria-expanded={open} onClick={toggle} className={`block w-full rounded-xl px-3 pb-1 pt-1.5 text-left sm:px-4 sm:pb-2 sm:pt-2.5 transition-colors hover:bg-wash ${open ? 'bg-wash' : ''}`}>
+                  <span className="block text-sm text-muted">Destination</span>
+                  <span className="mt-0.5 flex h-7 items-center justify-between gap-3 text-base font-semibold text-ink">
+                    <span className="truncate">{plan.destination.replace(/, India$/, '')}</span>
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+              )}
+            />
             <Field id="hero-start" title="From">
               <input
                 id="hero-start"
@@ -294,7 +325,7 @@ export default function HeroScene() {
             </Field>
             <button
               type="submit"
-              className="tap group col-span-2 flex min-h-[52px] items-center justify-center gap-3 rounded-xl bg-action px-7 text-lg font-semibold text-white hover:bg-navy sm:col-span-1 min-[880px]:min-h-[60px] min-[880px]:max-lg:px-5 min-[880px]:max-lg:text-base"
+              className="tap group col-span-2 flex min-h-12 items-center justify-center gap-3 rounded-xl bg-action sm:min-h-[52px] px-7 text-lg font-semibold text-white hover:bg-navy sm:col-span-1 min-[880px]:min-h-[60px] min-[880px]:max-lg:px-5 min-[880px]:max-lg:text-base"
             >
               Plan this trip
               <ArrowRight className="arrow-nudge h-5 w-5" />

@@ -1,10 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 
-/** Photo with a drawn fallback, so a missing image still looks intended. */
-export default function SmartImage({ src, alt, className = '', fallbackLabel = '', eager = false }) {
+/**
+ * Photo with a drawn fallback, so a missing image still looks intended. Until it has loaded its
+ * place breathes softly, then it fades in; one the browser already has is simply there.
+ */
+export default function SmartImage({ src, alt, className = '', fallbackLabel = '', eager = false, srcSet, sizes }) {
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => setFailed(false), [src]);
+  const [state, setState] = useState('waiting');
+  const image = useRef(null);
+
+  useLayoutEffect(() => {
+    setFailed(false);
+    setState(image.current?.complete && image.current.naturalWidth ? 'there' : 'waiting');
+  }, [src]);
 
   if (failed || !src) {
     return (
@@ -30,12 +39,16 @@ export default function SmartImage({ src, alt, className = '', fallbackLabel = '
 
   return (
     <img
+      ref={image}
+      sizes={sizes}
+      srcSet={srcSet}
       src={src}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
+      onLoad={() => setState((now) => (now === 'waiting' ? 'arrived' : now))}
       onError={() => setFailed(true)}
-      className={className}
+      className={`${className} ${{ waiting: 'photo-wait', arrived: 'photo-arrive' }[state] || ''}`}
     />
   );
 }

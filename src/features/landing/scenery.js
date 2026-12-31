@@ -5,8 +5,6 @@ export const photo = (id, width = 1600) =>
 export const PHOTOS = {
   peak: '1454496522488-7a8e488e8606',
   dusk: '1483728642387-6c3bdd6c93e5',
-  gate: '1548013146-72479768bada',
-  garden: '1524492412937-b28074a5d7da',
   backwater: '1506461883276-594a12b11cf3',
   houseboat: '1593693397690-362cb9666fc2',
   windPalace: '1477587458883-47145ed94245',

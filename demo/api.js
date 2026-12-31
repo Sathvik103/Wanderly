@@ -170,11 +170,21 @@ function route(method, path, body, signedIn) {
   return tripRoute(trips[id], method, rest, body) || NEEDS_BACKEND;
 }
 
+/** The first read of anything takes as long as a real server would; after that it is quick. */
+const visited = new Set();
+const travelTime = (method, path) => {
+  if (method !== 'GET') return 260;
+  const known = visited.has(path);
+  visited.add(path);
+  return known ? 60 : 520;
+};
+
 /** Same contract as `request` in src/services/apiClient.js. */
 export async function demoRequest(endpoint, options = {}) {
   const path = decodeURIComponent(endpoint.split('?')[0]);
   const body = options.body ? JSON.parse(options.body) : {};
   const signedIn = Boolean(localStorage.getItem('wanderly_token'));
+  await new Promise((done) => { setTimeout(done, travelTime(options.method || 'GET', path)); });
   const result = route(options.method || 'GET', path, body, signedIn);
 
   if (result.status && result.body) {

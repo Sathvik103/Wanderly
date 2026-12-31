@@ -5,6 +5,7 @@ import WanderlyLogo from '../assets/WanderlyLogo';
 import Button from './Button';
 import LogoutConfirmModal from './LogoutConfirmModal';
 import MemberAvatar from './MemberAvatar';
+import { glideTo } from '../utils/glide';
 import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
@@ -38,7 +39,7 @@ export default function Navbar({ overlay = false }) {
     if (location.pathname === '/') {
       const element = document.getElementById(sectionId);
       if (element) {
-        element.scrollIntoView();
+        glideTo(element);
         return;
       }
     }
@@ -67,7 +68,7 @@ export default function Navbar({ overlay = false }) {
 
   return (
     <header
-      className={`top-0 z-40 w-full transition-[background-color,box-shadow] duration-300 ${overlay ? 'fixed' : 'sticky'} ${
+      className={`site-header top-0 z-40 w-full transition-[background-color,box-shadow] duration-300 ${overlay ? 'fixed' : 'sticky'} ${
         clear ? 'bg-transparent' : 'bg-white shadow-[0_1px_0_0_#DCE7F2]'
       }`}
     >

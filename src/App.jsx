@@ -3,22 +3,13 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { TripProvider } from './context/TripContext';
 import { ToastProvider } from './context/ToastContext';
-import LandingPage from './pages/LandingPage';
-import ExplorePage from './pages/ExplorePage';
-import LoginPage from './pages/LoginPage';
-import SignUpPage from './pages/SignUpPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import VerifyEmailPage from './pages/VerifyEmailPage';
-import AccountSettingsPage from './pages/AccountSettingsPage';
-import DashboardPage from './pages/DashboardPage';
-import ExpensesPage from './pages/ExpensesPage';
-import GroupPage from './pages/GroupPage';
-import CreateTripPage from './pages/CreateTripPage';
-import TripDetailsPage from './pages/TripDetailsPage';
-import InvitationAcceptPage from './pages/InvitationAcceptPage';
-import TripPreferencesPage from './pages/TripPreferencesPage';
+import PageStage from './components/PageStage';
 import ProtectedRoute from './components/ProtectedRoute';
+import {
+  AccountSettingsPage, CreateTripPage, DashboardPage, ExpensesPage, ExplorePage, ForgotPasswordPage, GroupPage,
+  InvitationAcceptPage, LandingPage, LoginPage, ResetPasswordPage, SignUpPage, TripDetailsPage, TripPreferencesPage,
+  VerifyEmailPage,
+} from './routes';
 
 export default function App() {
   return (
@@ -26,7 +17,9 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <TripProvider>
-            <Routes>
+            <PageStage>
+              {(location) => (
+            <Routes location={location}>
               <Route path="/" element={<LandingPage />} />
               <Route path="/explore" element={<ExplorePage />} />
               <Route path="/login" element={<LoginPage />} />
@@ -104,6 +97,8 @@ export default function App() {
               />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+              )}
+            </PageStage>
           </TripProvider>
         </AuthProvider>
       </ToastProvider>

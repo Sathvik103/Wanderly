@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Archive, MapPinned } from 'lucide-react';
+import Loader from '../components/Loader';
 import DashboardLayout from '../layouts/DashboardLayout';
 import EmptyState from '../components/EmptyState';
 import Button from '../components/Button';
@@ -137,10 +138,7 @@ export default function TripDetailsPage() {
         invitationCount={invitations.length}
         onShowInvitations={() => navigate('/trips?tab=invitations')}
       >
-        <div role="status" className="max-w-sm py-16">
-          <p className="mb-3 text-base font-medium text-ink">Loading the trip</p>
-          <div className="line-loader" />
-        </div>
+        <Loader title="Unfolding the map" />
       </DashboardLayout>
     );
   }

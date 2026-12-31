@@ -5,13 +5,13 @@ import {
   CloudRain,
   CloudSun,
   Info,
-  Loader2,
   MapPin,
   RefreshCw,
   ShieldAlert,
 } from 'lucide-react';
 import Modal from '../../components/Modal';
 import Button from '../../components/Button';
+import Loader from '../../components/Loader';
 import { formatDate } from '../../utils/formatters';
 
 const IMPACT_STYLES = {
@@ -73,14 +73,9 @@ export default function WeatherImpactModal({
       size="lg"
     >
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded bg-action/10 text-action">
-            <Loader2 className="h-6 w-6 animate-spin" />
-          </div>
-          <p className="mt-4 text-base font-bold text-ink">
-            Fetching Open-Meteo forecasts &amp; analyzing activities...
-          </p>
-          <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
+        <div className="flex flex-col items-center py-6 text-center">
+          <Loader compact title="Reading the forecast for every stop" />
+          <p className="max-w-md text-base leading-relaxed text-muted">
             Checking every scheduled stop against date-specific weather conditions for {trip?.destination}. Your itinerary will not be modified.
           </p>
         </div>

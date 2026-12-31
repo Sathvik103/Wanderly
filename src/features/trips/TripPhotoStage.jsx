@@ -22,7 +22,8 @@ export default function TripPhotoStage({ trip }) {
         items={photos}
         cycle={cycle}
         label="Trip photographs"
-        bend={13}
+        bend={9}
+        haze="#EDF4FB"
         gap={20}
         className="h-[27rem] sm:h-[31rem]"
         cardClass="w-[calc(100vw-2rem)] max-w-[70rem] sm:w-[calc(100vw-9rem)]"

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import Modal from '../../components/Modal';
 import Button from '../../components/Button';
+import Loader from '../../components/Loader';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 export default function ItineraryReplanModal({
@@ -56,14 +57,9 @@ export default function ItineraryReplanModal({
       size="lg"
     >
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded bg-action/10 text-action">
-            <Loader2 className="h-6 w-6 animate-spin" />
-          </div>
-          <p className="mt-4 text-base font-bold text-ink">
-            Checking weather forecast &amp; analyzing activities...
-          </p>
-          <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
+        <div className="flex flex-col items-center py-6 text-center">
+          <Loader compact title="Checking the forecast against your plan" />
+          <p className="max-w-md text-base leading-relaxed text-muted">
             We&apos;re comparing your scheduled stops against the forecast for {trip?.destination}. No changes will be saved until you approve them.
           </p>
         </div>

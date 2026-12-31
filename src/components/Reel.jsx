@@ -4,11 +4,12 @@ import { prefersStill } from '../hooks/useScene';
 const wrap = (value, size) => ((((value + size / 2) % size) + size) % size) - size / 2;
 
 /**
- * An endless row of cards on a slight curve. It follows `cycle` (see useCycle), can be dragged
+ * An endless row of cards standing round a wide drum: the chosen one is nearest and faces you, the
+ * others turn away and sink into `haze`, the colour of the page behind. It follows `cycle` (see useCycle), can be dragged
  * or swiped with momentum, and answers to the arrow keys. The page itself scrolls past freely.
  * `children(item, { active, index })` draws one card.
  */
-export default function Reel({ items, cycle, cardClass, bend = 24, gap = 24, label, children, className = '' }) {
+export default function Reel({ items, cycle, cardClass, bend = 13, gap = 24, haze = '#0F2138',  label, children, className = '' }) {
   const stage = useRef(null);
   const cards = useRef([]);
   const state = useRef({ pos: cycle.index, goal: cycle.index, frame: 0, last: 0, drag: null, step: 1 });
@@ -20,15 +21,20 @@ export default function Reel({ items, cycle, cardClass, bend = 24, gap = 24, lab
   const draw = useCallback(() => {
     const s = state.current;
     const width = stage.current?.clientWidth || 1;
+    const each = (bend * Math.PI) / 180;
+    // The radius at which neighbouring cards meet edge to edge.
+    const radius = s.step / (2 * Math.tan(each / 2));
     cards.current.forEach((card, index) => {
       if (!card) return;
       const away = wrap(index - s.pos, count);
-      const x = away * s.step;
-      const visible = Math.abs(x) < width / 2 + s.step;
+      const angle = away * each;
+      const x = Math.sin(angle) * radius;
+      const visible = Math.abs(angle) < 1.3 && Math.abs(x) < width / 2 + s.step;
       card.style.visibility = visible ? 'visible' : 'hidden';
       if (!visible) return;
-      const turn = Math.max(-1.4, Math.min(1.4, x / (width / 2)));
-      card.style.transform = `translate3d(calc(-50% + ${x}px), 0, ${Math.abs(turn) ** 1.6 * 60 - 30}px) rotateY(${turn * -bend + 0.02}deg)`;
+      const turn = Math.max(-1.2, Math.min(1.2, x / (width / 2)));
+      card.style.transform = `translate3d(calc(-50% + ${x}px), 0, ${(Math.cos(angle) - 1) * radius}px) rotateY(${away * bend}deg)`;
+      card.lastElementChild.style.opacity = Math.min(0.62, Math.abs(away) * 0.3).toFixed(3);
       card.style.zIndex = String(100 - Math.round(Math.abs(away) * 10));
       const pan = card.querySelector('[data-pan]');
       if (pan) pan.style.transform = `translate3d(${turn * -6}%, 0, 0) scale(1.16)`;
@@ -171,9 +177,13 @@ export default function Reel({ items, cycle, cardClass, bend = 24, gap = 24, lab
               cards.current[index] = element;
             }}
             aria-hidden={!active || undefined}
-            className={`absolute left-1/2 top-0 h-full will-change-transform [backface-visibility:hidden] ${cardClass}`}
+            className={`absolute left-1/2 top-0 h-full will-change-transform rounded-3xl outline outline-1 outline-transparent shadow-[0_34px_50px_-30px_rgba(8,20,36,0.75)] [backface-visibility:hidden] ${cardClass}`}
           >
-            {children(items[real], { active, index: real, go: () => cycle.go(real) })}
+            {/* One clip around picture and haze together, so a turned card has a single clean edge. */}
+            <div className="absolute inset-0 [clip-path:inset(1px_round_1.5rem)]">
+              {children(items[real], { active, index: real, go: () => cycle.go(real) })}
+            </div>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 [clip-path:inset(1px_round_1.5rem)]" style={{ backgroundColor: haze }} />
           </div>
         );
       })}
