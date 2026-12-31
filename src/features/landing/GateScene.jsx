@@ -32,7 +32,7 @@ export default function GateScene() {
   );
 
   return (
-    <section ref={root} className="relative h-[320svh] bg-paper motion-reduce:h-[100svh]">
+    <section ref={root} className="relative h-[190svh] bg-paper motion-reduce:h-[100svh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div ref={frame} className="absolute inset-0 overflow-hidden bg-[#B9BFDA] [will-change:clip-path]">
           <div className="cover-plate">

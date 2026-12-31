@@ -1,34 +1,24 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Wallet,
-  Calendar,
-  CloudSun,
-  UserPlus,
-  Route,
-  ThumbsUp,
-  Map as MapIcon,
-  CheckSquare,
-  Receipt,
-  RotateCw,
-  Trash2,
-  Pencil,
-} from 'lucide-react';
-import BudgetCard from '../../components/BudgetCard';
-import MemberAvatar from '../../components/MemberAvatar';
+import { ArrowRight, Pencil, RotateCw, Trash2, UserPlus } from 'lucide-react';
 import Button from '../../components/Button';
+import MemberAvatar from '../../components/MemberAvatar';
 import Modal from '../../components/Modal';
+import SmartImage from '../../components/SmartImage';
+import NeedsYou from './NeedsYou';
+import StageTrack from './StageTrack';
+import TripPhotoStage from './TripPhotoStage';
 import { useTrips } from '../../context/TripContext';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { calculateExpenseSplits } from '../../utils/splitCalculator';
 import {
   formatCurrency,
-  formatDateRange,
-  getTripDurationDays,
+  formatDate,
 } from '../../utils/formatters';
 import { isValidGmailAddress, normalizeEmail } from '../../utils/validators';
 import { getGroupPreferences } from '../../utils/preferences';
+import { getTasks } from '../../utils/tripInsights';
 
 export default function TripOverviewTab({
   trip,
@@ -63,7 +53,6 @@ export default function TripOverviewTab({
     trip.expenses
   );
 
-  const days = getTripDurationDays(trip.startDate, trip.endDate);
 
   const packedCount = (trip.packingList || []).filter(
     (i) => i.packed
@@ -187,466 +176,176 @@ export default function TripOverviewTab({
     }
   };
 
+  const tasks = getTasks(trip, user);
+  const spentShare = totalGroupBudget > 0 ? Math.min(100, (totalSpent / totalGroupBudget) * 100) : 0;
+  const invitationNote = (invitation) => {
+    if (invitation.status === 'Accepted') return 'Joined the trip';
+    if (invitation.status === 'Rejected') return 'Said no';
+    if (invitation.deliveryStatus === 'failed') return 'The email did not arrive, send it again';
+    if (invitation.deliveryStatus === 'queued') return 'The email is on its way';
+    if (new Date(invitation.expiresAt) <= new Date()) return 'Expired, send a fresh link';
+    return 'Asked, no answer yet';
+  };
+  const heading = 'text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]';
+
   return (
-    <div className="space-y-6">
-
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <BudgetCard
-          label="Total group budget"
-          value={formatCurrency(totalGroupBudget)}
-          subtext={`Combined submitted budgets · ${groupPreferences.submittedCount}/${memberCount} submitted`}
-          icon={Wallet}
-          tone="teal"
-        />
-
-        <BudgetCard
-          label="Logged expenses"
-          value={formatCurrency(totalSpent)}
-          subtext={`${trip.expenses?.length || 0} shared transactions`}
-          icon={Receipt}
-          tone="amber"
-          progress={
-            totalGroupBudget > 0
-              ? (totalSpent / totalGroupBudget) * 100
-              : 0
-          }
-        />
-
-        <BudgetCard
-          label="Length"
-          value={`${days} ${days === 1 ? 'day' : 'days'}`}
-          subtext={formatDateRange(
-            trip.startDate,
-            trip.endDate
-          )}
-          icon={Calendar}
-          tone="sky"
-        />
-
-        <BudgetCard
-          label="Packing readiness"
-          value={
-            totalPack > 0
-              ? `${Math.round((packedCount / totalPack) * 100)}%`
-              : '0%'
-          }
-          subtext={`${packedCount} of ${totalPack} items packed`}
-          icon={CheckSquare}
-          tone="navy"
-          progress={
-            totalPack > 0
-              ? (packedCount / totalPack) * 100
-              : 0
-          }
-        />
+    <div className="space-y-14">
+      <div>
+        <TripPhotoStage trip={trip} />
+        <div className="relative z-10 mx-auto -mt-6 max-w-[64rem] rounded-2xl bg-white p-5 shadow-float sm:px-8 sm:py-6">
+          <StageTrack trip={trip} onOpen={onSwitchTab} />
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-[7fr_5fr]">
+        <NeedsYou tasks={tasks} />
+        <button
+          type="button"
+          onClick={() => onSwitchTab('expenses')}
+          className="lift group flex flex-col rounded-2xl bg-navy p-6 text-left text-white shadow-card sm:p-8"
+        >
+          <span className="text-lg font-medium text-pale">Spent by the group</span>
+          <span className="tnum mt-1 text-[clamp(2.75rem,5.4vw,4.25rem)] font-bold leading-none tracking-[-0.045em]">{formatCurrency(totalSpent)}</span>
+          <span aria-hidden="true" className="mt-6 block h-3 overflow-hidden rounded-full bg-white/15">
+            <span className="bar-grow block h-full rounded-full bg-sky" style={{ width: `${spentShare}%` }} />
+          </span>
+          <span className="tnum mt-3 flex justify-between gap-4 text-base">
+            <span>{totalGroupBudget > 0 ? `${Math.round((totalSpent / totalGroupBudget) * 100)}% of the budget` : 'No budgets in yet'}</span>
+            <span>{formatCurrency(totalGroupBudget)}</span>
+          </span>
+          <span className="mt-auto flex items-center gap-2 pt-7 text-[15px] font-semibold">
+            Open expenses <ArrowRight className="arrow-nudge h-4 w-4" />
+          </span>
+        </button>
+      </div>
 
-        {/* Left: Members & Weather */}
-        <div className="min-w-0 space-y-6 lg:col-span-2">
-
-          {/* Travel crew */}
-          <div className="panel p-6">
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-ink">
-                  Travel crew ({memberCount})
-                </h3>
-
-                <p className="text-xs text-muted">
-                  Everyone votes, sees the plan and shares the costs.
-                </p>
-              </div>
-
-              {isOrganizer && !isReadOnly && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  iconLeft={<UserPlus className="h-4 w-4" />}
-                  disabled={invitationsLoading}
-                  onClick={() => setInviteOpen(true)}
-                >
-                  Invite friend
-                </Button>
-              )}
-            </div>
-
-            {/* Members */}
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {trip.members.map((member) => (
-                <div
-                  key={member.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded border border-line bg-paper p-3.5"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <MemberAvatar
-                      name={member.name}
-                      color={member.avatarColor}
-                      size="md"
-                    />
-
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-ink">
-                        {member.name}
-                      </p>
-
-                      <p className="truncate text-xs text-muted">
-                        {member.email}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 text-right">
-                    <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        member.preferencesSubmitted
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-amber-50 text-amber-700'
-                      }`}
-                    >
-                      {member.preferencesSubmitted
-                        ? 'Preferences submitted'
-                        : 'Preferences pending'}
+      {(trip.itinerary || []).length > 0 && (
+        <section>
+          <h2 className={heading}>The plan, day by day</h2>
+          <ol className="no-scrollbar -mx-4 mt-5 flex snap-x scroll-px-4 gap-5 overflow-x-auto px-4 pb-10 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10">
+            {trip.itinerary.map((day) => {
+              const picture = day.activities?.find((stop) => stop.image)?.image;
+              return (
+                <li key={day.day} className="min-w-[18.5rem] flex-1 snap-start">
+                  <Link to={`/trips/${trip.id}?tab=itinerary&day=${day.day}`} className="lift group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card">
+                    <span className="relative block h-48 overflow-hidden">
+                      <SmartImage src={picture || trip.coverImage} alt="" className="photo-zoom h-full w-full object-cover" />
+                      <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgba(15,33,56,0.78))]" />
+                      <span className="absolute bottom-4 left-5 right-5 text-white">
+                        <span className="tnum block text-[15px]">Day {day.day}, {formatDate(day.date).replace(/,.*$/, '')}</span>
+                        <span className="block truncate text-2xl font-bold tracking-[-0.03em]">{String(day.title || '').replace(/^Day \d+:\s*/, '')}</span>
+                      </span>
                     </span>
+                    <span className="block flex-1 px-5 py-4">
+                      {(day.activities || []).slice(0, 4).map((stop) => (
+                        <span key={stop.id} className="grid grid-cols-[3.5rem_1fr] gap-2 py-1.5 text-[15px] leading-snug">
+                          <span className="tnum font-bold text-action">{stop.startTime || stop.slot}</span>
+                          <span className="line-clamp-2">{stop.title}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
-                    {member.preferencesSubmitted && (
-                      <p className="mt-1 text-xs font-semibold text-action">
-                        {formatCurrency(member.budget)}
-                      </p>
-                    )}
-                  </div>
-
-                  {member.preferencesSubmitted && (
-                    <div className="basis-full border-t border-line pt-2.5 text-xs text-slate-600 sm:ml-12">
-                      <p>
-                        <span className="font-semibold text-ink">
-                          Style:
-                        </span>{' '}
-                        {member.vibe}
-                      </p>
-
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {[
-                          ...(member.interests || []),
-                          ...(member.foodPreferences || []),
-                          ...(member.accommodationPreferences || []),
-                          ...(member.activityPreferences || []),
-                        ].map((tag, index) => (
-                          <span
-                            key={`${tag}-${index}`}
-                            className="rounded border border-line bg-white px-2 py-1 text-xs"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Invited members */}
-            {isOrganizer && (
-              <div className="mt-6 border-t border-line pt-5">
-
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h4 className="text-sm font-bold text-ink">
-                      Invited members
-                    </h4>
-
-                    <p className="mt-0.5 text-xs text-muted">
-                      Invitation responses for this trip.
-                    </p>
-                  </div>
-
-                  <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
-                    {invitationsLoading
-                      ? '...'
-                      : invitationsError
-                        ? '-'
-                        : trip.invitations?.length || 0}
-                  </span>
-                </div>
-
-                {invitationsLoading ? (
-                  <p
-                    role="status"
-                    className="mt-3 rounded bg-paper px-3.5 py-3 text-xs text-muted"
-                  >
-                    Loading invitations...
-                  </p>
-                ) : invitationsError ? (
-                  <p
-                    role="alert"
-                    className="mt-3 rounded bg-rose-50 px-3.5 py-3 text-xs text-rose-700"
-                  >
-                    Unable to load invitations. {invitationsError}
-                  </p>
-                ) : trip.invitations?.length ? (
-                  <div className="mt-3 space-y-2">
-                    {trip.invitations.map((invitation) => (
-                      <div
-                        key={invitation.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded border border-line bg-paper px-3.5 py-3"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-ink">
-                            {invitation.email}
-                          </p>
-
-                          <p className="mt-0.5 text-xs text-muted">
-                            {invitation.status === 'Accepted'
-                              ? 'Joined the trip.'
-                              : invitation.status === 'Rejected'
-                                ? 'Invitation declined.'
-                                : invitation.deliveryStatus === 'failed'
-                                  ? 'Email delivery failed. Try sending again.'
-                                  : invitation.deliveryStatus === 'queued'
-                                    ? 'Invitation email is queued for delivery.'
-                                    : new Date(invitation.expiresAt) <= new Date()
-                                      ? 'Invitation expired. Send a fresh link.'
-                                      : 'Invitation email sent; waiting for a response.'}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                              invitation.status === 'Accepted'
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : invitation.status === 'Rejected'
-                                  ? 'bg-rose-100 text-rose-700'
-                                  : 'bg-amber-100 text-amber-800'
-                            }`}
-                          >
-                            {invitation.status}
-                          </span>
-
-                          {/* Resend Invitation */}
-                          {!isReadOnly &&
-                            invitation.status === 'Pending' &&
-                            (
-                              invitation.deliveryStatus === 'failed' ||
-                              new Date(invitation.expiresAt) <= new Date()
-                            ) && (
-                              <button
-                                type="button"
-                                disabled={
-                                  workingInvitationId === invitation.id
-                                }
-                                onClick={() =>
-                                  handleResendInvitation(invitation)
-                                }
-                                className="rounded p-2 text-action hover:bg-white disabled:opacity-50"
-                                aria-label={`Resend invitation to ${invitation.email}`}
-                                title="Resend invitation"
-                              >
-                                <RotateCw className="h-4 w-4" />
-                              </button>
-                            )}
-
-                          {/* Remove Invitation */}
-                          {!isReadOnly &&
-                            invitation.status === 'Pending' && (
-                              <button
-                                type="button"
-                                disabled={
-                                  workingInvitationId === invitation.id
-                                }
-                                onClick={() =>
-                                  handleRemoveInvitation(invitation)
-                                }
-                                className="rounded p-2 text-muted hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
-                                aria-label={`Remove invitation to ${invitation.email}`}
-                                title="Remove pending invitation"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-3 rounded bg-paper px-3.5 py-3 text-xs text-muted">
-                    No invitations yet.
-                  </p>
-                )}
-              </div>
+      <div className="grid gap-x-12 gap-y-14 lg:grid-cols-[7fr_5fr]">
+        <section className="min-w-0">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className={heading}>Who is coming</h2>
+            {isOrganizer && !isReadOnly && (
+              <Button iconLeft={<UserPlus className="h-4 w-4" />} disabled={invitationsLoading} onClick={() => setInviteOpen(true)}>
+                Invite friend
+              </Button>
             )}
           </div>
-
-          {/* Quick Jump Modules */}
-          <div className="panel p-6">
-
-            <h3 className="text-lg font-bold text-ink">
-              Go to
-            </h3>
-
-            <p className="mt-0.5 text-xs text-muted">
-              The parts of this trip the group is working on.
-            </p>
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {[
-                {
-                  tab: 'itinerary',
-                  title: 'Itinerary',
-                  desc: `${trip.itinerary?.length || 0} days planned from morning to evening`,
-                  icon: Route,
-                  color: 'text-action bg-action/10',
-                },
-                {
-                  tab: 'voting',
-                  title: 'Voting',
-                  desc: `${trip.votingPlaces?.length || 0} places open for votes`,
-                  icon: ThumbsUp,
-                  color: 'text-action bg-sky/15',
-                },
-                {
-                  tab: 'map',
-                  title: 'Map',
-                  desc: 'Every stop and the route between them',
-                  icon: MapIcon,
-                  color: 'text-action bg-sky/20',
-                },
-                {
-                  tab: 'expenses',
-                  title: 'Expenses',
-                  desc: 'What was paid and who owes whom',
-                  icon: Receipt,
-                  color: 'text-ink bg-slate-100',
-                },
-              ].map((card) => {
-                const Icon = card.icon;
-
-                return (
-                  <button
-                    key={card.tab}
-                    type="button"
-                    onClick={() => onSwitchTab(card.tab)}
-                    className="flex items-start gap-3.5 rounded-xl bg-paper p-4 text-left transition-colors hover:bg-pale"
-                  >
-                    <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded ${card.color}`}
+          <ul className="panel mt-5 divide-y divide-line px-5 sm:px-7">
+            {trip.members.map((member) => (
+              <li key={member.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-4 py-4">
+                <MemberAvatar name={member.name} color={member.avatarColor} size="lg" />
+                <div className="min-w-0">
+                  <p className="truncate text-lg font-semibold leading-tight tracking-[-0.015em]">{member.name}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug text-muted">
+                    {member.preferencesSubmitted ? [member.vibe, ...(member.interests || [])].filter(Boolean).join(', ') : 'Has not said what they like yet'}
+                  </p>
+                </div>
+                <p className="tnum text-right">
+                  {member.preferencesSubmitted ? (
+                    <span className="text-lg font-bold tracking-[-0.02em]">{formatCurrency(member.budget)}</span>
+                  ) : (
+                    <span className="text-[15px] font-semibold text-amber-700">No budget</span>
+                  )}
+                </p>
+              </li>
+            ))}
+            {isOrganizer && !invitationsLoading && (trip.invitations || []).map((invitation) => (
+              <li key={invitation.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-4 py-4">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-muted"><UserPlus className="h-5 w-5" /></span>
+                <div className="min-w-0">
+                  <p className="truncate text-base font-semibold leading-tight">{invitation.email}</p>
+                  <p className="mt-0.5 text-[15px] leading-snug text-muted">{invitationNote(invitation)}</p>
+                </div>
+                {!isReadOnly && invitation.status === 'Pending' && (
+                  <div className="flex">
+                    {(invitation.deliveryStatus === 'failed' || new Date(invitation.expiresAt) <= new Date()) && (
+                      <button
+                        type="button"
+                        disabled={workingInvitationId === invitation.id}
+                        onClick={() => handleResendInvitation(invitation)}
+                        className="tap flex h-11 w-11 items-center justify-center rounded-full text-action hover:bg-pale disabled:opacity-50"
+                        aria-label={`Resend invitation to ${invitation.email}`}
+                        title="Resend invitation"
+                      >
+                        <RotateCw className="h-4 w-4" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={workingInvitationId === invitation.id}
+                      onClick={() => handleRemoveInvitation(invitation)}
+                      className="tap flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                      aria-label={`Remove invitation to ${invitation.email}`}
+                      title="Remove pending invitation"
                     >
-                      <Icon className="h-5 w-5" />
-                    </div>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          {isOrganizer && invitationsLoading && <p role="status" className="mt-3 text-[15px] text-muted">Loading invitations</p>}
+          {isOrganizer && !invitationsLoading && invitationsError && (
+            <p role="alert" className="mt-3 rounded bg-rose-50 px-4 py-3 text-sm text-rose-700">Unable to load invitations. {invitationsError}</p>
+          )}
+        </section>
 
-                    <div>
-                      <p className="text-sm font-bold text-ink">
-                        {card.title}
-                      </p>
-
-                      <p className="mt-0.5 text-xs text-muted">
-                        {card.desc}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+        <section className="min-w-0">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className={heading}>Good to know</h2>
+            {onEditTrip && (
+              <Button variant="outline" iconLeft={<Pencil className="h-4 w-4" />} onClick={onEditTrip}>Edit trip</Button>
+            )}
           </div>
-        </div>
-
-        {/* Right: Group preferences & Weather Summary */}
-        <div className="space-y-6">
-
-          <div className="panel p-6">
-
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 text-action">
-                <CloudSun className="h-5 w-5" />
-
-                <h3 className="text-base font-bold text-ink">
-                  At a glance
-                </h3>
+          <dl className="mt-5 text-base">
+            {[
+              ['Weather', trip.weatherSummary || 'The forecast appears closer to the date'],
+              trip.weatherMeta?.tempMaxC != null && ['Temperature', `${trip.weatherMeta.tempMinC}° to ${trip.weatherMeta.tempMaxC}°, ${trip.weatherMeta.rainProbabilityMax ?? 0}% chance of rain`],
+              ['Leaving from', trip.startingLocation || trip.destination],
+              ['Travellers', `${memberCount} joined of ${Math.max(memberCount, Number(trip.expectedMembers) || 0)} planned`],
+              ['Budgets', `${groupPreferences.submittedCount} of ${memberCount} in, ${formatCurrency(totalGroupBudget)} together`],
+              ['Packing', totalPack ? `${packedCount} of ${totalPack} packed` : 'No list yet'],
+            ].filter(Boolean).map(([term, detail]) => (
+              <div key={term} className="grid grid-cols-[8rem_1fr] gap-4 border-t border-line py-3.5">
+                <dt className="text-muted">{term}</dt>
+                <dd className="tnum font-medium">{detail}</dd>
               </div>
-
-              {onEditTrip && (
-                <button
-                  type="button"
-                  onClick={onEditTrip}
-                  className="inline-flex items-center gap-1 rounded border border-line px-2.5 py-1 text-xs font-semibold text-ink hover:border-action hover:text-action"
-                >
-                  <Pencil className="h-3 w-3" />
-                  Edit trip
-                </button>
-              )}
-            </div>
-
-            <div className="mt-3 rounded bg-paper px-4 py-3 text-xs font-medium text-ink">
-              <p>
-                {trip.weatherSummary ||
-                  'Mild seasonal weather · Check forecast closer to departure'}
-              </p>
-
-              {trip.weatherMeta?.label && (
-                <p className="mt-1 text-xs font-semibold text-action">
-                  Basis: {trip.weatherMeta.label} (
-                  {trip.weatherMeta.attribution || 'Open-Meteo'})
-                </p>
-              )}
-            </div>
-
-            <div className="mt-3 space-y-1.5 text-xs text-slate-600">
-              <p>
-                <span className="font-semibold text-ink">
-                  Starting from:
-                </span>{' '}
-                {trip.startingLocation || trip.destination}
-              </p>
-
-              <p>
-                <span className="font-semibold text-ink">
-                  Planned travellers:
-                </span>{' '}
-                {trip.expectedMembers || memberCount} ({memberCount} joined)
-              </p>
-
-              {trip.description && (
-                <p className="pt-1 text-xs leading-relaxed text-slate-600">
-                  <span className="font-semibold text-ink">
-                    Trip notes:
-                  </span>{' '}
-                  {trip.description}
-                </p>
-              )}
-            </div>
-
-            {/* Group preferences */}
-            <div className="mt-5 rounded border border-action/10 bg-paper p-4">
-
-              <p className="text-xs font-semibold text-muted">
-                Group preferences
-              </p>
-
-              <p className="mt-1 text-xl font-bold text-ink">
-                {groupPreferences.submittedCount}/{memberCount} completed
-              </p>
-
-              <p className="mt-1 text-xs text-slate-600">
-                Combined submitted budgets: {formatCurrency(totalGroupBudget)}
-              </p>
-
-              {onSwitchTab && (
-                <button
-                  type="button"
-                  onClick={() => onSwitchTab('preferences')}
-                  className="mt-3 text-xs font-bold text-action hover:underline"
-                >
-                  View each member&apos;s preferences
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+            ))}
+          </dl>
+        </section>
       </div>
 
       {/* Invite friend Modal */}

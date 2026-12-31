@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Plus, Sliders, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import Button from '../../components/Button';
 import BudgetSelector, { MAX_BUDGET } from '../../components/BudgetSelector';
 import {
@@ -19,6 +19,7 @@ function TagGroupSelector({
   maxItems = 15,
 }) {
   const [customValue, setCustomValue] = useState('');
+  const [adding, setAdding] = useState(false);
   const allOptions = [...presets];
   for (const item of selected) {
     if (!allOptions.some((preset) => preset.toLowerCase() === item.toLowerCase())) {
@@ -45,12 +46,12 @@ function TagGroupSelector({
   };
 
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <label className="block text-xs font-semibold text-ink">{label}</label>
-        <span className="text-xs text-muted">{selected.length} selected</span>
-      </div>
-      <div className="flex flex-wrap gap-2">
+    <fieldset>
+      <legend className="flex w-full items-baseline justify-between gap-3 text-lg font-bold tracking-[-0.02em] text-ink">
+        {label}
+        <span className="tnum text-[15px] font-medium tracking-normal text-muted">{selected.length ? `${selected.length} chosen` : ''}</span>
+      </legend>
+      <div className="mt-3 flex flex-wrap gap-2">
         {allOptions.map((item) => {
           const isSelected = selected.some((entry) => entry.toLowerCase() === item.toLowerCase());
           const isCustom = !presets.some((preset) => preset.toLowerCase() === item.toLowerCase());
@@ -60,39 +61,50 @@ function TagGroupSelector({
               type="button"
               onClick={() => toggleItem(item)}
               aria-pressed={isSelected}
-              className={`inline-flex items-center gap-1 rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
-                isSelected
-                  ? 'border-action/40 bg-sky/20 font-semibold text-action'
-                  : 'border-line bg-white text-slate-600 hover:bg-slate-50'
+              className={`tap inline-flex min-h-11 items-center gap-1.5 rounded px-4 text-[15px] font-medium ${
+                isSelected ? 'bg-action text-white' : 'bg-wash text-ink hover:bg-pale'
               }`}
             >
-              {isSelected && <Check className="h-3 w-3" />}
+              {isSelected && <Check className="h-4 w-4" strokeWidth={2.5} />}
               <span>{item}</span>
-              {isCustom && isSelected && <X className="h-3 w-3 opacity-70" />}
+              {isCustom && isSelected && <X className="h-4 w-4 opacity-80" />}
             </button>
           );
         })}
+        {!adding && (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="tap inline-flex min-h-11 items-center gap-1.5 rounded border-2 border-dashed border-slate-300 px-4 text-[15px] font-medium text-action hover:border-action"
+          >
+            <Plus className="h-4 w-4" /> Your own
+          </button>
+        )}
       </div>
-      <div className="mt-2.5 flex gap-2">
-        <input
-          type="text"
-          maxLength={40}
-          value={customValue}
-          onChange={(e) => setCustomValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              addCustom();
-            }
-          }}
-          placeholder={placeholder}
-          className="min-w-0 flex-1 field"
-        />
-        <Button type="button" variant="outline" size="sm" onClick={addCustom} iconLeft={<Plus className="h-3.5 w-3.5" />}>
-          Add
-        </Button>
-      </div>
-    </div>
+      {adding && (
+        <div className="unfold mt-2.5 flex gap-2">
+          <input
+            type="text"
+            maxLength={40}
+            autoFocus
+            aria-label={`Your own: ${label}`}
+            value={customValue}
+            onChange={(e) => setCustomValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addCustom();
+              }
+            }}
+            placeholder={placeholder}
+            className="field min-w-0 flex-1"
+          />
+          <Button type="button" variant="outline" onClick={addCustom} iconLeft={<Plus className="h-4 w-4" />}>
+            Add
+          </Button>
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -107,7 +119,7 @@ export default function MemberPreferencesForm({
   budgetLabel = 'Your individual budget',
   budgetInputId = 'member-budget',
   showHeader = true,
-  className = 'space-y-5 panel p-5 sm:p-6',
+  className = 'space-y-9 panel p-5 sm:p-8',
 }) {
   const [budget, setBudget] = useState('');
   const [vibes, setVibes] = useState([]);
@@ -177,14 +189,9 @@ export default function MemberPreferencesForm({
   return (
     <form onSubmit={handleSubmit} className={className}>
       {showHeader && (
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded bg-action/10 text-action">
-            <Sliders className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-ink">{title}</h2>
-            <p className="text-xs text-muted">{description}</p>
-          </div>
+        <div>
+          <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-ink">{title}</h2>
+          <p className="mt-1.5 text-base text-muted">{description}</p>
         </div>
       )}
 
@@ -196,7 +203,7 @@ export default function MemberPreferencesForm({
       />
 
       <TagGroupSelector
-        label="Preferred travel vibe (at least 1)"
+        label="How do you like to travel? Pick one or more"
         presets={TRAVEL_VIBES}
         selected={vibes}
         onChange={setVibes}
@@ -205,7 +212,7 @@ export default function MemberPreferencesForm({
       />
 
       <TagGroupSelector
-        label="Travel interests (at least 1)"
+        label="What do you want to do? Pick one or more"
         presets={TRAVEL_INTERESTS}
         selected={interests}
         onChange={setInterests}
@@ -214,7 +221,7 @@ export default function MemberPreferencesForm({
       />
 
       <TagGroupSelector
-        label="Food preferences"
+        label="What do you like to eat?"
         presets={FOOD_PREFERENCES}
         selected={foodPreferences}
         onChange={setFoodPreferences}
@@ -222,7 +229,7 @@ export default function MemberPreferencesForm({
       />
 
       <TagGroupSelector
-        label="Accommodation preferences"
+        label="Where do you like to stay?"
         presets={ACCOMMODATION_PREFERENCES}
         selected={accommodationPreferences}
         onChange={setAccommodationPreferences}

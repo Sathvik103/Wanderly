@@ -5,6 +5,7 @@ import DuskScene from '../features/landing/DuskScene';
 import GateScene from '../features/landing/GateScene';
 import HeroScene from '../features/landing/HeroScene';
 import PlaceGallery from '../features/landing/PlaceGallery';
+import SectionRail from '../features/landing/SectionRail';
 import StatementScene from '../features/landing/StatementScene';
 import TripStack from '../features/landing/TripStack';
 import { POPULAR_DESTINATIONS } from '../data/mockData';
@@ -40,12 +41,13 @@ export default function LandingPage() {
 
   return (
     <PublicLayout overlayNav>
-      <HeroScene />
+      <SectionRail />
+      <div id="top"><HeroScene /></div>
       <StatementScene />
       <GateScene />
       <TripStack />
 
-      <div id="explore">
+      <div id="explore" className="scroll-mt-[-1rem]">
         <PlaceGallery destinations={FEATURED} onSelect={handleSelectDestination} />
       </div>
 

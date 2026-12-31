@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import Button from '../../components/Button';
+import Snow from '../../components/Snow';
 import { useAuth } from '../../context/AuthContext';
 import { useScene } from '../../hooks/useScene';
 import { PHOTOS, masked, plate } from './scenery';
@@ -23,7 +24,7 @@ export default function DuskScene() {
   });
 
   return (
-    <section id="about" ref={root} className="relative h-[108svh] min-h-[720px] overflow-hidden bg-ink text-white">
+    <section id="about" ref={root} className="relative scroll-mt-[-1rem] h-[108svh] min-h-[720px] overflow-hidden bg-ink text-white">
       <div className="dusk-plate" aria-hidden="true">
         <div ref={sky} className="plate absolute inset-0 will-change-transform" style={{ backgroundImage: `url("${plate(PHOTOS.dusk, 2000)}")` }} />
       </div>
@@ -32,7 +33,7 @@ export default function DuskScene() {
 
       <h2
         ref={words}
-        className="absolute inset-x-0 top-[27%] px-4 text-center text-[clamp(3.2rem,10.4vw,10rem)] font-bold leading-[0.9] tracking-[-0.05em] will-change-transform sm:top-[31%]"
+        className="absolute inset-x-0 top-[27%] px-4 text-center text-[clamp(3.2rem,9.6vw,9.5rem)] font-bold leading-[0.9] tracking-[-0.05em] will-change-transform sm:top-[31%]"
       >
         Leave the group chat
       </h2>
@@ -43,6 +44,7 @@ export default function DuskScene() {
       <div ref={cloud} aria-hidden="true" className="absolute inset-0 will-change-transform">
         <img src="/scenes/mist-puff.webp" alt="" className="drift absolute left-[4%] top-[62%] w-[60vw] min-w-[480px] opacity-20" />
       </div>
+      <Snow depth={[0.1, 0.9]} density={0.6} />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(180deg,transparent,#172B45_88%)]" />
 
       <div className="frame absolute inset-x-0 bottom-14 flex flex-col items-center gap-7 text-center sm:bottom-20">

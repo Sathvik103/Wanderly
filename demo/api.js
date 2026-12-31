@@ -1,11 +1,12 @@
 import * as sample from './sampleData.js';
+import { buildTransport, withBudget } from './transport.js';
 
 /**
  * A pretend backend for the demo build (`npm run demo`, `npm run build:demo`). It runs entirely
  * in the visitor's browser: any email and password opens it, nothing is sent anywhere, and
  * changes last until the tab is closed. Normal builds leave this file out.
  */
-const STORAGE_KEY = 'wanderly_demo';
+const STORAGE_KEY = 'wanderly_demo_4';
 
 const loadState = () => {
   try {
@@ -29,7 +30,7 @@ const saveState = () => {
 const state = loadState();
 const { trips, user, invitations, sentInvitations } = state;
 const { members } = sample;
-const TRIP_TEMPLATE = sample.trips.t3;
+const TRIP_TEMPLATE = sample.blankTrip;
 const newId = (prefix) => `${prefix}${Date.now()}${Math.floor(Math.random() * 1000)}`;
 const NEEDS_BACKEND = { status: 503, body: { message: 'This part needs the real backend, so it is off in the demo.' } };
 
@@ -111,7 +112,11 @@ function tripRoute(trip, method, path, body) {
       else Object.assign(trip.packingList.find((item) => item.id === itemId), body);
       return whole();
     case 'itinerary':
-      if (itemId === 'approve') return itinerary('Finalized');
+      if (itemId === 'approve') {
+        const approvedBy = [...new Set([...(trip.itineraryMeta?.approvedBy || []), user.id])];
+        trip.itineraryMeta = { ...trip.itineraryMeta, approvedBy };
+        return approvedBy.length >= trip.members.length ? itinerary('Finalized') : whole();
+      }
       if (itemId === 'reopen') return itinerary('Group Personalized');
       if (itemId === 'weather-impact') {
         return { weatherSummary: 'Showers on day 2', days: [], affected: [], impacts: [], overallRisk: 'moderate', summary: 'Rain on day 2 may slow the root bridge walk.' };
@@ -122,6 +127,16 @@ function tripRoute(trip, method, path, body) {
         return whole();
       }
       return undefined;
+    case 'transportation': {
+      if (itemId === 'selection') {
+        const key = body.direction === 'return' ? 'selectedReturnOptionId' : 'selectedOutboundOptionId';
+        trip.transportationPlan[key] = body.optionId;
+        withBudget(trip.transportationPlan);
+      } else {
+        trip.transportationPlan = buildTransport(trip, itemId === 'vehicle-settings' ? body.vehicleConfig || body : undefined);
+      }
+      return { trip, transportationPlan: trip.transportationPlan };
+    }
     case 'notifications':
       trip.notifications = trip.notifications.map((item) => ({ ...item, read: true }));
       return whole();

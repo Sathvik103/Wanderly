@@ -1,33 +1,20 @@
 import React from 'react';
 import { formatCurrency } from '../utils/formatters';
 
-const TONES = ['#123B63', '#3072B5', '#78B8ED', '#087E8B', '#9FB3C8'];
-
-/** One bar split by category, with the figures beneath it. `items` is [[label, amount], ...]. */
+/** One row per category, longest is the dearest. `items` is [[label, amount], ...]. */
 export default function CostBar({ items, className = '' }) {
-  const total = items.reduce((sum, [, amount]) => sum + (Number(amount) || 0), 0);
+  const top = Math.max(1, ...items.map(([, amount]) => Number(amount) || 0));
   return (
-    <div className={className}>
-      {total > 0 && (
-        <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-full">
-          {items.map(([label, amount], index) =>
-            Number(amount) > 0 ? (
-              <span key={label} style={{ width: `${(amount / total) * 100}%`, background: TONES[index % TONES.length] }} />
-            ) : null
-          )}
+    <dl className={`space-y-2.5 ${className}`}>
+      {items.map(([label, amount]) => (
+        <div key={label} className="grid grid-cols-[5.5rem_minmax(0,1fr)_5rem] items-center gap-3 text-base">
+          <dt>{label}</dt>
+          <dd className="order-last tnum text-right font-semibold">{formatCurrency(amount || 0)}</dd>
+          <span aria-hidden="true" className="h-3 overflow-hidden rounded bg-navy/10">
+            <span className="bar-grow block h-full rounded bg-action" style={{ width: `${((Number(amount) || 0) / top) * 100}%` }} />
+          </span>
         </div>
-      )}
-      <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
-        {items.map(([label, amount], index) => (
-          <div key={label}>
-            <dt className="flex items-center gap-2 text-sm text-muted">
-              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px]" style={{ background: TONES[index % TONES.length] }} />
-              {label}
-            </dt>
-            <dd className="tnum mt-0.5 text-base font-semibold text-ink">{formatCurrency(amount || 0)}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+      ))}
+    </dl>
   );
 }

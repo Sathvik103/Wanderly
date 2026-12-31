@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Plus,
   Check,
@@ -13,38 +13,19 @@ import {
   Sun,
   Wind,
 } from 'lucide-react';
-import SectionHead from '../../components/SectionHead';
 import Button from '../../components/Button';
+import PhotoFade from '../../components/PhotoFade';
 import { PACKING_CATEGORIES } from '../../data/mockData';
+import { getTripPhotos } from '../../data/photoLibrary';
+import { useFlip } from '../../hooks/useFlip';
 import { useTrips } from '../../context/TripContext';
 import { useToast } from '../../context/ToastContext';
 
-const WEATHER_BADGE_MAP = {
-  live_forecast: {
-    text: 'Live forecast',
-    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  },
-  mixed_forecast_and_seasonal: {
-    text: 'Forecast + Multi-Year climate',
-    classes: 'bg-sky/15 text-action border-sky/30',
-  },
-  historical_seasonal_average: {
-    text: 'Historical seasonal average',
-    classes: 'bg-amber-50 text-amber-800 border-amber-200',
-  },
-  unavailable: {
-    text: 'Weather unavailable · General guide',
-    classes: 'bg-slate-100 text-slate-600 border-line',
-  },
-};
-
-const SOURCE_TAG_MAP = {
-  weather: { label: 'Weather', classes: 'bg-emerald-50 text-emerald-700' },
-  climate: { label: 'Climate', classes: 'bg-amber-50 text-amber-700' },
-  activity: { label: 'Activity', classes: 'bg-sky-50 text-sky-700' },
-  ai: { label: 'Suggested', classes: 'bg-action/10 text-action' },
-  user: { label: 'Custom', classes: 'bg-slate-100 text-slate-700' },
-  default: { label: 'Essential', classes: 'bg-action/10 text-action' },
+const WEATHER_NOTES = {
+  live_forecast: 'From the live forecast.',
+  mixed_forecast_and_seasonal: 'From the forecast and past years.',
+  historical_seasonal_average: 'From the average of past years.',
+  unavailable: 'The forecast is not out yet, so this is a general guide.',
 };
 
 const CATEGORY_ICONS = {
@@ -68,9 +49,8 @@ export default function TripPackingTab({ trip, readOnly = false }) {
 
   const items = trip.packingList || [];
   const packedCount = items.filter((i) => i.packed).length;
-  const progress = items.length > 0 ? Math.round((packedCount / items.length) * 100) : 0;
   const weatherMeta = trip.weatherMeta || {};
-  const weatherBadge = WEATHER_BADGE_MAP[weatherMeta.source] || WEATHER_BADGE_MAP.unavailable;
+  const photos = useMemo(() => getTripPhotos(trip, { width: 1600, max: 4 }), [trip]);
   const hasTemps =
     Number.isFinite(weatherMeta.tempMinC) && Number.isFinite(weatherMeta.tempMaxC);
 
@@ -129,253 +109,140 @@ export default function TripPackingTab({ trip, readOnly = false }) {
     }
   };
 
+  const left = items.length - packedCount;
+  const groups = PACKING_CATEGORIES.map((name) => ({ name, all: items.filter((item) => item.category === name) }))
+    .filter((group) => group.all.length)
+    .map((group) => ({
+      ...group,
+      shown: group.all.filter((item) => !onlyUnpacked || !item.packed).sort((a, b) => Number(a.packed) - Number(b.packed)),
+    }));
+  const flip = useFlip(groups.map((group) => group.shown.map((item) => item.id).join()).join('|'));
+  const rain = weatherMeta.rainProbabilityMax != null
+    ? `${Math.round(weatherMeta.rainProbabilityMax)}%`
+    : weatherMeta.precipitationMm != null ? `${weatherMeta.precipitationMm} mm` : null;
+  const weather = [
+    hasTemps && [Thermometer, 'Temperature', `${Math.round(weatherMeta.tempMinC)}° to ${Math.round(weatherMeta.tempMaxC)}°`],
+    rain && [Droplets, 'Chance of rain', rain],
+    weatherMeta.uvIndexMax != null && [Sun, 'Sun strength', `UV ${weatherMeta.uvIndexMax}`],
+    weatherMeta.windSpeedMaxKmh != null && [Wind, 'Wind', `${Math.round(weatherMeta.windSpeedMaxKmh)} km/h`],
+  ].filter(Boolean);
+
   return (
-    <div className="space-y-6">
-      <SectionHead title="Packing list" description="One list for the whole group, adjusted to the forecast and what you have planned." />
-
-      {/* Weather + Progress Header */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-7 panel p-5 sm:p-6 flex flex-col justify-between">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
-              <h3 className="text-xl font-bold tracking-[-0.02em] text-ink">{trip.weatherSummary || 'Matched to the climate and your plans'}</h3>
-              <p className="mt-1 text-sm text-muted">{weatherBadge.text}</p>
-
-              {hasTemps && (
-                <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-ink">
-                  <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
-                    <Thermometer className="h-3.5 w-3.5 text-action" />
-                    {Math.round(weatherMeta.tempMinC)}°C – {Math.round(weatherMeta.tempMaxC)}°C
-                  </span>
-                  {(weatherMeta.rainProbabilityMax != null || weatherMeta.precipitationMm != null) && (
-                    <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
-                      <Droplets className="h-3.5 w-3.5 text-sky-600" />
-                      {weatherMeta.rainProbabilityMax != null
-                        ? `${Math.round(weatherMeta.rainProbabilityMax)}% rain chance`
-                        : `${weatherMeta.precipitationMm} mm/day avg`}
-                    </span>
-                  )}
-                  {weatherMeta.uvIndexMax != null && (
-                    <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
-                      <Sun className="h-3.5 w-3.5 text-amber-500" />
-                      UV {weatherMeta.uvIndexMax}
-                    </span>
-                  )}
-                  {weatherMeta.windSpeedMaxKmh != null && (
-                    <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
-                      <Wind className="h-3.5 w-3.5 text-muted" />
-                      {Math.round(weatherMeta.windSpeedMaxKmh)} km/h
-                    </span>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                {!isReadOnly && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    disabled={refreshing}
-                    onClick={handleRefresh}
-                    iconLeft={<RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />}
-                  >
-                    Refresh forecast
-                  </Button>
-                )}
-                {weatherMeta.attribution && (
-                  <span className="text-xs text-muted">
-                    Data: {weatherMeta.attribution}
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="text-right shrink-0">
-              <span className="text-[2.75rem] font-bold leading-none tracking-[-0.04em] text-ink">
-                {progress}%
-              </span>
-              <p className="text-xs text-muted">
-                {packedCount}/{items.length} packed
-              </p>
-            </div>
+    <div className="space-y-8">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-navy text-white shadow-card">
+        <div className="absolute inset-0 -z-10">
+          <PhotoFade photos={photos} eager />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,33,56,0.93)_10%,rgba(15,33,56,0.74)_60%,rgba(15,33,56,0.5))]" />
+        </div>
+        <div className="grid gap-x-12 gap-y-8 p-5 sm:p-9 lg:grid-cols-[7fr_5fr] lg:items-end">
+          <div>
+            <h2 className="tnum text-[clamp(2.5rem,6.4vw,5rem)] font-bold leading-[0.95] tracking-[-0.045em]">
+              {!items.length ? 'Nothing on the list yet' : left ? `${left} ${left === 1 ? 'thing' : 'things'} left to pack` : 'All packed'}
+            </h2>
+            <p className="tnum mt-4 text-lg text-pale">{packedCount} of {items.length} in the bag, shared by the whole group.</p>
           </div>
-
-          <div className="mt-5">
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-line">
-              <div
-                className="h-full rounded-full bg-action transition-[width] duration-300"
-                style={{ width: `${progress}%` }}
-              />
+          {weather.length > 0 && (
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
+              {weather.map(([Icon, term, detail]) => (
+                <div key={term}>
+                  <dt className="flex items-center gap-2 text-[15px] text-pale"><Icon className="h-4 w-4" />{term}</dt>
+                  <dd className="tnum mt-0.5 text-2xl font-bold tracking-[-0.03em]">{detail}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="lg:col-span-2">
+            <div role="progressbar" aria-label="Packed" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={packedCount} className="flex gap-1.5">
+              {items.map((item, index) => (
+                <span key={item.id} className="relative h-4 flex-1 overflow-hidden rounded bg-white/20">
+                  <span className={`absolute inset-0 bg-sky transition-transform duration-300 [transition-timing-function:var(--ease-out)] ${index < packedCount ? '' : '-translate-x-full'}`} />
+                </span>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-[15px]">
+              <p className="max-w-[60ch] text-pale">
+                {trip.weatherSummary || 'Matched to the climate and your plans.'} {WEATHER_NOTES[weatherMeta.source] || WEATHER_NOTES.unavailable}
+              </p>
+              {!isReadOnly && (
+                <Button variant="inverse" disabled={refreshing} onClick={handleRefresh} iconLeft={<RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />}>
+                  Refresh forecast
+                </Button>
+              )}
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Quick Add Form */}
-        {isReadOnly ? (
-          <div className="lg:col-span-5 rounded border border-line bg-slate-50 p-6 flex flex-col justify-center">
-            <h4 className="text-sm font-bold text-ink">Packing list archived</h4>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              This trip is completed. Your packing checklist is saved in read-only mode.
-            </p>
-            <label className="mt-4 flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={onlyUnpacked}
-                onChange={(e) => setOnlyUnpacked(e.target.checked)}
-                className="rounded accent-action"
-              />
-              Show unpacked items only
-            </label>
-          </div>
-        ) : (
-        <form
-          onSubmit={handleAdd}
-          className="lg:col-span-5 panel p-6 space-y-3"
-        >
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-ink">Add packing item</h4>
-            <span className="text-xs text-muted">Synced with group</span>
-          </div>
-          <input
-            type="text"
-            value={itemName}
-            onChange={(e) => setItemName(e.target.value)}
-            placeholder="e.g., Polarized sunglasses"
-            disabled={adding}
-            className="field disabled:opacity-60"
-          />
-          <div className="flex gap-2">
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              disabled={adding}
-              className="flex-1 field disabled:opacity-60"
-            >
-              {PACKING_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={adding}
-              iconLeft={<Plus className="h-4 w-4" />}
-            >
-              Add
-            </Button>
-          </div>
-          <label className="flex items-center gap-2 pt-1 text-xs text-slate-600 cursor-pointer">
+      <div className="flex flex-wrap items-center gap-4">
+        {!isReadOnly && (
+          <form onSubmit={handleAdd} className="grid min-w-0 flex-1 basis-[30rem] grid-cols-[minmax(0,1fr)_auto] gap-2.5 sm:grid-cols-[minmax(0,1fr)_13rem_auto]">
             <input
-              type="checkbox"
-              checked={onlyUnpacked}
-              onChange={(e) => setOnlyUnpacked(e.target.checked)}
-              className="rounded accent-action"
+              type="text"
+              value={itemName}
+              onChange={(event) => setItemName(event.target.value)}
+              placeholder="What else? Sunglasses, a book"
+              aria-label="Thing to pack"
+              disabled={adding}
+              className="field max-sm:col-span-2 disabled:opacity-60"
             />
-            Show unpacked items only
-          </label>
-        </form>
+            <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Where it belongs" disabled={adding} className="field disabled:opacity-60">
+              {PACKING_CATEGORIES.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+            <Button type="submit" disabled={adding} iconLeft={<Plus className="h-4 w-4" />}>Add</Button>
+          </form>
         )}
+        <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-medium">
+          <input type="checkbox" checked={onlyUnpacked} onChange={(event) => setOnlyUnpacked(event.target.checked)} className="h-5 w-5 rounded accent-action" />
+          Only what is left
+        </label>
       </div>
 
-      {/* Categorized Checklist Grid */}
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {PACKING_CATEGORIES.map((cat) => {
-          const Icon = CATEGORY_ICONS[cat] || Briefcase;
-          const catItems = items.filter(
-            (i) => i.category === cat && (!onlyUnpacked || !i.packed)
-          );
-          const catPacked = items.filter((i) => i.category === cat && i.packed).length;
-          const catTotal = items.filter((i) => i.category === cat).length;
-
+      <div className="grid items-start gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+        {groups.map((group) => {
+          const Icon = CATEGORY_ICONS[group.name] || Briefcase;
+          const packed = group.all.filter((item) => item.packed).length;
+          const finished = packed === group.all.length;
           return (
-            <div
-              key={cat}
-              className="min-w-0 panel p-4 sm:p-5 flex flex-col"
-            >
-              <div className="flex items-center justify-between border-b border-line pb-3.5">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-action/10 text-action">
-                    <Icon className="h-4.5 w-4.5" />
-                  </div>
-                  <h4 className="text-sm font-bold text-ink truncate">{cat}</h4>
-                </div>
-                <span className="shrink-0 text-xs font-semibold text-muted">
-                  {catPacked}/{catTotal}
-                </span>
-              </div>
-
-              <div className="mt-3.5 space-y-2 flex-1 min-w-0">
-                {catItems.length === 0 ? (
-                  <p className="py-4 text-center text-xs text-muted">
-                    {onlyUnpacked && catTotal > 0
-                      ? 'Everything in this category is packed!'
-                      : 'No items in this category yet.'}
-                  </p>
-                ) : (
-                  catItems.map((item) => {
-                    const sourceTag = SOURCE_TAG_MAP[item.source] || SOURCE_TAG_MAP.default;
-                    const isBusy = busyItemId === item.id;
-                    return (
-                      <div
-                        key={item.id}
-                        className="group flex min-w-0 items-center justify-between gap-2 rounded px-2 py-2 hover:bg-paper transition-colors"
+            <section key={group.name} className="panel overflow-hidden">
+              <h3 className={`flex items-center gap-3 px-5 py-4 text-xl font-bold tracking-[-0.025em] transition-colors duration-200 ${finished ? 'bg-pale' : ''}`}>
+                <Icon className="h-5 w-5 text-action" />
+                <span className="min-w-0 flex-1 truncate">{group.name}</span>
+                <span className="tnum text-base font-semibold tracking-normal text-muted">{finished ? 'Done' : `${packed} of ${group.all.length}`}</span>
+              </h3>
+              <ul className="px-2 pb-2">
+                {group.shown.map((item) => (
+                  <li key={item.id} ref={flip(item.id)} className="group flex items-stretch rounded-xl bg-white hover:bg-wash">
+                    <button
+                      type="button"
+                      aria-pressed={Boolean(item.packed)}
+                      disabled={isReadOnly || busyItemId === item.id}
+                      onClick={() => handleToggle(item)}
+                      className="tap flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3.5 px-3 py-2.5 text-left disabled:cursor-default"
+                    >
+                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 transition-colors duration-150 ${item.packed ? 'border-action bg-action text-white' : 'border-slate-300 bg-white'}`}>
+                        {item.packed && <Check className="h-4 w-4" strokeWidth={3} />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className={`block text-base font-medium leading-snug [overflow-wrap:anywhere] ${item.packed ? 'text-muted line-through' : 'text-ink'}`}>{item.name}</span>
+                        {item.reason && !item.packed && <span className="block text-[15px] leading-snug text-muted">{item.reason}</span>}
+                      </span>
+                    </button>
+                    {!isReadOnly && (
+                      <button
+                        type="button"
+                        disabled={busyItemId === item.id}
+                        onClick={() => handleRemove(item)}
+                        aria-label={`Remove ${item.name}`}
+                        className="flex w-11 shrink-0 items-center justify-center rounded-xl text-muted transition-opacity hover:text-rose-600 focus-visible:opacity-100 disabled:opacity-40 sm:opacity-0 sm:group-hover:opacity-100"
                       >
-                        <button
-                          type="button"
-                          disabled={isReadOnly || isBusy}
-                          onClick={() => handleToggle(item)}
-                          className="flex flex-1 items-start gap-3 text-left min-w-0 disabled:opacity-70 disabled:cursor-default"
-                        >
-                          <span
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
-                              item.packed
-                                ? 'border-action bg-action text-white'
-                                : 'border-slate-300 bg-white'
-                            }`}
-                          >
-                            {item.packed && <Check className="h-3.5 w-3.5" />}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span
-                              className={`block break-words text-sm leading-snug ${
-                                item.packed ? 'text-muted line-through' : 'text-ink'
-                              }`}
-                            >
-                              {item.name}
-                            </span>
-                            <span className="mt-0.5 flex flex-wrap items-center gap-1.5 min-w-0">
-                              <span
-                                className={`inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold ${sourceTag.classes}`}
-                              >
-                                {sourceTag.label}
-                              </span>
-                              {item.reason && (
-                                <span className="break-words text-xs leading-tight text-muted">
-                                  {item.reason}
-                                </span>
-                              )}
-                            </span>
-                          </span>
-                        </button>
-                        {!isReadOnly && (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => handleRemove(item)}
-                            aria-label={`Remove ${item.name}`}
-                            className="shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 rounded p-1 text-muted hover:bg-rose-50 hover:text-rose-600 transition disabled:opacity-40"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </li>
+                ))}
+                {!group.shown.length && <li className="px-3 pb-3 text-[15px] text-muted">Everything here is packed.</li>}
+              </ul>
+            </section>
           );
         })}
       </div>

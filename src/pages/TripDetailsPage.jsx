@@ -22,7 +22,6 @@ import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { useToast } from '../context/ToastContext';
 import { formatCurrency } from '../utils/formatters';
-import { getGroupPreferences } from '../utils/preferences';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -88,7 +87,6 @@ export default function TripDetailsPage() {
   };
 
   const trip = getTripById(tripId);
-  const groupPreferences = trip ? getGroupPreferences(trip) : null;
   const hasTripRef = useRef(false);
   hasTripRef.current = Boolean(trip);
 
@@ -203,7 +201,7 @@ export default function TripDetailsPage() {
   const isOrganizer = String(tripOwnerId || '') === String(user?.id || '');
   const isCompleted = trip.status === 'Completed';
   const isDuplicatedDraft = trip.status === 'Draft' && Boolean(trip.duplicatedFrom);
-  const unreadNotifications = (trip.notifications || []).filter((entry) => !entry.readAt);
+  const unreadNotifications = (trip.notifications || []).filter((entry) => !entry.readAt && !entry.read);
 
   const handleSaveTripDetails = async (payload) => {
     const result = await updateTripDetails(trip.id, payload);
@@ -308,7 +306,6 @@ export default function TripDetailsPage() {
       <div className="space-y-5 sm:space-y-6">
         <TripHeader
           trip={trip}
-          groupPreferences={groupPreferences}
           isOrganizer={isOrganizer}
           onShare={handleShareTrip}
           onEdit={() => setEditOpen(true)}
@@ -325,7 +322,7 @@ export default function TripDetailsPage() {
         />
 
         <div ref={tabsAnchorRef} aria-hidden="true" className="!mt-4" />
-        <div className="sticky top-[72px] z-20 -mx-4 !mt-0 bg-paper px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <div className="sticky top-[72px] z-20 -mx-4 !mt-0 pt-1 bg-paper px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
           <Tabs label="Trip sections" tabs={TABS} value={activeTab} onChange={changeTab} />
         </div>
 
@@ -381,12 +378,12 @@ export default function TripDetailsPage() {
           </div>
         )}
 
-        {unreadNotifications.length > 0 && (
-          <div role="status" className="flex flex-col gap-3 rounded border border-action/25 bg-action/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+        {unreadNotifications.length > 0 && activeTab === 'overview' && (
+          <div role="status" className="flex flex-col gap-3 rounded-2xl bg-pale px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div>
-                <p className="text-sm font-bold text-ink">{unreadNotifications[0].title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                {unreadNotifications[0].title && <p className="text-sm font-bold text-ink">{unreadNotifications[0].title}</p>}
+                <p className="text-[15px] leading-relaxed text-ink">
                   {unreadNotifications[0].message}
                 </p>
               </div>

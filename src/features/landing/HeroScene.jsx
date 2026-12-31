@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import Snow from '../../components/Snow';
 import { POPULAR_DESTINATIONS } from '../../data/mockData';
 import { getUtcTodayIsoDate, formatCurrency } from '../../utils/formatters';
+import { useCycle } from '../../hooks/useCycle';
 import { lerp, span, useScene } from '../../hooks/useScene';
 import { PHOTOS, masked } from './scenery';
 
@@ -43,7 +45,8 @@ const SEATS = [
 export default function HeroScene() {
   const navigate = useNavigate();
   const today = getUtcTodayIsoDate();
-  const [front, setFront] = useState(0);
+  const cycle = useCycle(DECK.length, { delay: 3800 });
+  const front = cycle.index;
   const [plan, setPlan] = useState({
     destinationId: DECK[0].id,
     start: addDays(today, 21),
@@ -95,14 +98,13 @@ export default function HeroScene() {
   const setPlace = (id) => {
     const place = POPULAR_DESTINATIONS.find((item) => item.id === id);
     const seat = DECK.findIndex((item) => item.id === id);
-    if (seat >= 0) setFront(seat);
+    if (seat >= 0) cycle.go(seat);
     setPlan((previous) => ({
       ...previous,
       destinationId: id,
       end: place ? addDays(previous.start, tripLength(place)) : previous.end,
     }));
   };
-  const turn = (step) => setPlace(DECK[(front + step + DECK.length) % DECK.length].id);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -116,7 +118,7 @@ export default function HeroScene() {
   };
 
   return (
-    <section ref={section} className="relative h-[165svh] motion-reduce:h-auto">
+    <section ref={section} className="relative h-[138svh] motion-reduce:h-auto">
       <div className="hero-sky sticky top-0 h-[100svh] min-h-[660px] overflow-hidden">
         <div ref={farCloud} aria-hidden="true" className="layer inset-0">
           <img src="/scenes/mist-puff.webp" alt="" className="drift absolute left-[58%] top-[9%] w-[46vw] min-w-[420px] opacity-45" />
@@ -136,9 +138,11 @@ export default function HeroScene() {
         <div ref={midCloud} aria-hidden="true" className="layer inset-0">
           <img src="/scenes/mist-puff.webp" alt="" className="drift absolute left-[30%] top-[56%] w-[58vw] min-w-[520px] opacity-50" />
         </div>
+        <Snow depth={[0, 0.45]} density={1.1} />
         <div ref={near} aria-hidden="true" className="layer inset-0 origin-[50%_78%]">
           <div className="hero-plate plate" style={masked(PHOTOS.peak, 'peak-near', 2400)} />
         </div>
+        <Snow depth={[0.45, 1]} density={0.6} />
         <div ref={bank} aria-hidden="true" className="layer inset-x-[-8%] top-[78%] h-[190%]">
           <img src="/scenes/mist-bank.webp" alt="" className="h-[34svh] w-full object-fill" />
           <div className="-mt-px h-full bg-paper" />
@@ -158,7 +162,14 @@ export default function HeroScene() {
               <p className="text-base leading-snug sm:hidden">Budget, votes, days and bills in one place.</p>
             </div>
 
-            <div ref={deck} className="pointer-events-auto shrink-0 will-change-transform [perspective:1100px]">
+            <div
+              ref={(element) => {
+                deck.current = element;
+                cycle.ref.current = element;
+              }}
+              {...cycle.holdProps}
+              className="pointer-events-auto shrink-0 will-change-transform [perspective:1100px]"
+            >
               <div ref={tilt} className="deck relative mr-10">
                 {DECK.map((place, index) => {
                   const seat = SEATS[(index - front + DECK.length) % DECK.length];
@@ -170,8 +181,8 @@ export default function HeroScene() {
                       tabIndex={seat.o ? 0 : -1}
                       aria-hidden={!seat.o}
                       aria-pressed={isFront}
-                      aria-label={`${place.name}, ${place.duration}, about ${formatCurrency(place.avgBudget)} each`}
-                      onClick={() => (isFront ? turn(1) : setPlace(place.id))}
+                      aria-label={`Choose ${place.name}, ${place.duration}, about ${formatCurrency(place.avgBudget)} each`}
+                      onClick={() => setPlace(place.id)}
                       className="deck-card absolute inset-0 overflow-hidden rounded-2xl bg-navy text-left text-white"
                       style={{
                         transform: `translate3d(calc(${seat.x / 320} * var(--deck-shift)), calc(${seat.y / 320} * var(--deck-shift)), ${seat.z}px) rotate(${seat.r / 3}deg)`,
@@ -191,17 +202,35 @@ export default function HeroScene() {
                 })}
               </div>
               <div className="absolute -right-1 bottom-0 flex flex-col gap-2 sm:-left-16 sm:right-auto">
-                {[[1, ArrowRight, 'Next place'], [-1, ArrowLeft, 'Previous place']].map(([step, Icon, name]) => (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-label={name}
-                    onClick={() => turn(step)}
-                    className={`tap h-10 w-10 items-center justify-center rounded-full bg-white text-navy shadow-float hover:bg-pale sm:h-12 sm:w-12 ${step < 0 ? 'hidden sm:flex' : 'flex'}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  aria-label="Next place"
+                  onClick={cycle.next}
+                  className="tap relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-navy shadow-float hover:bg-pale sm:h-12 sm:w-12"
+                >
+                  <ArrowRight className="h-5 w-5" />
+                  {cycle.running && (
+                    <svg key={front} viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                      <circle cx="24" cy="24" r="22.5" pathLength="1" className="ring-fill" style={{ '--wait': `${cycle.delay}ms` }} />
+                    </svg>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Previous place"
+                  onClick={cycle.prev}
+                  className="tap hidden h-12 w-12 items-center justify-center rounded-full bg-white text-navy shadow-float hover:bg-pale sm:flex"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={cycle.playing ? 'Pause the places' : 'Play the places'}
+                  onClick={() => cycle.setPlaying((value) => !value)}
+                  className="tap flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white shadow-float hover:bg-action sm:h-12 sm:w-12"
+                >
+                  {cycle.playing ? <Pause className="h-4 w-4" fill="currentColor" strokeWidth={0} /> : <Play className="h-4 w-4" fill="currentColor" strokeWidth={0} />}
+                </button>
               </div>
             </div>
           </div>

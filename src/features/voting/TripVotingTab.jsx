@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ThumbsUp, ThumbsDown, Plus, Trophy } from 'lucide-react';
+import { ArrowRight, Plus, ThumbsDown, ThumbsUp } from 'lucide-react';
 import SectionHead from '../../components/SectionHead';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
@@ -7,6 +7,7 @@ import SmartImage from '../../components/SmartImage';
 import EmptyState from '../../components/EmptyState';
 import { useTrips } from '../../context/TripContext';
 import { useToast } from '../../context/ToastContext';
+import { useFlip } from '../../hooks/useFlip';
 import { formatCurrency } from '../../utils/formatters';
 
 export default function TripVotingTab({ trip, readOnly = false }) {
@@ -14,7 +15,6 @@ export default function TripVotingTab({ trip, readOnly = false }) {
   const { showToast } = useToast();
   const isReadOnly = readOnly || trip.status === 'Completed';
   const [modalOpen, setModalOpen] = useState(false);
-  const [sortByTop, setSortByTop] = useState(true);
   const [workingVoteId, setWorkingVoteId] = useState('');
   const [savingSuggestion, setSavingSuggestion] = useState(false);
   const [form, setForm] = useState({
@@ -24,13 +24,6 @@ export default function TripVotingTab({ trip, readOnly = false }) {
     estimatedCost: '3500',
   });
   const [error, setError] = useState('');
-
-  const places = [...(trip.votingPlaces || [])];
-  if (sortByTop) {
-    places.sort((a, b) => b.likes - b.dislikes - (a.likes - a.dislikes));
-  }
-
-  const topWinner = places[0];
 
   const handleSuggest = async (e) => {
     e.preventDefault();
@@ -67,55 +60,29 @@ export default function TripVotingTab({ trip, readOnly = false }) {
     }
   };
 
+  const places = [...(trip.votingPlaces || [])].sort((a, b) => b.likes - b.dislikes - (a.likes - a.dislikes));
+  const people = Math.max(1, trip.members?.length || 1);
+  const open = places.filter((place) => !place.userVote);
+  // Start on the first place still waiting for this traveller, then stay wherever they go.
+  const [currentId, setCurrentId] = useState(() => (open[0] || places[0])?.id);
+  const current = places.find((place) => place.id === currentId) || places[0];
+  const next = open.find((place) => place.id !== current?.id);
+  const flip = useFlip(places.map((place) => place.id).join());
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <SectionHead title="Places to vote on" description="Everyone gets one vote on each place. The favourites shape the final plan.">
-          <button
-            type="button"
-            onClick={() => setSortByTop((prev) => !prev)}
-            className={`rounded border px-3.5 py-2 text-xs font-semibold transition-colors ${
-              sortByTop
-                ? 'border-action/30 bg-action/10 text-action'
-                : 'border-line bg-white text-slate-600'
-            }`}
-          >
-            {sortByTop ? 'Sorted by votes' : 'Sort by votes'}
-          </button>
-          {!isReadOnly && (
-            <Button
-              size="sm"
-              iconLeft={<Plus className="h-4 w-4" />}
-              onClick={() => setModalOpen(true)}
-            >
-              Suggest a place
-            </Button>
-          )}
+    <div className="space-y-8">
+      <SectionHead
+        title={isReadOnly || !places.length ? 'Places to vote on' : open.length ? `${open.length} ${open.length === 1 ? 'place needs' : 'places need'} your vote` : 'You have voted on everything'}
+        description="One vote each. The favourites shape the final plan, and you can change your mind until it is agreed."
+      >
+        {!isReadOnly && (
+          <Button variant={places.length ? 'outline' : 'primary'} iconLeft={<Plus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
+            Suggest a place
+          </Button>
+        )}
       </SectionHead>
 
-      {/* Leading Pick Banner */}
-      {topWinner && topWinner.likes > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-pale px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-navy">
-              <Trophy className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <p className="text-sm text-navy">
-                Leading so far
-              </p>
-              <p className="text-lg font-bold tracking-[-0.02em] text-ink">
-                {topWinner.name}, {topWinner.likes} yes and {topWinner.dislikes} pass
-              </p>
-            </div>
-          </div>
-          <span className="rounded bg-white px-3 py-1 text-xs font-semibold text-action">
-            About {formatCurrency(topWinner.estimatedCost)} each
-          </span>
-        </div>
-      )}
-
-      {places.length === 0 ? (
+      {!current ? (
         <EmptyState
           icon={ThumbsUp}
           title="No places suggested yet"
@@ -124,89 +91,91 @@ export default function TripVotingTab({ trip, readOnly = false }) {
           onAction={isReadOnly ? undefined : () => setModalOpen(true)}
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {places.map((place) => {
-            const totalVotes = place.likes + place.dislikes;
-            const approvalPct = totalVotes > 0 ? Math.round((place.likes / totalVotes) * 100) : 0;
-
-            return (
-              <div
-                key={place.id}
-                className="lift flex flex-col overflow-hidden rounded-3xl bg-white shadow-card"
-              >
-                <div className="relative h-64 overflow-hidden">
-                  <SmartImage
-                    src={place.image}
-                    alt={place.name}
-                    fallbackLabel={place.name}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.1)_30%,rgba(15,33,56,0.85))]" />
-                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-                    <span className="rounded bg-white px-3 py-1 text-xs font-semibold text-action">
-                      {place.category}
-                    </span>
-                    <span className="rounded bg-white px-3 py-1 text-xs font-semibold text-ink">
-                      {formatCurrency(place.estimatedCost)} each
-                    </span>
-                  </div>
-                  <h4 className="absolute inset-x-5 bottom-4 text-[1.75rem] font-bold leading-[1.05] tracking-[-0.03em] text-white">
-                    {place.name}
-                  </h4>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <p className="text-sm leading-relaxed text-slate-600">{place.description}</p>
-
-                  {/* Results Progress Bar */}
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-semibold text-ink">
-                        {approvalPct}% say yes
-                      </span>
-                      <span className="text-muted">{totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}</span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-line">
-                      <div
-                        className="h-full rounded-full bg-action transition-[width] duration-300"
-                        style={{ width: `${approvalPct}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Like / Dislike Buttons */}
-                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
-                    <button
-                      type="button"
-                      disabled={isReadOnly || workingVoteId === place.id}
-                      onClick={() => handleVote(place, 'like')}
-                      className={`inline-flex items-center justify-center gap-2 tap rounded border py-3 text-base font-semibold disabled:opacity-60 disabled:cursor-not-allowed ${
-                        place.userVote === 'like'
-                          ? 'border-action bg-action text-white'
-                          : 'border-line bg-paper text-ink hover:border-action/50 hover:text-action'
-                      }`}
-                    >
-                      <ThumbsUp className="h-4 w-4" />
-                      <span>Yes ({place.likes})</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isReadOnly || workingVoteId === place.id}
-                      onClick={() => handleVote(place, 'dislike')}
-                      className={`inline-flex items-center justify-center gap-2 tap rounded border py-3 text-base font-semibold disabled:opacity-60 disabled:cursor-not-allowed ${
-                        place.userVote === 'dislike'
-                          ? 'border-rose-500 bg-rose-500 text-white'
-                          : 'border-line bg-paper text-slate-600 hover:border-rose-300 hover:text-rose-600'
-                      }`}
-                    >
-                      <ThumbsDown className="h-4 w-4" />
-                      <span>Pass ({place.dislikes})</span>
-                    </button>
-                  </div>
-                </div>
+        <div className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-10">
+          <article aria-live="polite" className="overflow-hidden rounded-3xl bg-white shadow-float">
+            <div className="relative h-[21rem] overflow-hidden bg-navy sm:h-[27rem]">
+              <SmartImage key={current.id} src={current.image} alt="" eager className="photo-in h-full w-full object-cover" />
+              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.05)_30%,rgba(15,33,56,0.88))]" />
+              <div className="absolute inset-x-5 bottom-5 text-white sm:inset-x-8 sm:bottom-7">
+                <h3 className="text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.04em] [overflow-wrap:anywhere]">{current.name}</h3>
+                <p className="mt-2.5 max-w-[52ch] text-base leading-snug sm:text-lg">{current.description}</p>
+                <p className="tnum mt-2 text-[15px] text-pale">{current.category}, about {formatCurrency(current.estimatedCost)} each</p>
               </div>
-            );
-          })}
+            </div>
+            <div className="p-4 sm:p-6">
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  aria-pressed={current.userVote === 'dislike'}
+                  disabled={isReadOnly || workingVoteId === current.id}
+                  onClick={() => handleVote(current, 'dislike')}
+                  className={`tap flex h-16 items-center justify-center gap-3 rounded-2xl text-lg font-bold disabled:cursor-not-allowed ${
+                    current.userVote === 'dislike' ? 'bg-ink text-white' : 'bg-wash text-ink hover:bg-pale'
+                  }`}
+                >
+                  <ThumbsDown className="h-5 w-5" />
+                  <span className="tnum">Pass ({current.dislikes})</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={current.userVote === 'like'}
+                  disabled={isReadOnly || workingVoteId === current.id}
+                  onClick={() => handleVote(current, 'like')}
+                  className={`tap flex h-16 items-center justify-center gap-3 rounded-2xl text-lg font-bold disabled:cursor-not-allowed ${
+                    current.userVote === 'like' ? 'bg-action text-white' : 'bg-pale text-navy hover:bg-sky/60'
+                  }`}
+                >
+                  <ThumbsUp className="h-5 w-5" />
+                  <span className="tnum">Yes ({current.likes})</span>
+                </button>
+              </div>
+              <div className="mt-4 flex min-h-11 items-center justify-between gap-4">
+                <p className="text-[15px] text-muted">
+                  {current.userVote ? 'Your vote is in. Press it again to take it back.' : isReadOnly ? 'Voting has closed.' : 'What do you think?'}
+                </p>
+                {next && !isReadOnly && (
+                  <Button variant={current.userVote ? 'primary' : 'ghost'} className="shrink-0" onClick={() => setCurrentId(next.id)} iconRight={<ArrowRight className="arrow-nudge h-4 w-4" />}>
+                    {current.userVote ? 'Next place' : 'Skip'}
+                  </Button>
+                )}
+              </div>
+            </div>
+          </article>
+
+          <section aria-label="Standings">
+            <h3 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Standings</h3>
+            <ol className="mt-4 space-y-3">
+              {places.map((place, index) => {
+                const selected = place.id === current.id;
+                return (
+                  <li key={place.id} ref={flip(place.id)}>
+                    <button
+                      type="button"
+                      aria-current={selected || undefined}
+                      onClick={() => setCurrentId(place.id)}
+                      className={`tap group grid w-full grid-cols-[1.75rem_4.5rem_minmax(0,1fr)] items-center gap-3.5 rounded-2xl p-3 pl-4 text-left ${selected ? 'bg-navy text-white shadow-card' : 'bg-white shadow-card hover:bg-pale'}`}
+                    >
+                      <span className="tnum text-2xl font-bold tracking-[-0.03em]">{index + 1}</span>
+                      <span className="block h-[4.5rem] overflow-hidden rounded-xl bg-pale">
+                        <SmartImage src={place.image} alt="" className="photo-zoom h-full w-full object-cover" />
+                      </span>
+                      <span className="min-w-0 pr-1">
+                        <span className="block truncate text-base font-semibold leading-tight">{place.name}</span>
+                        <span aria-hidden="true" className={`mt-2 flex h-2 gap-0.5 overflow-hidden rounded-full ${selected ? 'bg-white/20' : 'bg-line'}`}>
+                          <span className={`h-full origin-left transition-[width] duration-300 ${selected ? 'bg-sky' : 'bg-action'}`} style={{ width: `${(place.likes / people) * 100}%` }} />
+                          <span className={`h-full transition-[width] duration-300 ${selected ? 'bg-white/60' : 'bg-slate-400'}`} style={{ width: `${(place.dislikes / people) * 100}%` }} />
+                        </span>
+                        <span className={`tnum mt-1.5 flex justify-between gap-2 text-sm ${selected ? 'text-pale' : 'text-muted'}`}>
+                          <span>{place.likes} yes, {place.dislikes} pass</span>
+                          <span className="font-semibold">{place.userVote === 'like' ? 'You said yes' : place.userVote === 'dislike' ? 'You passed' : isReadOnly ? '' : 'Your turn'}</span>
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         </div>
       )}
 
@@ -278,7 +247,7 @@ export default function TripVotingTab({ trip, readOnly = false }) {
             />
           </div>
 
-          {error && <p className="text-xs text-rose-600">{error}</p>}
+          {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onClick={() => setModalOpen(false)}>

@@ -81,7 +81,7 @@ export default function TripPreferencesPage() {
   }
 
   return (
-    <AppLayout title="Your trip preferences" subtitle={`${trip.name} · ${trip.destination}`}>
+    <AppLayout title="Your trip preferences" subtitle={`${trip.name}, ${trip.destination}`}>
       <div className="mx-auto max-w-3xl space-y-5">
         <Link
           to={`/trips/${tripId}`}

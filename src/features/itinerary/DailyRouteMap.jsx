@@ -92,7 +92,7 @@ export default function DailyRouteMap({
       popupEl.style.cssText = 'font-family:Archivo,sans-serif;min-width:150px;';
       const badgeEl = document.createElement('div');
       badgeEl.style.cssText = 'font-size:12px;font-weight:600;color:#3072B5;';
-      badgeEl.textContent = `Stop ${stop.order} · ${stop.slot}`;
+      badgeEl.textContent = `Stop ${stop.order}, ${stop.slot}`;
       const titleEl = document.createElement('div');
       titleEl.style.cssText = 'font-size:13px;font-weight:700;color:#172B45;margin-top:2px;';
       titleEl.textContent = stop.title;
@@ -161,7 +161,7 @@ export default function DailyRouteMap({
           </div>
           <div>
             <h5 className="text-sm font-bold text-ink">Day {day.day} Route map</h5>
-            <p className="text-xs text-muted">No verified coordinates available for this day yet.</p>
+            <p className="text-sm text-muted">No verified coordinates available for this day yet.</p>
           </div>
         </div>
       </section>
@@ -175,10 +175,10 @@ export default function DailyRouteMap({
   const googleMapsUrl = buildGoogleMapsDirectionsUrl(stops);
 
   return (
-    <section className="overflow-hidden rounded border border-line bg-white">
+    <section className="overflow-hidden rounded-3xl bg-white shadow-card">
       <div className="relative">
         {tileError && (
-          <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">
+          <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
             Map tiles could not load cleanly. Numbered stops remain plotted.
           </div>
         )}
@@ -190,30 +190,30 @@ export default function DailyRouteMap({
           <button
             type="button"
             onClick={() => setDetailsExpanded((prev) => !prev)}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded border border-line/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:text-action"
+            className="tap pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-semibold text-ink shadow-card hover:text-action"
           >
             <Maximize2 className="h-3 w-3 text-muted" />
-            <span>{detailsExpanded ? 'Hide route details' : 'Expand route details'}</span>
+            <span>{detailsExpanded ? 'Hide the stops' : 'List the stops'}</span>
             {detailsExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
           <a
             href={googleMapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded border border-line/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:text-action"
+            className="tap pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-semibold text-ink shadow-card hover:text-action"
           >
             <Navigation className="h-3 w-3 text-action" />
-            <span>Directions on Google Maps</span>
+            <span>Directions</span>
           </a>
         </div>
 
         {/* Floating Bottom-Left Route Distance Pill */}
         <div className="pointer-events-none absolute bottom-3 left-2.5 z-[400]">
-          <div className="inline-flex items-center gap-1.5 rounded border border-line/90 bg-white px-2.5 py-1.5 text-xs font-semibold text-ink">
+          <div className="tnum inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-card">
             <Route className="h-3.5 w-3.5 text-action" />
             <span>
               {totalDayDistanceKm > 0
-                ? `Route: ${totalDayDistanceKm.toFixed(1)} km total distance`
+                ? `${totalDayDistanceKm.toFixed(1)} km in all`
                 : `${stops.length} stop${stops.length === 1 ? '' : 's'} mapped`}
             </span>
           </div>
@@ -221,8 +221,8 @@ export default function DailyRouteMap({
       </div>
 
       {detailsExpanded && (
-        <div className="border-t border-line bg-paper p-3">
-          <ol className="space-y-1.5 rounded border border-line bg-white p-2.5 text-xs">
+        <div className="p-3">
+          <ol className="space-y-1 text-[15px]">
             {stops.map((stop) => {
               const isSelected = Boolean(selectedActivityId) && stop.id === selectedActivityId;
               return (
@@ -230,12 +230,12 @@ export default function DailyRouteMap({
                   <button
                     type="button"
                     onClick={() => onSelectActivity?.(stop.id)}
-                    className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left transition-colors ${
+                    className={`flex w-full items-center min-h-11 gap-3 rounded-lg px-2.5 text-left transition-colors ${
                       isSelected ? 'bg-action/10 text-navy' : 'text-ink hover:bg-paper'
                     }`}
                   >
                     <span
-                      className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
                         isSelected ? 'bg-navy' : 'bg-action'
                       }`}
                     >
@@ -243,7 +243,7 @@ export default function DailyRouteMap({
                     </span>
                     <span className="min-w-0 flex-1 truncate font-medium">{stop.title}</span>
                     {stop.travelDistanceKm > 0 && (
-                      <span className="shrink-0 text-xs text-muted">
+                      <span className="tnum shrink-0 text-sm text-muted">
                         {stop.travelDistanceKm} km
                       </span>
                     )}
@@ -252,7 +252,7 @@ export default function DailyRouteMap({
               );
             })}
           </ol>
-          <p className="mt-2 text-xs text-muted">
+          <p className="mt-2 text-sm text-muted">
             Lines connect stops chronologically using OpenStreetMap coordinates.
           </p>
         </div>

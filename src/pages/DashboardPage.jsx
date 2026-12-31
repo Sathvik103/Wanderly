@@ -1,37 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, Plus, Search } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
-import TripCard from '../components/TripCard';
 import ActivityCard from '../components/ActivityCard';
-import BudgetCard from '../components/BudgetCard';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import PageHeader from '../components/PageHeader';
-import SmartImage from '../components/SmartImage';
 import Tabs from '../components/Tabs';
+import FirstDay from '../features/trips/FirstDay';
+import MoneySnapshot from '../features/trips/MoneySnapshot';
+import NeedsYou from '../features/trips/NeedsYou';
 import NextTripBanner from '../features/trips/NextTripBanner';
+import TripPoster, { InvitationPoster, NewTripPoster, posterSpans } from '../features/trips/TripPoster';
+import YearLine from '../features/trips/YearLine';
 import DuplicateTripModal from '../features/trips/DuplicateTripModal';
+import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { useToast } from '../context/ToastContext';
-import { formatCurrency, formatDateRange } from '../utils/formatters';
-import { getGroupPreferences } from '../utils/preferences';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** "Starts in 20 days", counted in whole local days. */
-function describeStart(trip) {
-  const [year, month, day] = String(trip.startDate || '').slice(0, 10).split('-').map(Number);
-  if (!year) return 'Your next trip';
-  const now = new Date();
-  const days = Math.round(
-    (new Date(year, month - 1, day) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY_MS
-  );
-  if (days > 1) return `Starts in ${days} days`;
-  if (days === 1) return 'Starts tomorrow';
-  if (days === 0) return 'Starts today';
-  return 'Under way';
-}
+import { getPeopleBalances, getTasks } from '../utils/tripInsights';
 
 export default function DashboardPage({ tripsOnly = false }) {
   const location = useLocation();
@@ -50,6 +36,7 @@ export default function DashboardPage({ tripsOnly = false }) {
     duplicateTrip,
   } = useTrips();
 
+  const { user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -116,15 +103,13 @@ export default function DashboardPage({ tripsOnly = false }) {
       .sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))[0] || null;
   }, [trips]);
 
-  const totalPlannedBudget = useMemo(
-    () =>
-      upcomingTrips.reduce(
-        (sum, trip) =>
-          sum + getGroupPreferences(trip).totalGroupBudget,
-        0
-      ),
-    [upcomingTrips]
-  );
+  const tasks = useMemo(() => {
+    const open = trips.filter((trip) => trip.status !== 'Completed');
+    const ordered = [...open].sort((a, b) => (b === nextTrip) - (a === nextTrip));
+    return ordered.flatMap((trip) => getTasks(trip, user));
+  }, [trips, nextTrip, user]);
+
+  const people = useMemo(() => getPeopleBalances(trips, user), [trips, user]);
 
   const handleAcceptInvite = async (invite) => {
     setWorkingInviteId(invite.id);
@@ -198,38 +183,19 @@ export default function DashboardPage({ tripsOnly = false }) {
           No invitations waiting. When a friend adds you to a trip, it shows up here.
         </p>
       ) : (
-        <ul className="divide-y divide-line border-b border-line">
-          {invitations.map((invite) => {
-            const isWorking = workingInviteId === invite.id;
-
-            return (
-              <li key={invite.id} className="flex flex-col gap-5 py-6 sm:flex-row sm:items-center">
-                <SmartImage
-                  src={invite.coverImage}
-                  alt=""
-                  className="aspect-[16/9] w-full shrink-0 rounded-xl object-cover sm:aspect-[4/3] sm:w-40"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-xl font-bold leading-tight text-ink [overflow-wrap:anywhere]">{invite.tripName}</h3>
-                  <p className="mt-1.5 text-sm text-ink">
-                    {invite.destination}, {formatDateRange(invite.startDate, invite.endDate)}
-                  </p>
-                  <p className="mt-1 text-sm text-muted">
-                    Invited by {invite.invitedBy}. {invite.membersCount} travelling so far. You add your preferences after joining.
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button variant="outline" disabled={isWorking} onClick={() => handleDeclineInvite(invite)}>
-                    Decline
-                  </Button>
-                  <Button disabled={isWorking} onClick={() => handleAcceptInvite(invite)}>
-                    {isWorking ? 'Joining' : 'Accept'}
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="grid gap-5 lg:grid-cols-12">
+          {invitations.map((invite, index) => (
+            <InvitationPoster
+              key={invite.id}
+              invite={invite}
+              offset={index * 1300}
+              working={workingInviteId === invite.id}
+              onAccept={handleAcceptInvite}
+              onDecline={handleDeclineInvite}
+              className={invitations.length === 1 ? 'lg:col-span-8 lg:min-h-[30rem]' : 'lg:col-span-6 lg:min-h-[28rem]'}
+            />
+          ))}
+        </div>
       )}
     </section>
   );
@@ -240,130 +206,156 @@ export default function DashboardPage({ tripsOnly = false }) {
     { id: 'previous', label: 'Previous', count: previousTrips.length },
   ];
 
-  const searchField = (
-    <div className="relative w-full sm:w-64">
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-      <input
-        type="search"
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder="Search trips"
-        aria-label="Search trips"
-        className="h-11 w-full border pl-10 pr-3 text-base sm:text-sm"
-      />
-    </div>
-  );
+  const upcomingSpans = posterSpans(upcomingTrips.length + 1);
+  const previousSpans = posterSpans(previousTrips.length);
+  const rowTotal = invitations.length + upcomingTrips.length + 1;
+  const rowSpans = posterSpans(rowTotal);
 
-  const createButton = (
-    <Button to="/trips/new" iconLeft={<Plus className="h-4 w-4" />}>
-      Create trip
-    </Button>
-  );
+  if (!tripsOnly) {
+    return (
+      <DashboardLayout invitationCount={invitations.length} onShowInvitations={handleShowInvitations}>
+        {tripsLoading && trips.length === 0 ? (
+          <div role="status" className="rounded-3xl bg-pale px-6 pb-8 pt-64 sm:px-10">
+            <p className="mb-3 text-base text-ink">Loading your trips</p>
+            <div className="line-loader" />
+          </div>
+        ) : (
+          <NextTripBanner trip={nextTrip} />
+        )}
 
-  return (
-    <DashboardLayout invitationCount={invitations.length} onShowInvitations={handleShowInvitations}>
-      {tripsOnly ? (
-        <PageHeader
-          title="Your trips"
-          actions={
-            <>
-              {searchField}
-              {createButton}
-            </>
-          }
-        />
-      ) : (
-        <>
-          <NextTripBanner trip={nextTrip} startsIn={nextTrip ? describeStart(nextTrip) : ''} />
+        {tripsError && (
+          <p role="alert" className="mt-6 rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            {tripsError}
+          </p>
+        )}
 
-          <section aria-label="Summary" className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-            <BudgetCard label="Active and upcoming" value={upcomingTrips.length} />
-            <BudgetCard label="Invitations waiting" value={invitations.length} />
-            <BudgetCard label="Group budgets combined" value={formatCurrency(totalPlannedBudget)} />
-            <BudgetCard label="Trips completed" value={previousTrips.length} />
-          </section>
-        </>
-      )}
+        {trips.length > 0 && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-[7fr_5fr]">
+            <NeedsYou tasks={tasks} />
+            <MoneySnapshot people={people} />
+          </div>
+        )}
 
-      <div className={`grid gap-x-10 gap-y-12 ${tripsOnly ? 'mt-3' : 'mt-14 xl:grid-cols-[minmax(0,1fr)_320px]'}`}>
-        <section id="trips" className="min-w-0 scroll-mt-24">
-          {!tripsOnly && (
-            <div className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-ink">Your trips</h2>
-              {searchField}
-            </div>
-          )}
+        {nextTrip?.itinerary?.length > 0 && <div className="mt-14"><FirstDay trip={nextTrip} /></div>}
 
-          <Tabs label="Trips" tabs={tripTabs} value={activeTripTab} onChange={setActiveTripTab} />
-
-          <div key={activeTripTab} className="tab-enter pt-6">
-            {tripsError && activeTripTab === 'active' && (
-              <p role="alert" className="mb-5 rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                {tripsError}
-              </p>
-            )}
-
-            {activeTripTab === 'active' && (
-              tripsLoading && trips.length === 0 ? (
-                <div role="status" className="py-10">
-                  <p className="mb-3 text-sm text-muted">Loading your trips</p>
-                  <div className="line-loader" />
-                </div>
-              ) : upcomingTrips.length === 0 ? (
-                <EmptyState
-                  title={searchQuery.trim() ? 'No trips match that search' : 'No upcoming trips'}
-                  description={
-                    searchQuery.trim()
-                      ? 'Try a trip name, a place, or a travel style.'
-                      : 'Create a trip to invite friends, agree on a budget and build the plan.'
-                  }
-                  actionLabel={searchQuery.trim() ? 'Clear search' : 'Create trip'}
-                  onAction={() => (searchQuery.trim() ? setSearchQuery('') : navigate('/trips/new'))}
-                />
-              ) : (
-                <div className={`grid gap-6 md:grid-cols-2 ${tripsOnly ? 'lg:grid-cols-3' : ''}`}>
-                  {upcomingTrips.map((trip) => (
-                    <TripCard key={trip.id} trip={trip} />
-                  ))}
-                </div>
-              )
-            )}
-
-            {activeTripTab === 'invitations' && invitationsSection}
-
-            {activeTripTab === 'previous' && (
-              previousTrips.length === 0 ? (
-                <p className="border-b border-line py-8 text-base text-muted">
-                  Trips move here once they are marked completed.
-                </p>
-              ) : (
-                <div className={`grid gap-6 md:grid-cols-2 ${tripsOnly ? 'lg:grid-cols-3' : ''}`}>
-                  {previousTrips.map((trip) => (
-                    <TripCard key={trip.id} trip={trip} onDuplicate={(selected) => setDuplicateTarget(selected)} />
-                  ))}
-                </div>
-              )
-            )}
+        <section id="trips" className="mt-10 scroll-mt-24">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]">Your trips</h2>
+            <Link to="/trips" className="group flex min-h-11 items-center gap-2 text-[15px] font-semibold text-action hover:text-navy">
+              See them all <ArrowRight className="arrow-nudge h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-4 grid gap-5 lg:grid-cols-12">
+            {upcomingTrips.map((trip, index) => (
+              <TripPoster key={trip.id} trip={trip} offset={index * 1500} className={rowSpans[index]} />
+            ))}
+            {invitations.map((invite, index) => (
+              <InvitationPoster
+                key={invite.id}
+                invite={invite}
+                offset={2200 + index * 1500}
+                working={workingInviteId === invite.id}
+                onAccept={handleAcceptInvite}
+                onDecline={handleDeclineInvite}
+                className={rowSpans[upcomingTrips.length + index]}
+              />
+            ))}
+            <NewTripPoster className={rowSpans[rowTotal - 1]} />
           </div>
         </section>
 
-        {!tripsOnly && (
-          <aside className="min-w-0">
-            <h2 className="pb-3 text-xl font-bold text-ink">Recent activity</h2>
-            {activities.length === 0 ? (
-              <p className="py-5 text-sm leading-relaxed text-muted">
-                Votes, expenses and new members will be listed here.
+        {activities.length > 0 && (
+          <section className="mt-14">
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]">What you did last</h2>
+            <div className="panel mt-4 grid px-5 sm:px-7 lg:grid-cols-2 lg:gap-x-12">
+              {activities.slice(0, 6).map((activity) => (
+                <ActivityCard key={activity.id} activity={activity} />
+              ))}
+            </div>
+          </section>
+        )}
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout invitationCount={invitations.length} onShowInvitations={handleShowInvitations}>
+      <PageHeader
+        title="Your trips"
+        actions={
+          <>
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search trips"
+                aria-label="Search trips"
+                className="h-11 w-full border pl-10 pr-3 text-base sm:text-sm"
+              />
+            </div>
+            <Button to="/trips/new" iconLeft={<Plus className="h-4 w-4" />}>
+              Create trip
+            </Button>
+          </>
+        }
+      />
+
+      <div className="mb-6 mt-3">
+        <YearLine trips={upcomingTrips} invitations={invitations} onOpenInvitations={handleShowInvitations} />
+      </div>
+
+      <section id="trips" className="scroll-mt-24">
+        <Tabs label="Trips" tabs={tripTabs} value={activeTripTab} onChange={setActiveTripTab} />
+
+        <div key={activeTripTab} className="tab-enter pt-6">
+          {tripsError && activeTripTab === 'active' && (
+            <p role="alert" className="mb-5 rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {tripsError}
+            </p>
+          )}
+
+          {activeTripTab === 'active' && (
+            tripsLoading && trips.length === 0 ? (
+              <div role="status" className="py-10">
+                <p className="mb-3 text-sm text-muted">Loading your trips</p>
+                <div className="line-loader" />
+              </div>
+            ) : searchQuery.trim() && upcomingTrips.length === 0 ? (
+              <EmptyState
+                title="No trips match that search"
+                description="Try a trip name, a place, or a travel style."
+                actionLabel="Clear search"
+                onAction={() => setSearchQuery('')}
+              />
+            ) : (
+              <div className="grid gap-5 lg:grid-cols-12">
+                {upcomingTrips.map((trip, index) => (
+                  <TripPoster key={trip.id} trip={trip} offset={index * 1500} className={`${upcomingSpans[index]} lg:min-h-[30rem]`} />
+                ))}
+                <NewTripPoster className={`${upcomingSpans[upcomingTrips.length]} lg:min-h-[30rem]`} />
+              </div>
+            )
+          )}
+
+          {activeTripTab === 'invitations' && invitationsSection}
+
+          {activeTripTab === 'previous' && (
+            previousTrips.length === 0 ? (
+              <p className="border-b border-line py-8 text-base text-muted">
+                Trips move here once they are marked completed.
               </p>
             ) : (
-              <div className="panel divide-y divide-line px-5">
-                {activities.slice(0, 6).map((activity) => (
-                  <ActivityCard key={activity.id} activity={activity} />
+              <div className="grid gap-5 lg:grid-cols-12">
+                {previousTrips.map((trip, index) => (
+                  <TripPoster key={trip.id} trip={trip} offset={index * 1500} onDuplicate={setDuplicateTarget} className={`${previousSpans[index]} lg:min-h-[30rem]`} />
                 ))}
               </div>
-            )}
-          </aside>
-        )}
-      </div>
+            )
+          )}
+        </div>
+      </section>
 
       <DuplicateTripModal
         isOpen={Boolean(duplicateTarget)}

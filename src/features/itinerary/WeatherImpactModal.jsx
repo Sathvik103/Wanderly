@@ -80,7 +80,7 @@ export default function WeatherImpactModal({
           <p className="mt-4 text-base font-bold text-ink">
             Fetching Open-Meteo forecasts &amp; analyzing activities...
           </p>
-          <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">
+          <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
             Checking every scheduled stop against date-specific weather conditions for {trip?.destination}. Your itinerary will not be modified.
           </p>
         </div>
@@ -90,7 +90,7 @@ export default function WeatherImpactModal({
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
             <div>
               <p className="font-bold">Could not complete weather impact analysis</p>
-              <p className="mt-1 text-xs leading-relaxed text-rose-700">{error}</p>
+              <p className="mt-1 text-sm leading-relaxed text-rose-700">{error}</p>
             </div>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -108,7 +108,7 @@ export default function WeatherImpactModal({
             <CloudSun className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
             <div>
               <p className="font-bold">Weather forecast unavailable</p>
-              <p className="mt-1 text-xs leading-relaxed">{impactData.summary}</p>
+              <p className="mt-1 text-sm leading-relaxed">{impactData.summary}</p>
             </div>
           </div>
           <div className="flex justify-end">
@@ -123,12 +123,12 @@ export default function WeatherImpactModal({
           <div className="space-y-3 rounded border border-action/15 bg-paper p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-action">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-action">
                   <CloudSun className="h-4 w-4" />
                   {impactData.weatherBasisLabel || impactData.weather?.weatherMeta?.label || 'Open-Meteo Forecast'}
                 </span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                  className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${
                     impactData.weatherBasis === 'live_forecast'
                       ? 'bg-emerald-100 text-emerald-800'
                       : impactData.weatherBasis === 'mixed_forecast_and_seasonal'
@@ -143,34 +143,34 @@ export default function WeatherImpactModal({
                     : 'Historical seasonal avg'}
                 </span>
               </div>
-              <span className="rounded bg-white px-2.5 py-0.5 text-xs font-semibold text-ink border border-line">
+              <span className="rounded bg-white px-2.5 py-0.5 text-sm font-semibold text-ink border border-line">
                 {activities.length} activit{activities.length === 1 ? 'y' : 'ies'} analyzed
               </span>
             </div>
 
             {impactData.isHistoricalSeasonal && impactData.weatherBasisNote && (
-              <div role="note" className="rounded border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs leading-relaxed text-amber-900">
+              <div role="note" className="rounded border border-amber-200 bg-amber-50/90 px-3 py-2 text-sm leading-relaxed text-amber-900">
                 <strong>Seasonal outlook notice:</strong> {impactData.weatherBasisNote}
               </div>
             )}
 
             {impactData.weather?.weatherSummary && (
-              <p className="text-xs font-semibold text-ink">
+              <p className="text-sm font-semibold text-ink">
                 {impactData.weather.weatherSummary}
               </p>
             )}
 
-            <p className="text-xs leading-relaxed text-slate-600">{impactData.summary}</p>
+            <p className="text-sm leading-relaxed text-slate-600">{impactData.summary}</p>
 
             {dailyForecasts.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {dailyForecasts.map((day) => (
                   <div
                     key={day.date}
-                    className="rounded border border-line bg-white px-3 py-1.5 text-xs text-ink"
+                    className="rounded border border-line bg-white px-3 py-1.5 text-sm text-ink"
                   >
                     <span className="font-bold">{formatDate(day.date)}</span>{' '}
-                    <span className={`ml-1 rounded px-1.5 py-0.5 text-xs font-bold ${
+                    <span className={`ml-1 rounded px-1.5 py-0.5 text-sm font-bold ${
                       day.source === 'historical_seasonal_average'
                         ? 'bg-indigo-50 text-indigo-700'
                         : 'bg-emerald-50 text-emerald-700'
@@ -193,7 +193,7 @@ export default function WeatherImpactModal({
               { label: 'No impact', count: counts.noImpact || 0, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
             ].map((pill) => (
               <div key={pill.label} className={`rounded border px-3 py-2.5 ${pill.cls}`}>
-                <p className="text-xs font-bold opacity-80">{pill.label}</p>
+                <p className="text-sm font-bold opacity-80">{pill.label}</p>
                 <p className="mt-0.5 text-lg font-bold">{pill.count}</p>
               </div>
             ))}
@@ -205,10 +205,10 @@ export default function WeatherImpactModal({
               <div key={dayNum} className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-sm font-bold text-ink">
-                    Day {dayNum} · {formatDate(dayActivities[0]?.date)}
+                    Day {dayNum}, {formatDate(dayActivities[0]?.date)}
                   </h4>
                   {dayActivities[0]?.dayForecast?.condition && (
-                    <span className="text-xs font-medium text-muted">
+                    <span className="text-sm font-medium text-muted">
                       Forecast: {dayActivities[0].dayForecast.condition}
                     </span>
                   )}
@@ -226,11 +226,11 @@ export default function WeatherImpactModal({
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded bg-ink px-2.5 py-0.5 text-xs font-bold text-white">
+                              <span className="rounded bg-ink px-2.5 py-0.5 text-sm font-bold text-white">
                                 {item.slot}
                               </span>
                               {item.startTime && item.endTime && (
-                                <span className="text-xs font-medium text-muted">
+                                <span className="text-sm font-medium text-muted">
                                   {item.startTime} – {item.endTime}
                                 </span>
                               )}
@@ -238,27 +238,27 @@ export default function WeatherImpactModal({
                             <h5 className="mt-1.5 text-sm font-bold text-ink">
                               {item.title}
                             </h5>
-                            <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+                            <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
                               <MapPin className="h-3 w-3 shrink-0 text-action" />
                               <span className="truncate">{item.location}</span>
                             </p>
                           </div>
 
                           <span
-                            className={`inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-1 text-xs font-bold ${style.badge}`}
+                            className={`inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-1 text-sm font-bold ${style.badge}`}
                           >
                             <ImpactIcon className="h-3.5 w-3.5" />
                             {style.label}
                           </span>
                         </div>
 
-                        <div className="mt-2.5 space-y-1.5 rounded bg-white p-3 text-xs text-slate-600 border border-line">
+                        <div className="mt-2.5 space-y-1.5 rounded bg-white p-3 text-sm text-slate-600 border border-line">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p>
                               <span className="font-semibold text-ink">Weather:</span> {item.weatherCondition}
                             </p>
                             {item.weatherSourceLabel && (
-                              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                              <span className={`rounded-full px-2 py-0.5 text-sm font-semibold ${
                                 item.weatherSource === 'historical_seasonal_average'
                                   ? 'bg-indigo-50 text-indigo-700'
                                   : 'bg-emerald-50 text-emerald-700'
@@ -284,7 +284,7 @@ export default function WeatherImpactModal({
 
           {/* Footer: Keep As-Is / Proceed to Replan */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-            <p className="text-xs text-muted">
+            <p className="text-sm text-muted">
               {isFinalized
                 ? 'This itinerary is finalized. Reopen it first if you want to replan activities.'
                 : affectedCount > 0

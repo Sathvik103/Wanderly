@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ArrowRight, Pause, Play, ThumbsDown, ThumbsUp } from 'lucide-react';
 import MemberAvatar from '../../components/MemberAvatar';
+import { useCycle } from '../../hooks/useCycle';
 import { useReveal } from '../../hooks/useReveal';
 import { formatCurrency } from '../../utils/formatters';
 import { calculateExpenseSplits } from '../../utils/splitCalculator';
@@ -232,6 +233,7 @@ function SettleFragment() {
 const CARDS = [
   {
     id: 'cost',
+    short: 'Cost',
     title: 'Agree what it costs',
     text: 'Everyone enters what they are comfortable spending. The plan fits the lowest number, so nobody has to say it out loud.',
     photo: PHOTOS.backwater,
@@ -241,6 +243,7 @@ const CARDS = [
   },
   {
     id: 'where',
+    short: 'Places',
     title: 'Vote on where to go',
     text: 'Anyone can suggest a place. Vote yes or pass, and the list keeps itself in order.',
     photo: PHOTOS.windPalace,
@@ -250,6 +253,7 @@ const CARDS = [
   },
   {
     id: 'when',
+    short: 'Days',
     title: 'Plan every day',
     text: 'A timed plan for each day with the travel between stops worked out. Replan one day without touching the rest.',
     photo: PHOTOS.hillTown,
@@ -259,6 +263,7 @@ const CARDS = [
   },
   {
     id: 'settle',
+    short: 'Bills',
     title: 'Come home even',
     text: 'Log what you pay along the way. Wanderly works out the fewest transfers that settle it.',
     photo: PHOTOS.beachHuts,
@@ -268,61 +273,114 @@ const CARDS = [
   },
 ];
 
-/** Four parts of a trip as cards that stack over each other, each with the real interface in it. */
+/** Where a card sits, counted from the front. The last seat is a card that has just been dealt off. */
+const SEATS = [
+  { transform: 'none', opacity: 1, shade: 0 },
+  { transform: 'translate3d(0, -20px, 0) scale(0.955)', opacity: 1, shade: 0.45 },
+  { transform: 'translate3d(0, -38px, 0) scale(0.91)', opacity: 1, shade: 0.7 },
+  { transform: 'translate3d(0, 34px, 0) scale(1.01)', opacity: 0, shade: 0 },
+];
+
+/**
+ * Four parts of a trip as one deck of cards, each with the real interface in it. The deck deals
+ * itself, any card can be picked from the row above it, and it stops once someone uses a card.
+ */
 export default function TripStack() {
   const root = useRef(null);
   const cards = useRef([]);
+  const cycle = useCycle(CARDS.length, { delay: 7000 });
 
-  useScene(root, ({ p, vw, x, y }) => {
-    const stacked = vw >= 1024;
-    const at = p * CARDS.length;
-    cards.current.forEach((card, index) => {
+  useScene(root, ({ view, x, y }) => {
+    cards.current.forEach((card) => {
       if (!card) return;
-      const buried = stacked && index < CARDS.length - 1 ? Math.min(2, Math.max(0, at - index - 0.15)) : 0;
-      card.style.transform = buried ? `scale(${1 - buried * 0.045})` : '';
-      const picture = card.querySelector('[data-pan]');
-      const note = card.querySelector('[data-note]');
-      const drift = stacked ? Math.max(-1, Math.min(1, at - index)) : 0;
-      picture.style.transform = `translate3d(${x * -10}px, ${drift * -5}%, 0) scale(1.14)`;
-      note.style.transform = `translate3d(${x * 16}px, ${y * 10 + drift * -26}px, 0)`;
+      const drift = (view - 0.5) * 2;
+      card.querySelector('[data-pan]').style.transform = `translate3d(${x * -10}px, ${drift * -4}%, 0) scale(1.14)`;
+      card.querySelector('[data-note]').style.transform = `translate3d(${x * 16}px, ${y * 10 + drift * -14}px, 0)`;
     });
   });
 
   return (
-    <section id="how-it-works" className="bg-paper pb-24 pt-20 sm:pb-32 sm:pt-28">
+    <section id="how-it-works" ref={root} className="scroll-mt-[-3.5rem] bg-paper pb-20 pt-16 sm:pb-28 sm:pt-24">
       <div className="frame">
-        <h2 className="max-w-[13ch] text-[clamp(2.4rem,6.4vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-ink">
-          How a trip comes together
-        </h2>
-        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">
-          An example trip to Meghalaya with Asha, Dev, Meera and Kabir. The cards work, so try a vote
-          or switch the day.
-        </p>
+        <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-end">
+          <h2 className="text-[clamp(2.4rem,4.5vw,4rem)] font-bold leading-[0.98] tracking-[-0.04em] text-ink lg:col-span-7">
+            How a trip comes together
+          </h2>
+          <p className="max-w-[46ch] text-lg leading-relaxed text-muted lg:col-span-5 lg:pb-1.5">
+            An example trip to Meghalaya with Asha, Dev, Meera and Kabir. The cards work, so try a
+            vote or switch the day.
+          </p>
+        </div>
 
-        <div ref={root} className="mt-12 space-y-6 sm:mt-16 lg:space-y-[24svh]">
-          {CARDS.map(({ id, title, text, photo: picture, alt, note, Demo }, index) => (
-            <div key={id} className="lg:sticky" style={{ top: `calc(5.75rem + ${index * 14}px)` }}>
-              <article
-                ref={(element) => {
-                  cards.current[index] = element;
-                }}
-                className="grid origin-top overflow-hidden rounded-3xl bg-white shadow-card will-change-transform lg:h-[min(40rem,calc(100svh-9.5rem))] lg:grid-cols-2"
-              >
-                <div className="flex flex-col justify-center p-6 sm:p-10 xl:p-14">
-                  <h3 className="text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-[1.04] tracking-[-0.035em] text-ink">{title}</h3>
-                  <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-muted sm:text-lg">{text}</p>
-                  <div className="mt-7"><Demo /></div>
-                </div>
-                <div className="relative order-first aspect-[16/10] overflow-hidden bg-pale lg:order-none lg:aspect-auto">
-                  <img data-pan src={photo(picture, 1200)} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover will-change-transform" />
-                  <p data-note className="absolute bottom-5 left-5 rounded-2xl bg-white px-5 py-3.5 text-ink shadow-float will-change-transform sm:bottom-8 sm:left-8">
-                    <span className="tnum block text-2xl font-bold tracking-[-0.03em] sm:text-3xl">{note[0]}</span>
-                    <span className="text-sm text-muted sm:text-base">{note[1]}</span>
-                  </p>
-                </div>
-              </article>
+        <div ref={cycle.ref} {...cycle.holdProps} className="mt-9 sm:mt-12">
+          <div className="flex items-end gap-3">
+            <div className="grid min-w-0 flex-1 grid-cols-4 gap-2 sm:gap-4" role="group" aria-label="Parts of a trip">
+              {CARDS.map((card, index) => {
+                const on = index === cycle.index;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => cycle.go(index)}
+                    className={`group flex min-h-12 flex-col justify-end gap-2.5 text-left text-[15px] font-semibold leading-tight tracking-[-0.01em] transition-colors sm:text-lg ${on ? 'text-ink' : 'text-muted hover:text-action'}`}
+                  >
+                    {card.short}
+                    <span className="relative block h-1 w-full overflow-hidden rounded-full bg-slate-300">
+                      {on && (
+                        <span
+                          key={String(cycle.running)}
+                          className={`absolute inset-0 origin-left rounded-full bg-action ${cycle.running ? 'seg-fill' : ''}`}
+                          style={{ '--wait': `${cycle.delay}ms` }}
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          ))}
+            <button
+              type="button"
+              aria-label={cycle.playing ? 'Pause the cards' : 'Play the cards'}
+              onClick={() => cycle.setPlaying((value) => !value)}
+              className="tap -mb-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-pale"
+            >
+              {cycle.playing ? <Pause className="h-4 w-4" fill="currentColor" strokeWidth={0} /> : <Play className="h-4 w-4" fill="currentColor" strokeWidth={0} />}
+            </button>
+          </div>
+
+          <div className="mt-14 grid">
+            {CARDS.map(({ id, title, text, photo: picture, alt, note, Demo }, index) => {
+              const place = (index - cycle.index + CARDS.length) % CARDS.length;
+              const seat = SEATS[place];
+              return (
+                <article
+                  key={id}
+                  ref={(element) => {
+                    cards.current[index] = element;
+                  }}
+                  inert={place ? '' : undefined}
+                  onPointerDown={() => cycle.setPlaying(false)}
+                  className="deal relative col-start-1 row-start-1 grid origin-top overflow-hidden rounded-3xl bg-white shadow-card max-lg:content-start lg:h-[min(36rem,calc(100svh-22.5rem))] lg:min-h-[29.5rem] lg:grid-cols-2"
+                  style={{ transform: seat.transform, opacity: seat.opacity, zIndex: CARDS.length - place }}
+                >
+                  <div className="flex flex-col justify-center p-6 sm:p-10 xl:p-14">
+                    <h3 className="text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-[1.04] tracking-[-0.035em] text-ink">{title}</h3>
+                    <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-muted sm:text-lg">{text}</p>
+                    <div className="mt-7"><Demo /></div>
+                  </div>
+                  <div className="relative order-first aspect-[16/10] overflow-hidden bg-pale lg:order-none lg:aspect-auto">
+                    <img data-pan src={photo(picture, 1200)} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover will-change-transform" />
+                    <p data-note className="absolute bottom-5 left-5 rounded-2xl bg-white px-5 py-3.5 text-ink shadow-float will-change-transform sm:bottom-8 sm:left-8">
+                      <span className="tnum block text-2xl font-bold tracking-[-0.03em] sm:text-3xl">{note[0]}</span>
+                      <span className="text-sm text-muted sm:text-base">{note[1]}</span>
+                    </p>
+                  </div>
+                  <span aria-hidden="true" className="deal-shade pointer-events-none absolute inset-0 bg-pale" style={{ opacity: seat.shade }} />
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

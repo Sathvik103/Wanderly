@@ -81,7 +81,7 @@ export default function DashboardLayout({
     'flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-medium text-ink transition-colors hover:bg-wash';
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-paper text-ink">
+    <div className="min-h-screen overflow-x-clip bg-paper text-ink overflow-x-clip">
       <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="frame flex h-[4.5rem] items-stretch justify-between gap-4">
           <Link to="/" aria-label="Wanderly home" className="flex shrink-0 items-center">

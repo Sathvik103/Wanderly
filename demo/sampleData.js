@@ -75,7 +75,7 @@ const act = (id, title, s, e, c, coords, x = {}) => ({
   aiRecommended: true,
   openingHours: '09:00 to 17:00',
   sourceUrl: 'https://www.openstreetmap.org/',
-  image: img('1622308644420-b20142dc993c'),
+  image: '',
   ...x,
 });
 const bb = { accommodation: 1500, food: 900, transport: 700, activities: 450, miscellaneous: 150, total: 3700 };
@@ -141,9 +141,9 @@ const trip = {
       paceNote: 'Easy pace',
       budgetBreakdown: bb,
       activities: [
-        act('a1', "Ward's Lake", '09:30', '10:30', 50, [25.5733, 91.8885], { rating: 4.4, reviewCount: 210 }),
+        act('a1', "Ward's Lake", '09:30', '10:30', 50, [25.5733, 91.8885], { rating: 4.4, reviewCount: 210, image: img('1473448912268-2022ce9509d8') }),
         act('a2', 'Don Bosco Museum of Indigenous Cultures', '11:15', '13:15', 150, [25.5942, 91.9025]),
-        act('a3', 'Police Bazaar', '16:00', '18:00', 0, [25.5772, 91.8832], { image: '' }),
+        act('a3', 'Police Bazaar', '16:00', '18:00', 0, [25.5772, 91.8832]),
       ],
       mealBreaks: [
         { meal: 'Lunch', timeWindow: '13:15 to 14:15', note: 'Khasi thali near the museum' },
@@ -167,8 +167,8 @@ const trip = {
       date: '2027-01-21',
       budgetBreakdown: bb,
       activities: [
-        act('b1', 'Double Decker Living Root Bridge', '07:30', '11:30', 100, [25.2515, 91.6707]),
-        act('b2', 'Nohkalikai Falls', '14:00', '15:30', 50, [25.2756, 91.6858]),
+        act('b1', 'Double Decker Living Root Bridge', '07:30', '11:30', 100, [25.2515, 91.6707], { image: img('1448375240586-882707db888b') }),
+        act('b2', 'Nohkalikai Falls', '14:00', '15:30', 50, [25.2756, 91.6858], { image: img('1625826415766-001bd75aaf52') }),
         act('b3', 'Mawsmai Cave', '16:00', '17:00', 50, [25.2448, 91.7242]),
       ],
     },
@@ -178,8 +178,8 @@ const trip = {
       date: '2027-01-22',
       budgetBreakdown: bb,
       activities: [
-        act('c1', 'Umngot River boats', '09:00', '11:00', 400, [25.1848, 92.0168]),
-        act('c2', 'Mawlynnong village', '12:00', '14:00', 50, [25.2018, 91.9164]),
+        act('c1', 'Umngot River boats', '09:00', '11:00', 400, [25.1848, 92.0168], { image: img('1501785888041-af3ef285b470') }),
+        act('c2', 'Mawlynnong village', '12:00', '14:00', 50, [25.2018, 91.9164], { image: img('1622308644420-b20142dc993c') }),
       ],
     },
   ],
@@ -226,7 +226,7 @@ const trip = {
       estimatedCost: 50,
       likes: 0,
       dislikes: 0,
-      image: img('1473448912268-2022ce9509d8'),
+      image: img('1432405972618-c60b0225b8f9'),
     },
   ],
   packingList: [
@@ -241,7 +241,7 @@ const trip = {
   ].map((p, i) => ({ id: 'p' + i, name: p[0], category: p[1], source: p[2], reason: p[3], packed: p[4] })),
   weatherSummary: 'Cool with showers on two days.',
   weatherMeta: {
-    source: 'forecast',
+    source: 'live_forecast',
     tempMinC: 9,
     tempMaxC: 18,
     rainProbabilityMax: 70,
@@ -252,39 +252,115 @@ const trip = {
   centerCoords: [25.5788, 91.8933],
   centerDestination: 'Shillong & Cherrapunji, India',
   notifications: [
-    { id: 'n1', type: 'vote', message: 'Dev voted for Laitlum Canyons', createdAt: '2026-12-30T08:00:00Z', read: false },
+    { id: 'n1', type: 'vote', message: 'Dev voted for Laitlum Canyons, so it now leads the vote.', createdAt: '2026-12-30T08:00:00Z', read: false },
   ],
   activityLog: [],
   generation: { status: 'completed' },
 };
+const pay = (id, title, amount, category, paidById, date, splitAmongIds) => ({ id, title, amount, category, paidById, date, splitAmongIds });
+const place = (day, title, date, stops) => ({ day, title: `Day ${day}: ${title}`, date, budgetBreakdown: bb, activities: stops });
+const goaCrew = ['u1', 'u2', 'u3', 'u4'];
+const goa = { location: 'Goa, India', address: 'Goa, India', description: 'Everyone turned up on time, which had never happened before.' };
 const done = {
   ...structuredClone(trip),
   id: 't2',
   name: 'Goa reunion',
+  description: 'Five days, one villa and far too much prawn curry.',
   destination: 'North & South Goa, India',
+  startingLocation: 'Bengaluru, India',
   status: 'Completed',
   startDate: '2026-02-10',
   endDate: '2026-02-14',
   completedAt: '2026-02-15T00:00:00Z',
+  votingPlaces: [
+    { id: 'gv1', name: 'Palolem beach', category: 'Nature & Views', description: 'The quiet south.', estimatedCost: 0, likes: 4, dislikes: 0, image: img('1587922546307-776227941871') },
+    { id: 'gv2', name: 'Kayaks at dawn', category: 'Adventure', description: 'Out before the wind.', estimatedCost: 900, likes: 3, dislikes: 1, image: img('1582972236019-ea4af5ffe587') },
+  ],
+  packingList: structuredClone(trip.packingList).map((item) => ({ ...item, packed: true })),
   coverImage: img('1512343879784-a960bf40e7f2'),
+  weatherSummary: 'Hot and dry all week.',
+  weatherMeta: { source: 'live_forecast', tempMinC: 22, tempMaxC: 33, rainProbabilityMax: 5, uvIndexMax: 9, windSpeedMaxKmh: 14, attribution: 'Open-Meteo' },
+  centerCoords: [15.4909, 73.8278],
+  centerDestination: 'North & South Goa, India',
+  expenses: [
+    pay('g1', 'Villa, four nights', 28000, 'Accommodation', 'u3', '2026-02-10', goaCrew),
+    pay('g2', 'Scooters', 6400, 'Transport', 'u2', '2026-02-10', goaCrew),
+    pay('g3', 'Beach shack dinner', 4200, 'Food & Dining', 'u1', '2026-02-11', goaCrew),
+    pay('g4', 'Kayaks', 3600, 'Activities', 'u1', '2026-02-12', goaCrew),
+    pay('g5', 'Prawn curry, twice', 3900, 'Food & Dining', 'u4', '2026-02-12', goaCrew),
+    pay('g6', 'Market haul', 2100, 'Shopping', 'u2', '2026-02-13', ['u2', 'u3']),
+  ],
+  itinerary: [
+    place(1, 'Anjuna', '2026-02-10', [
+      act('ga1', 'Villa check-in', '14:00', '15:00', 0, [15.5735, 73.7414], goa),
+      act('ga2', 'Anjuna beach', '16:30', '19:00', 0, [15.5829, 73.7434], { ...goa, image: img('1560179406-1c6c60e0dc76') }),
+    ]),
+    place(2, 'Panjim', '2026-02-11', [
+      act('gb1', 'Fontainhas walk', '09:00', '11:30', 0, [15.4968, 73.8313], goa),
+      act('gb2', 'Dona Paula', '16:00', '18:00', 0, [15.4529, 73.8043], { ...goa, image: img('1582972236019-ea4af5ffe587') }),
+    ]),
+    place(3, 'Palolem', '2026-02-12', [
+      act('gc1', 'Kayaks to Butterfly beach', '08:00', '11:00', 900, [15.0189, 73.9997], { ...goa, image: img('1512343879784-a960bf40e7f2') }),
+      act('gc2', 'Palolem huts', '13:00', '17:00', 0, [15.01, 74.0232], { ...goa, image: img('1614082242765-7c98ca0f3df3') }),
+    ]),
+  ],
 };
-const draft = {
+const summer = {
+  ...structuredClone(done),
+  id: 't4',
+  name: 'Kerala by boat',
+  description: 'Two nights on the water and one in the hills.',
+  destination: 'Munnar & Alleppey, India',
+  startDate: '2025-08-02',
+  endDate: '2025-08-06',
+  completedAt: '2025-08-07T00:00:00Z',
+  votingPlaces: [
+    { id: 'kv3', name: 'Two nights on a houseboat', category: 'Stay', description: 'Slow water and long lunches.', estimatedCost: 6000, likes: 3, dislikes: 0, image: img('1593693397690-362cb9666fc2') },
+  ],
+  coverImage: img('1602216056096-3b40cc0c9944'),
+  weatherSummary: 'Warm, with rain most evenings.',
+  centerCoords: [9.4981, 76.3388],
+  centerDestination: 'Munnar & Alleppey, India',
+  members: structuredClone(members.slice(0, 3)),
+  expenses: [
+    pay('k1', 'Houseboat, two nights', 18000, 'Accommodation', 'u1', '2025-08-02', ['u1', 'u2', 'u3']),
+    pay('k2', 'Hill cottage', 6000, 'Accommodation', 'u2', '2025-08-04', ['u1', 'u2', 'u3']),
+    pay('k3', 'Taxi to Munnar', 4800, 'Transport', 'u3', '2025-08-04', ['u1', 'u2', 'u3']),
+    pay('k4', 'Tea garden lunch', 1800, 'Food & Dining', 'u2', '2025-08-05', ['u1', 'u2', 'u3']),
+  ],
+  itinerary: [],
+};
+const kashmir = {
   ...structuredClone(trip),
   id: 't3',
   name: 'Kashmir in early spring',
+  description: 'The last of the snow and the first of the almond blossom.',
   destination: 'Srinagar & Gulmarg, India',
+  startingLocation: 'Delhi, India',
   status: 'Confirmed',
   coverImage: '',
+  weatherSummary: '',
+  weatherMeta: null,
+  centerCoords: [34.0837, 74.7973],
+  centerDestination: 'Srinagar & Gulmarg, India',
   itinerary: [],
+  itineraryVersions: [],
   expenses: [],
-  votingPlaces: [],
+  votingPlaces: [
+    { id: 'kv1', name: 'Gulmarg gondola', category: 'Adventure', description: 'Up to the snow line and back before lunch.', estimatedCost: 950, likes: 2, dislikes: 0, image: img('1605649487212-47bdab064df7') },
+    { id: 'kv2', name: 'Night on a houseboat', category: 'Stay', description: 'Cedar rooms on Dal Lake, breakfast by shikara.', estimatedCost: 2400, likes: 1, dislikes: 0, image: img('1595815771614-ade9d652a65d') },
+  ],
   packingList: [],
-  members: members.slice(0, 1),
+  notifications: [],
+  expectedMembers: 5,
+  members: structuredClone(members.slice(0, 3)),
   itineraryMeta: {},
   startDate: '2027-03-02',
   endDate: '2027-03-08',
 };
-export const trips = { t1: trip, t2: done, t3: draft };
+/** What a trip made in the demo starts from. */
+export const blankTrip = { ...structuredClone(kashmir), votingPlaces: [], members: structuredClone(members.slice(0, 1)), expectedMembers: 1, description: '' };
+export const trips = { t1: trip, t2: done, t3: kashmir, t4: summer };
 export const user = {
   id: 'u1',
   name: 'Asha Menon',

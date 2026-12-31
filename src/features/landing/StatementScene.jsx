@@ -36,7 +36,7 @@ export default function StatementScene() {
   );
 
   return (
-    <section ref={root} className="relative bg-paper pb-20 pt-14 sm:pb-28 sm:pt-20">
+    <section id="idea" ref={root} className="relative bg-paper pb-20 pt-14 sm:pb-28 sm:pt-20">
       <p className="frame max-w-[76rem] text-center text-[clamp(1.9rem,5.2vw,4.5rem)] font-bold leading-[1.14] tracking-[-0.035em] text-ink">
         {PARTS.map((part, index) =>
           typeof part === 'string' ? (

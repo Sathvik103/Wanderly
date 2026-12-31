@@ -27,9 +27,9 @@ export default function BudgetSelector({
   return (
     <div>
       <div className="flex items-center justify-between gap-3 mb-2">
-        <label htmlFor={id} className="text-xs font-semibold text-ink">{label}</label>
+        <label htmlFor={id} className="text-lg font-bold tracking-[-0.02em] text-ink">{label}</label>
         {Number.isSafeInteger(numericValue) && numericValue > 0 && (
-          <span className="text-sm font-bold text-action">
+          <span className="tnum text-[1.75rem] font-bold leading-none tracking-[-0.03em] text-action">
             {formatCurrency(numericValue)}
           </span>
         )}
@@ -66,7 +66,6 @@ export default function BudgetSelector({
         <span>₹10,00,000</span>
       </div>
       <div className="mt-3">
-        <p className="mb-2 text-xs font-semibold text-muted">Suggested budgets</p>
         <div className="flex flex-wrap gap-2">
           {SUGGESTED_BUDGETS.map((amount) => (
             <button
@@ -74,10 +73,10 @@ export default function BudgetSelector({
               type="button"
               onClick={() => onChange(String(amount))}
               aria-pressed={numericValue === amount}
-              className={`rounded border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`tap tnum min-h-11 rounded px-4 text-[15px] font-medium ${
                 numericValue === amount
-                  ? 'border-action bg-action/10 text-action'
-                  : 'border-line bg-white text-muted hover:border-action/50'
+                  ? 'bg-action text-white'
+                  : 'bg-wash text-ink hover:bg-pale'
               }`}
             >
               {formatCurrency(amount)}

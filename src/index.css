@@ -648,3 +648,139 @@
   font-family: inherit;
   font-weight: 700;
 }
+
+/* ------------------------------------------------------- Things that move by themselves */
+
+/* A segment or ring that fills while the next item waits. */
+.seg-fill {
+  animation: seg-fill var(--wait) linear both;
+}
+
+@keyframes seg-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  animation: ring-fill var(--wait) linear both;
+}
+
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Photographs dissolve over each other and creep forward while they are up. */
+.photo-in {
+  animation: fade 1100ms ease both;
+}
+
+.photo-drift {
+  animation: photo-drift 12s linear both;
+}
+
+@keyframes photo-drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+/* A deck of cards that deals the front one off the bottom. */
+.deal {
+  transition: transform 520ms var(--ease-drawer), opacity 300ms ease;
+}
+
+.deal-shade {
+  transition: opacity 420ms ease;
+}
+
+.reel {
+  cursor: grab;
+}
+
+.reel[data-dragging] {
+  cursor: grabbing;
+}
+
+.rail-mark {
+  transition: transform 200ms var(--ease-out), background-color 150ms ease;
+}
+
+.rail-label {
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 120ms ease, transform 160ms var(--ease-out);
+}
+
+.group:focus-visible .rail-label {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .rail-label {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-drift {
+    animation: none;
+  }
+}
+
+.photo-viewer::backdrop {
+  background: var(--ink);
+}
+
+.photo-viewer[open] {
+  animation: fade 200ms ease;
+}
+
+/* Numbered stops on the trip map. */
+.map-pin {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: #3072b5;
+  color: #fff;
+  font: 700 14px/1 inherit;
+  font-family: inherit;
+  box-shadow: 0 4px 14px rgba(15, 33, 56, 0.32);
+  transition: transform 200ms var(--ease-out);
+}
+
+.map-pin[data-type='voting'] {
+  background: #dceeff;
+  color: #123b63;
+}
+
+.map-pin[data-active='true'] {
+  background: #123b63;
+  color: #fff;
+  transform: scale(1.35);
+}
+
+@media print {
+  .photo-viewer,
+  .print-hide {
+    display: none !important;
+  }
+}
