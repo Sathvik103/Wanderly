@@ -59,6 +59,8 @@ export function useScene(ref, draw, { introMs = 0, rest = 0 } = {}) {
     };
 
     const tick = (time) => {
+      // The elements can leave the page a frame before this effect is cleaned up.
+      if (!ref.current) return;
       const goal = target();
       const step = last ? Math.min(64, time - last) : 16;
       last = time;
