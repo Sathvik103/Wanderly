@@ -1,23 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  MapPin,
-  Calendar,
-  Users,
-  Mail,
-  Plus,
-  X,
-  Wallet,
-  Check,
-  ArrowLeft,
-  ArrowRight,
-  RotateCw,
-} from 'lucide-react';
+import { Mail, Plus, X, Check, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
 import Button from '../components/Button';
-import TripPreviewCard from '../features/trips/TripPreviewCard';
+import Stamps from '../features/create-trip/Stamps';
+import TripSentence from '../features/create-trip/TripSentence';
+import { labelOf } from '../features/create-trip/scenes';
+import Trail from '../features/create-trip/Trail';
+import Postcard, { PostcardFront } from '../features/create-trip/Postcard';
+import '../features/create-trip/create-trip.css';
 import BudgetSelector, { MAX_BUDGET } from '../components/BudgetSelector';
-import { POPULAR_DESTINATIONS, TRAVEL_INTERESTS, TRAVEL_VIBES } from '../data/mockData';
+import { TRAVEL_INTERESTS, TRAVEL_VIBES } from '../data/mockData';
 import { useTrips } from '../context/TripContext';
 import { useToast } from '../context/ToastContext';
 import { formatCurrency, formatDateRange, getUtcTodayIsoDate } from '../utils/formatters';
@@ -25,17 +18,34 @@ import { isValidGmailAddress, normalizeEmail } from '../utils/validators';
 import { useAuth } from '../context/AuthContext';
 import { tripService } from '../services/tripService';
 
-const STEPS = [
-  { id: 1, title: 'Basic details', desc: 'Trip info & dates' },
-  { id: 2, title: 'Invite friends', desc: 'Build your crew' },
-  { id: 3, title: 'Your preferences', desc: 'Your budget & travel vibe' },
-  { id: 4, title: 'Review & create', desc: 'Confirm workspace' },
-];
-
 function addDaysToIsoDate(date, days) {
   const [year, month, day] = date.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
+
+/** The rules for the first step, one message per field. */
+function basicsErrors(form, todayIso) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Please enter a trip name.';
+  if (!form.destination.trim()) errors.destination = 'Please choose or type a destination.';
+  if (!(form.startingLocation || '').trim()) errors.startingLocation = 'Please enter your starting location.';
+  if (!form.startDate || !form.endDate) errors.startDate = 'Please select both starting and ending dates.';
+  else if (form.startDate < todayIso) errors.startDate = 'Starting date cannot be in the past. Choose today or a future date.';
+  else if (form.endDate < form.startDate) errors.endDate = 'Ending date cannot be earlier than starting date.';
+  if (Number(form.memberCount) < 1) errors.memberCount = 'Number of members must be at least 1.';
+  return errors;
+}
+const FIELD_IDS = {
+  name: 'trip-name',
+  memberCount: 'trip-members',
+  startingLocation: 'trip-from',
+  destination: 'trip-to',
+  startDate: 'trip-start',
+  endDate: 'trip-end',
+};
+
+/** Names suggested from the destination follow it; a name the user typed is never touched. */
+const suggestedNames = (destination) => ['Crew Trip', 'Group Escape'].map((ending) => `${destination.split(',')[0]} ${ending}`);
 
 export default function CreateTripPage() {
   const [searchParams] = useSearchParams();
@@ -61,6 +71,11 @@ export default function CreateTripPage() {
   const [step, setStep] = useState(draftParamId ? 1 : (savedDraft?.step || 1));
   const [emailInput, setEmailInput] = useState('');
   const [stepError, setStepError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [previewDestination, setPreviewDestination] = useState('');
+  const stampFrom = useRef(null);
+  const headingRef = useRef(null);
+  const shownStep = useRef(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generationStatus, setGenerationStatus] = useState('');
   const [budgetRecommendation, setBudgetRecommendation] = useState(null);
@@ -177,32 +192,11 @@ export default function CreateTripPage() {
 
   const validateCurrentStep = () => {
     if (step === 1) {
-      if (!formData.name.trim()) {
-        setStepError('Please enter a trip name.');
-        return false;
-      }
-      if (!formData.destination.trim()) {
-        setStepError('Please choose or type a destination.');
-        return false;
-      }
-      if (!(formData.startingLocation || '').trim()) {
-        setStepError('Please enter your starting location.');
-        return false;
-      }
-      if (!formData.startDate || !formData.endDate) {
-        setStepError('Please select both starting and ending dates.');
-        return false;
-      }
-      if (formData.startDate < todayIso) {
-        setStepError('Starting date cannot be in the past. Choose today or a future date.');
-        return false;
-      }
-      if (formData.endDate < formData.startDate) {
-        setStepError('Ending date cannot be earlier than starting date.');
-        return false;
-      }
-      if (Number(formData.memberCount) < 1) {
-        setStepError('Number of members must be at least 1.');
+      const errors = basicsErrors(formData, todayIso);
+      setFieldErrors(errors);
+      const first = Object.keys(FIELD_IDS).find((field) => errors[field]);
+      if (first) {
+        document.getElementById(FIELD_IDS[first])?.focus();
         return false;
       }
     }
@@ -224,6 +218,37 @@ export default function CreateTripPage() {
     setStepError('');
     return true;
   };
+
+  const updateBasics = (changes) => {
+    setFormData((previous) => ({ ...previous, ...changes }));
+    setFieldErrors((previous) => {
+      const next = { ...previous };
+      Object.keys(changes).forEach((field) => delete next[field]);
+      return next;
+    });
+    setStepError('');
+  };
+
+  const pickPlace = (place, source) => {
+    stampFrom.current = source.getBoundingClientRect();
+    setPreviewDestination('');
+    updateBasics({
+      destination: labelOf(place),
+      name: !formData.name || suggestedNames(formData.destination).includes(formData.name)
+        ? `${place.name} Crew Trip`
+        : formData.name,
+    });
+    setFieldErrors(({ name, ...rest }) => rest);
+  };
+
+  // Each new camp starts at the top of the page, with the climb in view.
+  useEffect(() => {
+    if (shownStep.current !== null && shownStep.current !== step) {
+      window.scrollTo({ top: 0 });
+      headingRef.current?.focus({ preventScroll: true });
+    }
+    shownStep.current = step;
+  }, [step]);
 
   const updateInvitationStatuses = (items) => {
     setInvitationStatuses(items || []);
@@ -270,6 +295,14 @@ export default function CreateTripPage() {
     setBudgetRecommendation(null);
     setHasGenerationFailed(false);
     setStep((prev) => Math.max(1, prev - 1));
+  };
+
+  /** From the review back to the part that needs changing. */
+  const goToStep = (target) => {
+    if (isSubmitting || submissionLockRef.current) return;
+    setStepError('');
+    setBudgetRecommendation(null);
+    setStep(target);
   };
 
   const handleAddEmail = async () => {
@@ -428,201 +461,34 @@ export default function CreateTripPage() {
   };
 
   return (
-    <AppLayout
-      title="Create a trip"
-      subtitle="Four short steps. You can change everything later."
-    >
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        <aside className="order-last hidden lg:sticky lg:top-28 lg:col-span-5 lg:block xl:col-span-4 xl:col-start-9">
-          <TripPreviewCard form={formData} />
+    <AppLayout>
+      <div className="ct-page">
+      <div aria-hidden="true" className="ct-paper" />
+      <h1 className="ct-display relative z-[1] mb-5 text-[clamp(2.5rem,6vw,5rem)] leading-none text-ink">Create a trip</h1>
+      {step < 4 && <div className="ct-strip mb-5 lg:hidden"><PostcardFront form={formData} preview={previewDestination} compact /></div>}
+      <Trail step={step} />
+      {step === 4 && <div className="mx-auto mb-10 max-w-md lg:hidden"><Postcard form={formData} finished onInvite={() => goToStep(2)} /></div>}
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <aside className="hidden lg:sticky lg:z-[1] lg:top-24 lg:order-last lg:block lg:col-span-5 xl:col-span-4 xl:col-start-9">
+          <Postcard form={formData} preview={previewDestination} stampFrom={stampFrom} finished={step === 4} onInvite={() => goToStep(2)} />
         </aside>
         <div className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-8">
-        {/* Progress Stepper */}
-        <div className="panel p-5">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {STEPS.map((s) => {
-              const isCompleted = step > s.id;
-              const isCurrent = step === s.id;
-              return (
-                <div
-                  key={s.id}
-                  className={`flex items-center gap-3 rounded p-2.5 transition-colors ${
-                    isCurrent ? 'bg-action/10' : ''
-                  }`}
-                >
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      isCompleted
-                        ? 'bg-action text-white'
-                        : isCurrent
-                        ? 'bg-action text-white ring-4 ring-pale'
-                        : 'bg-slate-100 text-muted'
-                    }`}
-                  >
-                    {isCompleted ? <Check className="h-4 w-4" /> : s.id}
-                  </div>
-                  <div className="min-w-0">
-                    <p
-                      className={`truncate text-xs font-bold ${
-                        isCurrent || isCompleted ? 'text-ink' : 'text-muted'
-                      }`}
-                    >
-                      {s.title}
-                    </p>
-                    <p className="truncate text-xs text-muted">{s.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Wizard Card */}
-        <div className="panel p-6 sm:p-8">
+        <div>
           {/* Basic details */}
           {step === 1 && (
-            <div className="space-y-5">
-              <div>
-                <h2 className="text-xl font-bold text-ink">
-                  Where and when
-                </h2>
-                <p className="text-sm text-muted">
-                  Rough dates are fine for now.
-                </p>
-              </div>
-
-              <div>
-                <label className="field-label">
-                  Trip name
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => {
-                    setFormData({ ...formData, name: e.target.value });
-                    setStepError('');
-                  }}
-                  placeholder="e.g., Reunion Summer Trip "
-                  className="field"
-                />
-              </div>
-
-              <div>
-                <label className="field-label">
-                  Destination
-                </label>
-                <div className="relative">
-                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-action" />
-                  <input
-                    type="text"
-                    value={formData.destination}
-                    onChange={(e) => {
-                      setFormData({ ...formData, destination: e.target.value });
-                      setStepError('');
-                    }}
-                    placeholder="City or Country (e.g., Goa or Mumbai, India)"
-                    className="field pl-10 pr-4"
-                  />
-                </div>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  <span className="text-xs font-medium text-muted self-center mr-1">
-                    Popular
-                  </span>
-                  {POPULAR_DESTINATIONS.slice(0, 4).map((d) => {
-                    const label = `${d.name}, ${d.country}`;
-                    return (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            destination: label,
-                            name: prev.name || `${d.name} Crew Trip`,
-                          }))
-                        }
-                        className="rounded bg-paper border border-line px-2.5 py-1 text-xs font-medium text-muted hover:border-action/40 hover:text-action"
-                      >
-                        {d.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label className="field-label">
-                  Starting location
-                </label>
-                <div className="relative">
-                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-action" />
-                  <input
-                    type="text"
-                    value={formData.startingLocation || ''}
-                    onChange={(e) => {
-                      setFormData({ ...formData, startingLocation: e.target.value });
-                      setStepError('');
-                    }}
-                    placeholder="City or address you will travel from"
-                    className="field pl-10 pr-4"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div>
-                  <label className="field-label">
-                    Starting date
-                  </label>
-                  <input
-                    type="date"
-                    min={todayIso}
-                    value={formData.startDate}
-                    onChange={(e) => {
-                      const startDate = e.target.value;
-                      setFormData((previous) => ({
-                        ...previous,
-                        startDate,
-                        endDate: previous.endDate < startDate ? startDate : previous.endDate,
-                      }));
-                      setStepError('');
-                    }}
-                    className="field"
-                  />
-                </div>
-                <div>
-                  <label className="field-label">
-                    Ending date
-                  </label>
-                  <input
-                    type="date"
-                    min={formData.startDate || todayIso}
-                    value={formData.endDate}
-                    onChange={(e) => {
-                      setFormData({ ...formData, endDate: e.target.value });
-                      setStepError('');
-                    }}
-                    className="field"
-                  />
-                </div>
-                <div>
-                  <label className="field-label">
-                    Number of members
-                  </label>
-                  <div className="relative">
-                    <Users className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                    <input
-                      type="number"
-                      min="1"
-                      max="30"
-                      value={formData.memberCount}
-                      onChange={(e) =>
-                        setFormData({ ...formData, memberCount: Number(e.target.value) })
-                      }
-                      className="field pl-10 pr-3.5"
-                    />
-                  </div>
-                </div>
+            <div>
+              <h2 ref={headingRef} tabIndex={-1} className="sr-only">Basics</h2>
+              <TripSentence
+                form={formData}
+                errors={fieldErrors}
+                today={todayIso}
+                onChange={updateBasics}
+                onSubmit={handleNext}
+              />
+              <h3 id="stamps-title" className="mb-3 mt-10 text-base font-semibold text-ink">Or choose a stamp</h3>
+              <div role="group" aria-labelledby="stamps-title">
+                <Stamps destination={formData.destination} onPreview={setPreviewDestination} onPick={pickPlace} />
               </div>
             </div>
           )}
@@ -631,20 +497,20 @@ export default function CreateTripPage() {
           {step === 2 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-xl font-bold text-ink">
-                  Invite your group
+                <h2 ref={headingRef} tabIndex={-1} className="ct-display text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] text-ink outline-none">
+                  Who’s coming along?
                 </h2>
-                <p className="text-sm text-muted">
+                <p className="mt-3 max-w-[60ch] text-base text-muted">
                   Add friends with Gmail addresses and send invitations now. The trip workspace is
                   finalized when you complete the four steps.
                 </p>
                 {user?.isEmailVerified === false && (
-                  <p className="mt-2 rounded border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+                  <p className="mt-2 rounded border border-amber-200 bg-amber-50 px-3.5 py-2 text-sm text-amber-900">
                     Please verify your email in{' '}
                     <Link to="/settings" className="font-bold underline underline-offset-2">
                       Account settings
                     </Link>{' '}
-                    before sending invitations, or click Next to continue as a solo organizer.
+                    before sending invitations, or choose Continue to go on as a solo organizer.
                   </p>
                 )}
               </div>
@@ -665,8 +531,9 @@ export default function CreateTripPage() {
                         handleAddEmail();
                       }
                     }}
+                    aria-label="Friend’s Gmail address"
                     placeholder="friend@gmail.com"
-                    className="field pl-10 pr-4"
+                    className="field pl-10 pr-4 bg-white"
                   />
                 </div>
                 <Button
@@ -679,12 +546,12 @@ export default function CreateTripPage() {
                 </Button>
               </div>
 
-              <div className="rounded border border-line bg-paper p-4">
-                <p className="text-xs font-bold text-muted">
+              <div className="pt-3">
+                <p className="text-base font-semibold text-ink">
                   Invited members ({formData.invitedEmails.length})
                 </p>
                 {formData.invitedEmails.length === 0 ? (
-                  <p className="mt-3 text-xs text-muted">
+                  <p className="mt-3 text-sm text-muted">
                     No friends added yet. Enter a Gmail address above or skip to continue as solo organizer.
                   </p>
                 ) : (
@@ -697,21 +564,21 @@ export default function CreateTripPage() {
                       return (
                         <span
                           key={email}
-                          className="inline-flex items-center gap-2 rounded border border-action/25 bg-white px-3.5 py-1.5 text-xs font-semibold text-ink"
+                          className="inline-flex items-center gap-2 rounded border border-action/25 bg-white px-3.5 py-1.5 text-base font-semibold text-ink"
                         >
                           <span>{email}</span>
-                          <span className={`rounded px-2 py-0.5 text-xs font-bold ${accepted ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                          <span className={`rounded px-2 py-0.5 text-sm font-bold ${accepted ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
                             {invitation?.status || 'Pending'}
                           </span>
                           {invitation?.deliveryStatus === 'failed' && (
-                            <span className="text-xs font-medium text-rose-600">Email failed</span>
+                            <span className="text-sm font-medium text-rose-600">Email failed</span>
                           )}
                           {needsResend && (
                             <button
                               type="button"
                               disabled={isInviting}
                               onClick={() => handleResendInvitation(invitation)}
-                              className="inline-flex items-center gap-1 rounded bg-action/10 px-2 py-1 text-xs font-bold text-action disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded bg-action/10 px-2 py-1 text-sm font-bold text-action disabled:opacity-50"
                               aria-label={`Resend invitation to ${email}`}
                             >
                               <RotateCw className="h-3 w-3" /> Retry
@@ -740,10 +607,10 @@ export default function CreateTripPage() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-ink">
-                  Your budget &amp; travel preferences
+                <h2 ref={headingRef} tabIndex={-1} className="ct-display text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] text-ink outline-none">
+                  How do you like to travel?
                 </h2>
-                <p className="text-sm text-muted">
+                <p className="mt-3 max-w-[60ch] text-base text-muted">
                   Tell us how you like to travel. Your preferences will help Wanderly build a trip that works for everyone. These are your individual preferences, not a shared group budget.
                 </p>
               </div>
@@ -756,10 +623,10 @@ export default function CreateTripPage() {
 
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold text-ink">
+                  <p className="block text-base font-semibold text-ink">
                     Preferred travel vibe
-                  </label>
-                  <span className="text-xs text-muted">Select one or more</span>
+                  </p>
+                  <span className="text-sm text-muted">Select one or more</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {TRAVEL_VIBES.map((vibe) => {
@@ -770,10 +637,10 @@ export default function CreateTripPage() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => toggleVibe(vibe)}
-                        className={`inline-flex items-center justify-between gap-2 rounded border px-3.5 py-2.5 text-xs font-semibold text-left transition-colors ${
+                        className={`inline-flex items-center justify-between gap-2 rounded border min-h-12 px-4 py-2.5 text-[15px] font-semibold text-left transition-colors ${
                           active
                             ? 'border-action bg-action text-white'
-                            : 'border-line bg-paper text-ink hover:border-action/40'
+                            : 'border-line bg-white text-ink hover:border-action'
                         }`}
                       >
                         <span>{vibe}</span>
@@ -785,9 +652,9 @@ export default function CreateTripPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink mb-2">
+                <p className="block text-base font-semibold text-ink mb-2">
                   Travel interests
-                </label>
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {TRAVEL_INTERESTS.map((interest) => {
                     const active = formData.interests.includes(interest);
@@ -795,11 +662,12 @@ export default function CreateTripPage() {
                       <button
                         key={interest}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => toggleInterest(interest)}
-                        className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1.5 rounded border min-h-10 px-3.5 py-2 text-[15px] font-medium transition-colors ${
                           active
-                            ? 'border-action bg-action/10 text-action font-semibold'
-                            : 'border-line bg-white text-slate-600 hover:bg-slate-50'
+                            ? 'border-action bg-pale text-navy font-semibold'
+                            : 'border-line bg-white text-ink hover:border-action'
                         }`}
                       >
                         {active && <Check className="h-3.5 w-3.5" />}
@@ -814,87 +682,32 @@ export default function CreateTripPage() {
 
           {/* Review & create */}
           {step === 4 && (
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-xl font-bold text-ink">
-                  Review &amp; launch trip
-                </h2>
-                <p className="text-sm text-muted">
-                  Creating your trip will research verified local places and generate your preliminary itinerary and packing list.
-                </p>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 rounded border border-line bg-paper p-5">
-                <div>
-                  <p className="text-xs font-bold text-muted">
-                    Trip name
-                  </p>
-                  <p className="mt-1 text-base font-bold text-ink">
-                    {formData.name}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-muted">
-                    Destination
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-action">
-                    <MapPin className="h-4 w-4" />
-                    {formData.destination}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-muted">
-                    Starting location
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-ink">{formData.startingLocation}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-muted">
-                    Travel dates
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-ink">
-                    <Calendar className="h-4 w-4 text-muted" />
-                    {formatDateRange(formData.startDate, formData.endDate)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-muted">
-                    Your budget &amp; vibe
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
-                    <Wallet className="h-4 w-4 text-sky" />
-                    {formatCurrency(formData.budgetPerPerson)} / person · {formData.vibe}
-                  </p>
-                </div>
-                <div className="sm:col-span-2">
-                  <p className="text-xs font-bold text-muted">
-                    Invited crew ({formData.invitedEmails.length + 1} total)
-                  </p>
-                  <p className="mt-1 text-xs text-slate-600">
-                    You (Organizer)
-                    {formData.invitedEmails.length > 0
-                      ? ` + ${formData.invitedEmails.join(', ')}`
-                      : ` · Target group size: ${formData.memberCount}`}
-                  </p>
-                </div>
-                {formData.interests.length > 0 && (
-                  <div className="sm:col-span-2">
-                    <p className="text-xs font-bold text-muted mb-1.5">
-                      Selected interests
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {formData.interests.map((i) => (
-                        <span
-                          key={i}
-                          className="rounded bg-white border border-line px-2.5 py-1 text-xs font-medium text-muted"
-                        >
-                          {i}
-                        </span>
-                      ))}
-                    </div>
+            <div>
+              <h2 ref={headingRef} tabIndex={-1} className="ct-display text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] text-ink outline-none">
+                You’ve reached the top
+              </h2>
+              <p className="mt-3 max-w-[60ch] text-base text-muted">
+                Check the details, then create the trip. Wanderly drafts an itinerary and a packing list from them, and you can change both.
+              </p>
+              <dl className="ct-review">
+                {[
+                  ['Trip', 1, <>{formData.name}<span className="block font-medium text-muted">{formData.startingLocation} to {formData.destination}, {formatDateRange(formData.startDate, formData.endDate)}</span></>],
+                  ['Crew', 2, formData.invitedEmails.length > 0
+                    ? <>You and {formData.invitedEmails.join(', ')}</>
+                    : <>You, with room for {formData.memberCount} in the group</>],
+                  ['Budget', 3, <>{formatCurrency(formData.budgetPerPerson)} per person</>],
+                  ['Vibe', 3, formData.vibe],
+                  ['Interests', 3, formData.interests.join(', ') || 'None chosen'],
+                ].map(([term, target, value]) => (
+                  <div key={term}>
+                    <dt>{term}</dt>
+                    <dd>{value}</dd>
+                    <dd className="ct-change">
+                      <button type="button" onClick={() => goToStep(target)} disabled={isSubmitting} aria-label={`Change ${term.toLowerCase()}`}>Change</button>
+                    </dd>
                   </div>
-                )}
-              </div>
+                ))}
+              </dl>
             </div>
           )}
 
@@ -906,7 +719,7 @@ export default function CreateTripPage() {
           )}
 
           {stepError && !budgetRecommendation && (
-            <p className="mt-4 rounded bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-600">
+            <p role="alert" className="mt-4 rounded bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-600">
               {stepError}
             </p>
           )}
@@ -988,13 +801,14 @@ export default function CreateTripPage() {
             )}
 
             {step < 4 ? (
-              <Button onClick={handleNext} disabled={isSubmitting || isInviting} iconRight={<ArrowRight className="h-4 w-4" />}>
+              <Button variant="sunrise" size="lg" onClick={handleNext} disabled={isSubmitting || isInviting} iconRight={<ArrowRight className="h-4 w-4" />}>
                 {isSubmitting ? 'Saving...' : 'Continue'}
               </Button>
             ) : (
               <Button
                 onClick={() => handleCreateTrip()}
-                variant="primary"
+                variant="sunrise"
+                size="lg"
                 disabled={isSubmitting}
                 iconRight={<ArrowRight className="h-4 w-4" />}
               >
@@ -1004,6 +818,7 @@ export default function CreateTripPage() {
           </div>
         </div>
         </div>
+      </div>
       </div>
     </AppLayout>
   );

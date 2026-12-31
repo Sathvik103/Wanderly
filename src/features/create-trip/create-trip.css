@@ -1,0 +1,1137 @@
+/* Create a trip: the form is the climb, the postcard is the view. */
+@font-face {
+  font-family: 'Rozha One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2kRcn35.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Rozha One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2kRfH35bB0.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+.ct-display {
+  font-family: 'Rozha One', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  font-synthesis: none;
+}
+
+/* Paper: contour lines that fade out towards the reading area, and a fine grain. */
+.ct-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.ct-paper {
+  position: absolute;
+  z-index: -1;
+  top: -2.5rem;
+  bottom: -5rem;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ct-paper::before,
+.ct-paper::after,
+.ct-grain {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.ct-paper::before {
+  background: url('/scenes/contours.svg') center top / 1600px auto;
+  opacity: 0.13;
+}
+
+.ct-paper::after,
+.ct-grain {
+  background: url('/scenes/grain.png');
+}
+
+.ct-grain {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Dawn: the sky warms and the sun comes up once the goat is at the summit. */
+.ct-sun-sky {
+  position: absolute;
+  inset: -12rem -50vw 0;
+  pointer-events: none;
+}
+
+.ct-dawn {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #dcebfa 24%, #fbe6cf 52%, #f9cb97 78%);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.is-up > .ct-dawn {
+  opacity: 1;
+  transition-delay: 380ms;
+}
+
+.ct-sun {
+  position: absolute;
+  bottom: 32%;
+  left: calc(50vw + (100% - 100vw) * 0.92);
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 0 1rem -2.75rem;
+  border-radius: 999px;
+  background: #f4a24c;
+  opacity: 0;
+  transform: translateY(8rem);
+  transition: transform 500ms var(--ease-out), opacity 300ms ease;
+}
+
+.is-up > .ct-sun {
+  opacity: 1;
+  transform: none;
+  transition-delay: 380ms;
+}
+
+/* Trail */
+.ct-trail {
+  position: relative;
+  height: 6.25rem;
+  margin-bottom: 3rem;
+}
+
+.ct-climbed {
+  position: absolute;
+  inset: -1rem 0;
+  overflow: hidden;
+  transform: translateX(var(--left));
+  transition: transform 500ms var(--ease-in-out) 80ms;
+}
+
+.ct-climbed > span {
+  position: absolute;
+  inset: 1rem 0;
+  transform: translateX(var(--back));
+  transition: inherit;
+}
+
+.ct-camp {
+  position: absolute;
+  color: var(--muted);
+}
+
+.ct-camp-name {
+  position: absolute;
+  top: 0.875rem;
+  left: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ct-camp.is-now,
+.ct-camp.is-done {
+  color: var(--ink);
+}
+
+.ct-camp.is-now .ct-camp-name {
+  font-weight: 800;
+}
+
+.ct-tent {
+  position: absolute;
+  bottom: -1px;
+  left: -27px;
+  width: 20px;
+}
+
+.ct-flag {
+  position: absolute;
+  bottom: -1px;
+  left: 14px;
+  width: 20px;
+}
+
+.ct-goat {
+  position: absolute;
+  z-index: 2;
+  width: 34px;
+  margin: -32px 0 0 -14px;
+}
+
+@media (min-width: 1024px) {
+  .ct-sun {
+    width: 9rem;
+    height: 9rem;
+    margin: 0 0 -1rem -4.5rem;
+  }
+
+  .ct-trail {
+    height: 12.5rem;
+    margin: -4.5rem 0 3.25rem;
+  }
+
+  .ct-camp-name {
+    top: 0.875rem;
+    font-size: 1rem;
+  }
+
+  .ct-tent {
+    left: -46px;
+    width: 27px;
+  }
+
+  .ct-flag {
+    left: 24px;
+    width: 26px;
+  }
+
+  .ct-goat {
+    width: 58px;
+    margin: -55px 0 0 -25px;
+  }
+}
+
+/* Postcard */
+.ct-stage {
+  perspective: 1300px;
+}
+
+.ct-card {
+  position: relative;
+  height: min(37rem, calc(100vh - 8.5rem));
+  min-height: 29rem;
+  transform-style: preserve-3d;
+  transition: transform 300ms var(--ease-out);
+}
+
+.ct-front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 9px solid #fff;
+  border-radius: 14px;
+  background: #123b63;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(15, 33, 56, 0.16), 0 24px 48px -24px rgba(15, 33, 56, 0.5);
+}
+
+.ct-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 68%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+/* The outgoing photograph waits underneath until the new one covers it. */
+.ct-photo.has-next:not(.is-shown) {
+  transition: opacity 0ms linear 420ms;
+}
+
+.ct-photo.is-shown {
+  z-index: 1;
+  opacity: 1;
+}
+
+.ct-haze {
+  position: absolute;
+  inset: 26% 0 0;
+  background: linear-gradient(180deg, rgba(18, 59, 99, 0), rgba(18, 59, 99, 0.72) 48%);
+}
+
+.ct-ridge {
+  position: absolute;
+  inset: 53% 0 0;
+}
+
+.ct-hiker {
+  position: absolute;
+  width: 20px;
+  height: 34px;
+  margin: -34px 0 0 -10px;
+}
+
+.ct-hiker-in {
+  display: block;
+  height: 100%;
+  transform: scale(var(--tall));
+  transform-origin: 50% 100%;
+  animation: ct-arrive 320ms var(--ease-out) both;
+}
+
+@keyframes ct-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(var(--tall));
+  }
+}
+
+.ct-more {
+  position: absolute;
+  margin-top: -1.75rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ct-words {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 34%;
+  padding: 0 1.375rem 1.25rem;
+}
+
+.ct-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding-bottom: 0.08em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.ct-name.is-short {
+  font-size: 2.75rem;
+}
+
+.ct-name.is-medium {
+  font-size: 2.125rem;
+}
+
+.ct-name.is-long {
+  font-size: 1.625rem;
+  -webkit-line-clamp: 3;
+}
+
+.ct-route {
+  position: relative;
+}
+
+.ct-unroll {
+  position: absolute;
+  inset: -12px 0 auto;
+  display: block;
+  overflow: hidden;
+  transform: translateX(-100%);
+}
+
+.ct-unroll > span {
+  display: block;
+  padding-top: 12px;
+  transform: translateX(100%);
+}
+
+.ct-unroll.is-open,
+.ct-unroll.is-open > span {
+  transform: none;
+  transition: transform 500ms var(--ease-in-out);
+}
+
+.ct-postmark {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 6.75rem;
+  height: 6.75rem;
+  transform: rotate(9deg);
+  animation: ct-thump 260ms var(--ease-out) both;
+}
+
+@keyframes ct-thump {
+  from {
+    opacity: 0;
+    transform: rotate(3deg) scale(1.22);
+  }
+}
+
+/* Sentence. Phones get stacked fields; from 640px the same inputs become blanks in a line. */
+.ct-sentence {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.125rem 0.875rem;
+  color: var(--ink);
+}
+
+.ct-say {
+  display: none;
+}
+
+.ct-keep,
+.ct-blank {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.ct-keep .ct-blank {
+  display: block;
+}
+
+.ct-blank.is-half,
+.ct-keep.is-half {
+  grid-column: auto;
+}
+
+.ct-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ct-write {
+  display: block;
+}
+
+.ct-write input,
+.ct-date,
+.ct-stepper {
+  width: 100%;
+  height: 3rem;
+  border: 1px solid #8ba3bb;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
+}
+
+.ct-write input,
+.ct-date {
+  padding: 0 0.875rem;
+}
+
+.ct-write input::placeholder {
+  color: #5b6e86;
+  opacity: 1;
+}
+
+.ct-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+}
+
+.ct-stepper input {
+  width: 3.5rem;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.ct-stepper input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.ct-stepper button,
+.ct-round {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 999px;
+  color: var(--navy);
+  transition: background-color 150ms ease, transform 150ms var(--ease-out);
+}
+
+.ct-stepper button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.ct-stepper button:active,
+.ct-round:active {
+  transform: scale(0.94);
+}
+
+.ct-stepper button:disabled,
+.ct-round:disabled {
+  opacity: 0.4;
+}
+
+@media (hover: hover) {
+  .ct-stepper button:not(:disabled):hover,
+  .ct-round:not(:disabled):hover {
+    background-color: var(--pale);
+  }
+}
+
+.ct-error {
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: #a23030;
+}
+
+.ct-blank.has-error input,
+.ct-blank.has-error .ct-date,
+.ct-blank.has-error .ct-stepper {
+  border-color: #c23b3b;
+}
+
+.ct-nights {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+@media (min-width: 640px) {
+  .ct-sentence {
+    display: block;
+    font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.75;
+    letter-spacing: -0.025em;
+  }
+
+  .ct-say {
+    display: inline;
+  }
+
+  .ct-keep {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .ct-blank,
+  .ct-keep .ct-blank {
+    display: inline-flex;
+    flex-direction: column;
+    max-width: calc(100% - 0.5em);
+    vertical-align: baseline;
+    white-space: normal;
+  }
+
+  .ct-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ct-write {
+    display: inline-grid;
+    max-width: 100%;
+  }
+
+  .ct-write::after {
+      content: attr(data-text);
+    grid-area: 1 / 1;
+    visibility: hidden;
+    overflow: hidden;
+    height: 1.35em;
+    padding: 0 calc(0.14em + 2px) 0 0.14em;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: pre;
+  }
+
+  .ct-write input {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .ct-write input,
+  .ct-date,
+  .ct-stepper {
+    width: 100%;
+    height: 1.35em;
+    padding: 0 0.14em;
+    border: 0;
+    border-bottom: 3px solid var(--action);
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: inherit;
+    transition: background-color 150ms ease;
+  }
+
+  .ct-write input::placeholder {
+    font-weight: 500;
+  }
+
+  .ct-date {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .ct-stepper {
+    display: inline-flex;
+    width: auto;
+    gap: 0.1em;
+    padding: 0;
+  }
+
+  .ct-stepper input {
+    width: 1.5em;
+    height: 100%;
+    padding: 0;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .ct-stepper button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .ct-stepper button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .ct-write input:focus,
+  .ct-date:focus-visible,
+  .ct-date[aria-expanded='true'],
+  .ct-stepper:focus-within {
+    background-color: var(--pale);
+    border-bottom-color: var(--navy);
+  }
+
+  .ct-write input:focus {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .ct-error {
+    margin: 0.35rem 0 0.25rem;
+    padding-left: 0.375rem;
+  }
+
+  .ct-nights {
+    padding-left: 0.375rem;
+    font-size: 1.125rem;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 640px) and (hover: hover) {
+  .ct-write input:hover,
+  .ct-date:hover {
+    background-color: var(--wash, #edf4fb);
+  }
+}
+
+/* Calendar */
+.ct-calendar {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: 100%;
+  max-width: 43rem;
+  scroll-margin: 5.5rem 0 1rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 48px -16px rgba(18, 59, 99, 0.36), 0 0 0 1px rgba(18, 59, 99, 0.12);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  animation: ct-drop 200ms var(--ease-out);
+}
+
+@keyframes ct-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.ct-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.ct-cell {
+  display: block;
+  margin: 1px 0;
+}
+
+.ct-cell.is-inside {
+  background: var(--pale);
+}
+
+.ct-cell.is-first {
+  background: linear-gradient(90deg, transparent 50%, var(--pale) 50%);
+}
+
+.ct-cell.is-last {
+  background: linear-gradient(90deg, var(--pale) 50%, transparent 50%);
+}
+
+.ct-day {
+  display: grid;
+  place-items: center;
+  width: 2.625rem;
+  max-width: 100%;
+  height: 2.625rem;
+  margin: 0 auto;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.ct-day:disabled {
+  color: #8398ae;
+  text-decoration: line-through;
+}
+
+.ct-day.is-edge {
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .ct-day:not(:disabled):not(.is-edge):hover {
+    box-shadow: inset 0 0 0 2px var(--action);
+  }
+}
+
+/* Stamps */
+.ct-tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.875rem 0.75rem;
+  max-width: 47rem;
+}
+
+.ct-stamp {
+  display: block;
+  border-radius: 4px;
+  transition: transform 220ms var(--ease-out);
+}
+
+.ct-stamp:active {
+  transform: scale(0.97);
+}
+
+.ct-stamp[aria-pressed='true'] {
+  transform: rotate(-4deg);
+}
+
+.ct-stamp-lift {
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(15, 33, 56, 0.24)) drop-shadow(0 8px 10px rgba(15, 33, 56, 0.14));
+}
+
+.ct-stamp-paper {
+  --hole: 2.4px;
+  --gap: calc(var(--hole) * 3);
+  display: block;
+  padding: 7px 7px 6px;
+  background: #fff;
+  -webkit-mask: radial-gradient(var(--hole), transparent 97%, #000) calc(var(--gap) / -2) calc(var(--gap) / -2) / var(--gap) var(--gap) round,
+    linear-gradient(#000 0 0) center / calc(100% - var(--gap)) calc(100% - var(--gap)) no-repeat;
+  mask: radial-gradient(var(--hole), transparent 97%, #000) calc(var(--gap) / -2) calc(var(--gap) / -2) / var(--gap) var(--gap) round,
+    linear-gradient(#000 0 0) center / calc(100% - var(--gap)) calc(100% - var(--gap)) no-repeat;
+}
+
+.ct-stamp-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 8 / 9;
+  overflow: hidden;
+  background: var(--pale);
+}
+
+.ct-stamp-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ct-stamp-name {
+  display: block;
+  overflow: hidden;
+  padding: 5px 0 1px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.ct-stamp-goat {
+  position: absolute;
+  bottom: 12%;
+  left: 14%;
+  width: 72%;
+}
+
+.ct-stuck {
+  position: absolute;
+  z-index: 3;
+  top: 1.5rem;
+  left: 1.5rem;
+  width: 6rem;
+  transform: rotate(-7deg);
+  transform-origin: 0 0;
+}
+
+.ct-stuck.is-compact {
+  top: -0.5rem;
+  right: 1.25rem;
+  left: auto;
+  width: 3.75rem;
+  transform: rotate(6deg);
+}
+
+.ct-stuck.is-compact .ct-stamp-name {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .ct-tray {
+    gap: 0.75rem 0.5rem;
+  }
+
+  .ct-stamp-name {
+    margin: 0 -4px;
+    font-size: 0.75rem;
+    letter-spacing: -0.03em;
+  }
+}
+
+@media (min-width: 640px) {
+  .ct-tray {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ct-tray {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 25rem;
+  }
+}
+
+@media (hover: hover) {
+  .ct-stamp:not([aria-pressed='true']):hover {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+}
+
+/* Turning the card over */
+.ct-flip,
+.ct-side {
+  position: absolute;
+  inset: 0;
+}
+
+.ct-flip {
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease-in-out);
+}
+
+.ct-flip.is-turned {
+  transform: rotateY(180deg);
+}
+
+.ct-side {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.ct-side.is-back {
+  transform: rotateY(180deg);
+}
+
+.ct-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: #fff url('/scenes/grain.png');
+  box-shadow: 0 1px 3px rgba(15, 33, 56, 0.16), 0 24px 48px -24px rgba(15, 33, 56, 0.5);
+  color: var(--ink);
+}
+
+.ct-back > * {
+  flex: none;
+}
+
+.ct-back-stamp {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 5.75rem;
+  transform: rotate(3deg);
+}
+
+.ct-back .ct-postmark {
+  top: 2.5rem;
+  right: 5.5rem;
+  width: 6rem;
+  height: 6rem;
+  animation: none;
+  transform: rotate(-11deg);
+}
+
+.ct-back-name {
+  padding-top: 5.25rem;
+  font-size: 1.875rem;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.ct-lines {
+  margin-top: 0.75rem;
+}
+
+.ct-lines > div {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #b9cbdd;
+}
+
+.ct-lines dt,
+.ct-invite {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ct-lines dd {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ct-invite {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.ct-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+  height: 2.625rem;
+  padding: 0 0.875rem;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
+}
+
+.ct-copy:active {
+  transform: scale(0.97);
+}
+
+.ct-turn {
+  display: block;
+  margin: 0.375rem auto 0;
+  padding: 0.5rem 0.875rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Review */
+.ct-review {
+  margin-top: 1.75rem;
+  border-top: 1px solid #b9cbdd;
+}
+
+.ct-review > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.125rem 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid #b9cbdd;
+}
+
+.ct-review dt {
+  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.ct-review dd {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ct-change button {
+  margin: -0.5rem -0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  color: #255c95;
+}
+
+.ct-change button:disabled {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .ct-copy:hover {
+    background-color: #255c95;
+  }
+
+  .ct-change button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (min-width: 640px) {
+  .ct-review > div {
+    grid-template-columns: 6.5rem 1fr auto;
+  }
+
+  .ct-review dt {
+    grid-column: auto;
+    line-height: 1.6;
+  }
+}
+
+/* The strip shown above the form on phones and tablets. */
+.ct-strip {
+  position: relative;
+  height: 9.5rem;
+}
+
+.ct-front.is-compact {
+  border-width: 6px;
+}
+
+.is-compact .ct-ridge {
+  inset: 42% 0 0;
+}
+
+.is-compact .ct-haze {
+  inset: 0;
+}
+
+.is-compact .ct-hiker {
+  width: 13px;
+  height: 22px;
+  margin: -22px 0 0 -6px;
+}
+
+.is-compact .ct-more {
+  margin-top: -1.375rem;
+  font-size: 0.875rem;
+}
+
+.is-compact .ct-words {
+  display: block;
+  height: auto;
+  padding: 0 6.5rem 0.625rem 0.875rem;
+}
+
+.is-compact .ct-name {
+  font-size: 1.5rem;
+  -webkit-line-clamp: 1;
+}
+
+.is-compact .ct-postmark {
+  top: auto;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  width: 5.25rem;
+  height: 5.25rem;
+}
+
+@keyframes ct-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-card,
+  .ct-unroll.is-open,
+  .ct-unroll.is-open > span,
+  .ct-climbed,
+  .ct-stamp {
+    transition: none;
+  }
+
+  .ct-hiker-in,
+  .ct-calendar,
+  .ct-postmark {
+    animation: ct-fade 200ms ease both;
+  }
+
+  /* No turning and no rising: one view simply fades into the other. */
+  .ct-flip,
+  .ct-flip.is-turned,
+  .ct-side.is-back,
+  .ct-sun {
+    transform: none;
+    transition: none;
+  }
+
+  .ct-side {
+    transition: opacity 220ms ease;
+  }
+
+  .ct-flip:not(.is-turned) > .is-back,
+  .ct-flip.is-turned > .ct-side:not(.is-back) {
+    opacity: 0;
+  }
+}

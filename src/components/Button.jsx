@@ -5,6 +5,8 @@ const VARIANTS = {
   primary: 'bg-action text-white hover:bg-navy',
   secondary: 'border border-action bg-white text-action hover:bg-wash hover:text-navy',
   accent: 'bg-navy text-white hover:bg-ink',
+  // The one warm button: the way forward on Create a trip.
+  sunrise: 'bg-[#E07020] text-[#0F2138] hover:bg-[#EE8436]',
   blue: 'bg-action text-white hover:bg-navy',
   outline: 'border border-slate-300 bg-white text-ink hover:border-navy',
   ghost: 'bg-transparent text-muted hover:bg-wash hover:text-navy',
