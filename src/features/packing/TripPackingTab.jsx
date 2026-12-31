@@ -1,0 +1,384 @@
+import React, { useState } from 'react';
+import {
+  Plus,
+  Check,
+  Trash2,
+  Shirt,
+  Briefcase,
+  Smartphone,
+  FileText,
+  RefreshCw,
+  Droplets,
+  Thermometer,
+  Sun,
+  Wind,
+} from 'lucide-react';
+import SectionHead from '../../components/SectionHead';
+import Button from '../../components/Button';
+import { PACKING_CATEGORIES } from '../../data/mockData';
+import { useTrips } from '../../context/TripContext';
+import { useToast } from '../../context/ToastContext';
+
+const WEATHER_BADGE_MAP = {
+  live_forecast: {
+    text: 'Live forecast',
+    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
+  mixed_forecast_and_seasonal: {
+    text: 'Forecast + Multi-Year climate',
+    classes: 'bg-sky/15 text-action border-sky/30',
+  },
+  historical_seasonal_average: {
+    text: 'Historical seasonal average',
+    classes: 'bg-amber-50 text-amber-800 border-amber-200',
+  },
+  unavailable: {
+    text: 'Weather unavailable · General guide',
+    classes: 'bg-slate-100 text-slate-600 border-line',
+  },
+};
+
+const SOURCE_TAG_MAP = {
+  weather: { label: 'Weather', classes: 'bg-emerald-50 text-emerald-700' },
+  climate: { label: 'Climate', classes: 'bg-amber-50 text-amber-700' },
+  activity: { label: 'Activity', classes: 'bg-sky-50 text-sky-700' },
+  ai: { label: 'Suggested', classes: 'bg-action/10 text-action' },
+  user: { label: 'Custom', classes: 'bg-slate-100 text-slate-700' },
+  default: { label: 'Essential', classes: 'bg-action/10 text-action' },
+};
+
+const CATEGORY_ICONS = {
+  Clothing: Shirt,
+  'Travel Essentials': Briefcase,
+  Electronics: Smartphone,
+  'Personal Care': Droplets,
+  Documents: FileText,
+};
+
+export default function TripPackingTab({ trip, readOnly = false }) {
+  const { togglePackingItem, addPackingItem, removePackingItem, refreshPackingList } = useTrips();
+  const { showToast } = useToast();
+  const isReadOnly = readOnly || trip.status === 'Completed';
+  const [itemName, setItemName] = useState('');
+  const [category, setCategory] = useState(PACKING_CATEGORIES[0]);
+  const [onlyUnpacked, setOnlyUnpacked] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [busyItemId, setBusyItemId] = useState(null);
+
+  const items = trip.packingList || [];
+  const packedCount = items.filter((i) => i.packed).length;
+  const progress = items.length > 0 ? Math.round((packedCount / items.length) * 100) : 0;
+  const weatherMeta = trip.weatherMeta || {};
+  const weatherBadge = WEATHER_BADGE_MAP[weatherMeta.source] || WEATHER_BADGE_MAP.unavailable;
+  const hasTemps =
+    Number.isFinite(weatherMeta.tempMinC) && Number.isFinite(weatherMeta.tempMaxC);
+
+  const handleAdd = async (e) => {
+    e.preventDefault();
+    const trimmed = itemName.trim();
+    if (trimmed.length < 2) {
+      showToast('Enter at least 2 characters for the packing item.', 'error');
+      return;
+    }
+    setAdding(true);
+    try {
+      await addPackingItem(trip.id, { name: trimmed, category });
+      showToast(`Added "${trimmed}" to ${category}`);
+      setItemName('');
+    } catch (error) {
+      showToast(error.message || 'Could not add packing item.', 'error');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleToggle = async (item) => {
+    setBusyItemId(item.id);
+    try {
+      await togglePackingItem(trip.id, item.id, !item.packed);
+    } catch (error) {
+      showToast(error.message || 'Could not update packing item.', 'error');
+    } finally {
+      setBusyItemId(null);
+    }
+  };
+
+  const handleRemove = async (item) => {
+    setBusyItemId(item.id);
+    try {
+      await removePackingItem(trip.id, item.id);
+      showToast(`Removed "${item.name}"`);
+    } catch (error) {
+      showToast(error.message || 'Could not remove packing item.', 'error');
+    } finally {
+      setBusyItemId(null);
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const updated = await refreshPackingList(trip.id, { enrich: true });
+      const label = updated?.weatherMeta?.label || 'weather estimate';
+      showToast(`Packing list updated using ${label}. Packed & custom items kept.`);
+    } catch (error) {
+      showToast(error.message || 'Could not refresh weather & packing list.', 'error');
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <SectionHead title="Packing list" description="One list for the whole group, adjusted to the forecast and what you have planned." />
+
+      {/* Weather + Progress Header */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-7 panel p-5 sm:p-6 flex flex-col justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <h3 className="text-xl font-bold tracking-[-0.02em] text-ink">{trip.weatherSummary || 'Matched to the climate and your plans'}</h3>
+              <p className="mt-1 text-sm text-muted">{weatherBadge.text}</p>
+
+              {hasTemps && (
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-ink">
+                  <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
+                    <Thermometer className="h-3.5 w-3.5 text-action" />
+                    {Math.round(weatherMeta.tempMinC)}°C – {Math.round(weatherMeta.tempMaxC)}°C
+                  </span>
+                  {(weatherMeta.rainProbabilityMax != null || weatherMeta.precipitationMm != null) && (
+                    <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
+                      <Droplets className="h-3.5 w-3.5 text-sky-600" />
+                      {weatherMeta.rainProbabilityMax != null
+                        ? `${Math.round(weatherMeta.rainProbabilityMax)}% rain chance`
+                        : `${weatherMeta.precipitationMm} mm/day avg`}
+                    </span>
+                  )}
+                  {weatherMeta.uvIndexMax != null && (
+                    <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
+                      <Sun className="h-3.5 w-3.5 text-amber-500" />
+                      UV {weatherMeta.uvIndexMax}
+                    </span>
+                  )}
+                  {weatherMeta.windSpeedMaxKmh != null && (
+                    <span className="inline-flex items-center gap-1 rounded bg-paper border border-line px-2.5 py-1">
+                      <Wind className="h-3.5 w-3.5 text-muted" />
+                      {Math.round(weatherMeta.windSpeedMaxKmh)} km/h
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {!isReadOnly && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={refreshing}
+                    onClick={handleRefresh}
+                    iconLeft={<RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />}
+                  >
+                    Refresh forecast
+                  </Button>
+                )}
+                {weatherMeta.attribution && (
+                  <span className="text-xs text-muted">
+                    Data: {weatherMeta.attribution}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <span className="text-[2.75rem] font-bold leading-none tracking-[-0.04em] text-ink">
+                {progress}%
+              </span>
+              <p className="text-xs text-muted">
+                {packedCount}/{items.length} packed
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-line">
+              <div
+                className="h-full rounded-full bg-action transition-[width] duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Add Form */}
+        {isReadOnly ? (
+          <div className="lg:col-span-5 rounded border border-line bg-slate-50 p-6 flex flex-col justify-center">
+            <h4 className="text-sm font-bold text-ink">Packing list archived</h4>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              This trip is completed. Your packing checklist is saved in read-only mode.
+            </p>
+            <label className="mt-4 flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={onlyUnpacked}
+                onChange={(e) => setOnlyUnpacked(e.target.checked)}
+                className="rounded accent-action"
+              />
+              Show unpacked items only
+            </label>
+          </div>
+        ) : (
+        <form
+          onSubmit={handleAdd}
+          className="lg:col-span-5 panel p-6 space-y-3"
+        >
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-bold text-ink">Add packing item</h4>
+            <span className="text-xs text-muted">Synced with group</span>
+          </div>
+          <input
+            type="text"
+            value={itemName}
+            onChange={(e) => setItemName(e.target.value)}
+            placeholder="e.g., Polarized sunglasses"
+            disabled={adding}
+            className="field disabled:opacity-60"
+          />
+          <div className="flex gap-2">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              disabled={adding}
+              className="flex-1 field disabled:opacity-60"
+            >
+              {PACKING_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={adding}
+              iconLeft={<Plus className="h-4 w-4" />}
+            >
+              Add
+            </Button>
+          </div>
+          <label className="flex items-center gap-2 pt-1 text-xs text-slate-600 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyUnpacked}
+              onChange={(e) => setOnlyUnpacked(e.target.checked)}
+              className="rounded accent-action"
+            />
+            Show unpacked items only
+          </label>
+        </form>
+        )}
+      </div>
+
+      {/* Categorized Checklist Grid */}
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {PACKING_CATEGORIES.map((cat) => {
+          const Icon = CATEGORY_ICONS[cat] || Briefcase;
+          const catItems = items.filter(
+            (i) => i.category === cat && (!onlyUnpacked || !i.packed)
+          );
+          const catPacked = items.filter((i) => i.category === cat && i.packed).length;
+          const catTotal = items.filter((i) => i.category === cat).length;
+
+          return (
+            <div
+              key={cat}
+              className="min-w-0 panel p-4 sm:p-5 flex flex-col"
+            >
+              <div className="flex items-center justify-between border-b border-line pb-3.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-action/10 text-action">
+                    <Icon className="h-4.5 w-4.5" />
+                  </div>
+                  <h4 className="text-sm font-bold text-ink truncate">{cat}</h4>
+                </div>
+                <span className="shrink-0 text-xs font-semibold text-muted">
+                  {catPacked}/{catTotal}
+                </span>
+              </div>
+
+              <div className="mt-3.5 space-y-2 flex-1 min-w-0">
+                {catItems.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-muted">
+                    {onlyUnpacked && catTotal > 0
+                      ? 'Everything in this category is packed!'
+                      : 'No items in this category yet.'}
+                  </p>
+                ) : (
+                  catItems.map((item) => {
+                    const sourceTag = SOURCE_TAG_MAP[item.source] || SOURCE_TAG_MAP.default;
+                    const isBusy = busyItemId === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        className="group flex min-w-0 items-center justify-between gap-2 rounded px-2 py-2 hover:bg-paper transition-colors"
+                      >
+                        <button
+                          type="button"
+                          disabled={isReadOnly || isBusy}
+                          onClick={() => handleToggle(item)}
+                          className="flex flex-1 items-start gap-3 text-left min-w-0 disabled:opacity-70 disabled:cursor-default"
+                        >
+                          <span
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
+                              item.packed
+                                ? 'border-action bg-action text-white'
+                                : 'border-slate-300 bg-white'
+                            }`}
+                          >
+                            {item.packed && <Check className="h-3.5 w-3.5" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span
+                              className={`block break-words text-sm leading-snug ${
+                                item.packed ? 'text-muted line-through' : 'text-ink'
+                              }`}
+                            >
+                              {item.name}
+                            </span>
+                            <span className="mt-0.5 flex flex-wrap items-center gap-1.5 min-w-0">
+                              <span
+                                className={`inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold ${sourceTag.classes}`}
+                              >
+                                {sourceTag.label}
+                              </span>
+                              {item.reason && (
+                                <span className="break-words text-xs leading-tight text-muted">
+                                  {item.reason}
+                                </span>
+                              )}
+                            </span>
+                          </span>
+                        </button>
+                        {!isReadOnly && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleRemove(item)}
+                            aria-label={`Remove ${item.name}`}
+                            className="shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 rounded p-1 text-muted hover:bg-rose-50 hover:text-rose-600 transition disabled:opacity-40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
