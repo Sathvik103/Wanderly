@@ -61,36 +61,39 @@ export default function ItineraryActivityCard({
     costText,
   ].filter(Boolean).join(', ').replace(/^./, (letter) => letter.toUpperCase());
 
+  // On a phone the photograph sits beside the title instead of above it.
+  const beside = activity.image ? 'max-sm:pr-24' : '';
+
   return (
     <article
       onClick={() => onSelect?.(activity.id)}
-      className={`group overflow-hidden rounded-3xl bg-white shadow-card outline outline-2 -outline-offset-2 transition-[outline-color] duration-200 ${onSelect ? 'cursor-pointer' : ''} ${isSelected ? 'outline-action' : 'outline-transparent hover:outline-sky'}`}
+      className={`group relative overflow-hidden rounded-3xl bg-white shadow-card outline outline-2 -outline-offset-2 transition-[outline-color] duration-200 ${onSelect ? 'cursor-pointer' : ''} ${isSelected ? 'outline-action' : 'outline-transparent hover:outline-sky'}`}
     >
       <div className={activity.image ? 'sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''}>
         {activity.image && (
-          <div className="relative h-52 overflow-hidden bg-pale sm:h-auto sm:min-h-[15rem]">
+          <div className="relative overflow-hidden bg-pale max-sm:absolute max-sm:right-4 max-sm:top-4 max-sm:h-20 max-sm:w-20 max-sm:rounded-xl sm:h-auto sm:min-h-[15rem]">
             <SmartImage src={activity.image} alt={activity.title} className="photo-zoom absolute inset-0 h-full w-full object-cover" />
             {activity.imageAttribution && (
-              <span className="absolute bottom-2 right-2 max-w-[90%] truncate rounded bg-black/60 px-2 py-0.5 text-sm text-white">{activity.imageLicense || 'Wikimedia'}</span>
+              <span className="absolute bottom-2 right-2 max-sm:hidden max-w-[90%] truncate rounded bg-black/60 px-2 py-0.5 text-sm text-white">{activity.imageLicense || 'Wikimedia'}</span>
             )}
           </div>
         )}
-        <div className="flex min-w-0 flex-col p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <p className="tnum text-[1.75rem] font-bold leading-none tracking-[-0.04em] text-action">
+        <div className="flex min-w-0 flex-col p-4 sm:p-6">
+          <div className={`flex items-start justify-between gap-4 max-sm:items-center max-sm:justify-start max-sm:gap-2.5 ${beside}`}>
+            <p className="tnum text-[1.25rem] font-bold leading-none sm:text-[1.75rem] sm:leading-none tracking-[-0.04em] text-action">
               {activity.startTime || activity.slot || `Stop ${stopNumber}`}
-              {hasScheduleWindow && <span className="ml-2 text-base font-medium tracking-normal text-muted">to {activity.endTime}</span>}
+              {hasScheduleWindow && <span className="ml-1.5 text-sm font-medium sm:ml-2 sm:text-base tracking-normal text-muted">to {activity.endTime}</span>}
             </p>
-            <span aria-label={`Stop ${stopNumber}`} className="tnum flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pale text-[15px] font-bold text-navy">{stopNumber}</span>
+            <span aria-label={`Stop ${stopNumber}`} className="tnum flex h-7 w-7 shrink-0 max-sm:order-first sm:h-8 sm:w-8 items-center justify-center rounded-full bg-pale text-[15px] font-bold text-navy">{stopNumber}</span>
           </div>
-          <h5 className="mt-3 text-xl font-bold leading-tight tracking-[-0.025em] text-ink sm:text-2xl">{activity.title}</h5>
-          <p className="mt-1 text-[15px] text-muted">
+          <h5 className={`mt-2 text-lg font-bold leading-tight tracking-[-0.025em] text-ink sm:mt-3 sm:text-2xl ${beside}`}>{activity.title}</h5>
+          <p className={`mt-0.5 text-[15px] leading-snug text-muted sm:mt-1 sm:leading-[inherit] ${beside}`}>
             {[activity.category || inferCategory(activity).toLowerCase().replace(/^./, (letter) => letter.toUpperCase()), activity.address || activity.location].filter(Boolean).join(', ')}
           </p>
-          {activity.description && <p className="mt-3 line-clamp-3 text-base leading-relaxed">{activity.description}</p>}
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 pt-3" onClick={(event) => event.stopPropagation()}>
+          {activity.description && <p className="mt-2 line-clamp-2 text-[15px] leading-snug sm:mt-3 sm:line-clamp-3 sm:text-base sm:leading-relaxed">{activity.description}</p>}
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 pt-1 max-sm:-mb-2 sm:pt-3" onClick={(event) => event.stopPropagation()}>
             <p className="tnum text-[15px] font-medium">{facts}</p>
-            <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)} className="tap -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded px-2 text-[15px] font-semibold text-action hover:bg-pale">
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)} className="tap -mr-2 inline-flex max-sm:ml-auto min-h-11 items-center gap-1.5 rounded px-2 text-[15px] font-semibold text-action hover:bg-pale">
               {expanded ? 'Less' : 'Details'}
               <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
             </button>

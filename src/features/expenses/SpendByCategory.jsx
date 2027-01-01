@@ -17,9 +17,9 @@ export default function SpendByCategory({ expenses, value, onChange }) {
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(selected ? '' : name)}
-              className={`tap grid w-full grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-3.5 rounded-2xl p-3 text-left ${selected ? 'bg-pale' : 'hover:bg-wash'} ${value && !selected ? 'opacity-60' : ''}`}
+              className={`tap grid w-full grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-3 rounded-2xl px-3 py-2 sm:grid-cols-[2.75rem_minmax(0,1fr)] sm:gap-3.5 sm:p-3 text-left ${selected ? 'bg-pale' : 'hover:bg-wash'} ${value && !selected ? 'opacity-60' : ''}`}
             >
-              <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${selected ? 'bg-action text-white' : 'bg-pale text-navy'}`}><Icon className="h-5 w-5" /></span>
+              <span className={`flex h-9 w-9 items-center sm:h-11 sm:w-11 justify-center rounded-xl ${selected ? 'bg-action text-white' : 'bg-pale text-navy'}`}><Icon className="h-5 w-5" /></span>
               <span className="min-w-0">
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="truncate text-base font-medium">{short}</span>

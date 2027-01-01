@@ -23,7 +23,7 @@ function BudgetScale({ members, userId }) {
         <div className="lg:col-span-7">
           <h3 className="text-lg font-medium text-pale">{submitted.length ? 'The plan has to fit' : 'No budgets yet'}</h3>
           {submitted.length > 0 && (
-            <p className="tnum mt-1 text-[clamp(3rem,8vw,6rem)] font-bold leading-[0.92] tracking-[-0.05em]">
+            <p className="tnum mt-1 text-[2.25rem] sm:text-[clamp(3rem,8vw,6rem)] font-bold leading-[0.92] tracking-[-0.05em]">
               {formatCurrency(limit)}
               <span className="ml-3 text-lg font-medium tracking-normal text-pale sm:text-xl">each</span>
             </p>
@@ -89,7 +89,7 @@ function SharedTastes({ members }) {
 
   return (
     <section>
-      <h3 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">What this group is after</h3>
+      <h3 className="text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">What this group is after</h3>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {tastes.map((taste) => (
           <li
@@ -124,7 +124,7 @@ function MyChoices({ member, onEdit }) {
     <section className="panel p-5 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Your choices</h3>
+          <h3 className="text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Your choices</h3>
           <p className="tnum mt-1 text-base text-muted">Up to {formatCurrency(member.budget)}</p>
         </div>
         {onEdit && (
@@ -186,7 +186,7 @@ export default function TripPreferencesTab({ trip, readOnly = false, onSwitchToI
   } : null;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-7 sm:space-y-10">
       <SectionHead
         title="What everyone wants"
         description={`${groupPreferences.submittedCount} of ${groupPreferences.members.length} have answered. Together that makes ${formatCurrency(groupPreferences.totalGroupBudget)}.`}
@@ -200,7 +200,7 @@ export default function TripPreferencesTab({ trip, readOnly = false, onSwitchToI
 
       <BudgetScale members={groupPreferences.members} userId={user?.id} />
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-7 sm:gap-10 lg:grid-cols-2 lg:items-start">
         {!currentMember ? (
           <p className="panel p-6 text-base text-muted">Your member profile is still loading. Refresh the trip to update your preferences.</p>
         ) : !isReadOnly && (editing || !submitted) ? (

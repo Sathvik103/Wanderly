@@ -128,25 +128,25 @@ export default function TripPackingTab({ trip, readOnly = false }) {
   ].filter(Boolean);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <section className="relative isolate overflow-hidden rounded-3xl bg-navy text-white shadow-card">
         <div className="absolute inset-0 -z-10">
           <PhotoFade photos={photos} eager />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,33,56,0.93)_10%,rgba(15,33,56,0.74)_60%,rgba(15,33,56,0.5))]" />
         </div>
-        <div className="grid gap-x-12 gap-y-8 p-5 sm:p-9 lg:grid-cols-[7fr_5fr] lg:items-end">
+        <div className="grid gap-x-12 gap-y-5 p-4 sm:gap-y-8 sm:p-9 lg:grid-cols-[7fr_5fr] lg:items-end">
           <div>
-            <h2 className="tnum text-[clamp(2.5rem,6.4vw,5rem)] font-bold leading-[0.95] tracking-[-0.045em]">
+            <h2 className="tnum text-[1.75rem] sm:text-[clamp(2.5rem,6.4vw,5rem)] font-bold leading-[0.95] tracking-[-0.045em]">
               {!items.length ? 'Nothing on the list yet' : left ? `${left} ${left === 1 ? 'thing' : 'things'} left to pack` : 'All packed'}
             </h2>
-            <p className="tnum mt-4 text-lg text-pale">{packedCount} of {items.length} in the bag, shared by the whole group.</p>
+            <p className="tnum mt-2 text-[15px] text-pale sm:mt-4 sm:text-lg">{packedCount} of {items.length} in the bag, shared by the whole group.</p>
           </div>
           {weather.length > 0 && (
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:gap-y-5">
               {weather.map(([Icon, term, detail]) => (
                 <div key={term}>
                   <dt className="flex items-center gap-2 text-[15px] text-pale"><Icon className="h-4 w-4" />{term}</dt>
-                  <dd className="tnum mt-0.5 text-2xl font-bold tracking-[-0.03em]">{detail}</dd>
+                  <dd className="tnum mt-0.5 text-lg font-bold sm:text-2xl tracking-[-0.03em]">{detail}</dd>
                 </div>
               ))}
             </dl>
@@ -154,12 +154,12 @@ export default function TripPackingTab({ trip, readOnly = false }) {
           <div className="lg:col-span-2">
             <div role="progressbar" aria-label="Packed" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={packedCount} className="flex gap-1.5">
               {items.map((item, index) => (
-                <span key={item.id} className="relative h-4 flex-1 overflow-hidden rounded bg-white/20">
+                <span key={item.id} className="relative h-2.5 flex-1 sm:h-4 overflow-hidden rounded bg-white/20">
                   <span className={`absolute inset-0 bg-sky transition-transform duration-300 [transition-timing-function:var(--ease-out)] ${index < packedCount ? '' : '-translate-x-full'}`} />
                 </span>
               ))}
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-[15px]">
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-[0.875rem] sm:mt-5 sm:text-[15px]">
               <p className="max-w-[60ch] text-pale">
                 {trip.weatherSummary || 'Matched to the climate and your plans.'} {WEATHER_NOTES[weatherMeta.source] || WEATHER_NOTES.unavailable}
               </p>
@@ -197,14 +197,14 @@ export default function TripPackingTab({ trip, readOnly = false }) {
         </label>
       </div>
 
-      <div className="grid items-start gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-x-6 gap-y-4 sm:gap-y-6 md:grid-cols-2 xl:grid-cols-3">
         {groups.map((group) => {
           const Icon = CATEGORY_ICONS[group.name] || Briefcase;
           const packed = group.all.filter((item) => item.packed).length;
           const finished = packed === group.all.length;
           return (
             <section key={group.name} className="panel overflow-hidden">
-              <h3 className={`flex items-center gap-3 px-5 py-4 text-xl font-bold tracking-[-0.025em] transition-colors duration-200 ${finished ? 'bg-pale' : ''}`}>
+              <h3 className={`flex items-center gap-3 px-4 py-3 text-lg sm:px-5 sm:py-4 sm:text-xl font-bold tracking-[-0.025em] transition-colors duration-200 ${finished ? 'bg-pale' : ''}`}>
                 <Icon className="h-5 w-5 text-action" />
                 <span className="min-w-0 flex-1 truncate">{group.name}</span>
                 <span className="tnum text-base font-semibold tracking-normal text-muted">{finished ? 'Done' : `${packed} of ${group.all.length}`}</span>
@@ -217,14 +217,14 @@ export default function TripPackingTab({ trip, readOnly = false }) {
                       aria-pressed={Boolean(item.packed)}
                       disabled={isReadOnly || busyItemId === item.id}
                       onClick={() => handleToggle(item)}
-                      className="tap flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3.5 px-3 py-2.5 text-left disabled:cursor-default"
+                      className="tap flex min-h-12 min-w-0 sm:min-h-[3.25rem] flex-1 items-center gap-3.5 px-3 py-1.5 sm:py-2.5 text-left disabled:cursor-default"
                     >
                       <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 transition-colors duration-150 ${item.packed ? 'border-action bg-action text-white' : 'border-slate-300 bg-white'}`}>
                         {item.packed && <Check className="h-4 w-4" strokeWidth={3} />}
                       </span>
                       <span className="min-w-0">
                         <span className={`block text-base font-medium leading-snug [overflow-wrap:anywhere] ${item.packed ? 'text-muted line-through' : 'text-ink'}`}>{item.name}</span>
-                        {item.reason && !item.packed && <span className="block text-[15px] leading-snug text-muted">{item.reason}</span>}
+                        {item.reason && !item.packed && <span className="block text-[0.875rem] leading-snug text-muted sm:text-[15px]">{item.reason}</span>}
                       </span>
                     </button>
                     {!isReadOnly && (

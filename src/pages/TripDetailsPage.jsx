@@ -319,8 +319,8 @@ export default function TripDetailsPage() {
           onDelete={() => setConfirmDeleteOpen(true)}
         />
 
-        <div ref={tabsAnchorRef} aria-hidden="true" className="!mt-4" />
-        <div className="sticky top-[72px] z-20 -mx-4 !mt-0 pt-1 bg-paper px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <div ref={tabsAnchorRef} aria-hidden="true" className="!mt-1 sm:!mt-4" />
+        <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:top-[72px] z-20 -mx-4 !mt-0 pt-1 bg-paper px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
           <Tabs label="Trip sections" tabs={TABS} value={activeTab} onChange={changeTab} />
         </div>
 

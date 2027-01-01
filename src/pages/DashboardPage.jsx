@@ -11,6 +11,7 @@ import Tabs from '../components/Tabs';
 import FirstDay from '../features/trips/FirstDay';
 import MoneySnapshot from '../features/trips/MoneySnapshot';
 import NeedsYou from '../features/trips/NeedsYou';
+import PhoneDashboard from '../features/trips/PhoneDashboard';
 import NextTripBanner from '../features/trips/NextTripBanner';
 import TripPoster, { InvitationPoster, NewTripPoster, posterSpans } from '../features/trips/TripPoster';
 import TravelYear from '../features/trips/TravelYear';
@@ -18,6 +19,7 @@ import DuplicateTripModal from '../features/trips/DuplicateTripModal';
 import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { useToast } from '../context/ToastContext';
+import { usePhone } from '../hooks/usePhone';
 import { glideTo } from '../utils/glide';
 import { getPeopleBalances, getTasks } from '../utils/tripInsights';
 
@@ -41,6 +43,7 @@ export default function DashboardPage({ tripsOnly = false }) {
   const { user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const phone = usePhone();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTripTab, setActiveTripTab] = useState(() =>
@@ -210,6 +213,28 @@ export default function DashboardPage({ tripsOnly = false }) {
   const rowTotal = invitations.length + upcomingTrips.length + 1;
   const rowSpans = posterSpans(rowTotal);
 
+  if (!tripsOnly && phone && !(tripsLoading && trips.length === 0)) {
+    return (
+      <DashboardLayout invitationCount={invitations.length} onShowInvitations={handleShowInvitations}>
+        {tripsError && (
+          <p role="alert" className="mb-4 rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">{tripsError}</p>
+        )}
+        <PhoneDashboard
+          nextTrip={nextTrip}
+          trips={trips}
+          upcomingTrips={upcomingTrips}
+          invitations={invitations}
+          tasks={tasks}
+          people={people}
+          activities={activities}
+          workingInviteId={workingInviteId}
+          onAccept={handleAcceptInvite}
+          onDecline={handleDeclineInvite}
+        />
+      </DashboardLayout>
+    );
+  }
+
   if (!tripsOnly) {
     return (
       <DashboardLayout invitationCount={invitations.length} onShowInvitations={handleShowInvitations}>
@@ -236,7 +261,7 @@ export default function DashboardPage({ tripsOnly = false }) {
 
         <section id="trips" className="mt-10 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]">Your trips</h2>
+            <h2 className="text-[1.375rem] sm:text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]">Your trips</h2>
             <Link to="/trips" className="group flex min-h-11 items-center gap-2 text-[15px] font-semibold text-action hover:text-navy">
               See them all <ArrowRight className="arrow-nudge h-4 w-4" />
             </Link>
@@ -262,7 +287,7 @@ export default function DashboardPage({ tripsOnly = false }) {
 
         {activities.length > 0 && (
           <section className="mt-14">
-            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]">What you did last</h2>
+            <h2 className="text-[1.375rem] sm:text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]">What you did last</h2>
             <div className="panel mt-4 grid px-5 sm:px-7 lg:grid-cols-2 lg:gap-x-12">
               {activities.slice(0, 6).map((activity) => (
                 <ActivityCard key={activity.id} activity={activity} />

@@ -26,17 +26,17 @@ export default function Footer() {
 
   return (
     <footer className="bg-ink text-white">
-      <div className="frame pb-8 pt-14 sm:pt-20">
-        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="sm:col-span-2 lg:col-span-6">
+      <div className="frame pb-7 pt-8 sm:pb-8 sm:pt-20">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-12">
+          <div className="col-span-2 lg:col-span-6">
             <WanderlyLogo light />
-            <p className="mt-6 max-w-sm text-lg leading-snug text-white/80">
+            <p className="mt-4 max-w-sm text-base leading-snug sm:mt-6 sm:text-lg sm:leading-snug text-white/80">
               Your group. Your budget. One trip everyone agreed on.
             </p>
             {!isLoading && (
               <Link
                 to={account.to}
-                className="link-draw mt-6 inline-block pb-1 text-base font-semibold text-sky"
+                className="link-draw mt-3 sm:mt-6 inline-block pb-1 text-base font-semibold text-sky"
               >
                 {account.label}
               </Link>
@@ -68,7 +68,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-3 border-t border-white/25 pt-5 text-sm text-white/65 sm:flex-row sm:justify-between">
+        <div className="mt-8 flex sm:mt-16 flex-col gap-3 border-t border-white/25 pt-5 text-sm text-white/65 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} Wanderly Travel Tech. All rights reserved.</p>
           <p className="flex gap-6">
             <span>Privacy policy</span>

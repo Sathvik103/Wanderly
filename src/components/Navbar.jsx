@@ -72,7 +72,7 @@ export default function Navbar({ overlay = false }) {
         clear ? 'bg-transparent' : 'bg-white shadow-[0_1px_0_0_#DCE7F2]'
       }`}
     >
-      <div className="frame flex h-[4.5rem] items-stretch justify-between gap-6">
+      <div className="frame flex h-14 items-stretch sm:h-[4.5rem] justify-between gap-6">
         <Link to="/" onClick={() => setMobileOpen(false)} aria-label="Wanderly home" className="flex items-center">
           <WanderlyLogo compact light={clear} />
         </Link>

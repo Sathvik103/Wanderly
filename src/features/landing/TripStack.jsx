@@ -302,11 +302,11 @@ export default function TripStack() {
   });
 
   return (
-    <section id="how-it-works" ref={root} className="scroll-mt-[-4rem] bg-paper pb-20 pt-20 sm:pb-28 sm:pt-28">
+    <section id="how-it-works" ref={root} className="scroll-mt-[-4rem] bg-paper pb-12 pt-12 sm:pb-28 sm:pt-28">
       <div className="frame">
-        <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] font-bold leading-[0.96] tracking-[-0.045em] text-ink">How a trip comes together</h2>
+        <h2 className="text-[2rem] sm:text-[clamp(2.4rem,6vw,5.5rem)] font-bold leading-[0.96] tracking-[-0.045em] text-ink">How a trip comes together</h2>
 
-        <div className="mt-8 grid gap-x-12 gap-y-6 lg:mt-10 lg:grid-cols-[4fr_8fr] lg:items-center">
+        <div className="mt-4 grid gap-x-12 gap-y-4 sm:mt-8 sm:gap-y-6 lg:mt-10 lg:grid-cols-[4fr_8fr] lg:items-center">
           <ol className="no-scrollbar max-lg:-mx-4 max-lg:flex max-lg:gap-6 max-lg:overflow-x-auto max-lg:px-4">
             {CARDS.map((card, index) => {
               const on = index === at;
@@ -326,7 +326,7 @@ export default function TripStack() {
           </ol>
 
           <div ref={stage} className="relative lg:h-[min(42rem,calc(100svh-15rem))] lg:min-h-[33rem]">
-            <div className="relative aspect-[16/11] overflow-hidden rounded-3xl bg-pale lg:absolute lg:inset-0 lg:aspect-auto">
+            <div className="relative aspect-[16/10] sm:aspect-[16/11] overflow-hidden rounded-3xl bg-pale lg:absolute lg:inset-0 lg:aspect-auto">
               {CARDS.map((card, index) => (
                 <img
                   key={card.id}
@@ -337,14 +337,18 @@ export default function TripStack() {
                 />
               ))}
             </div>
-            <div data-work className="relative mx-3 -mt-16 will-change-transform sm:mx-8 lg:absolute lg:bottom-8 lg:right-8 lg:mx-0 lg:mt-0 lg:w-[27rem]">
-            <div key={at} className="panel-swap grid rounded-3xl bg-white p-5 shadow-float sm:p-7">
+            <div data-work className="relative mx-3 max-sm:mb-6 -mt-16 will-change-transform sm:mx-8 lg:absolute lg:bottom-8 lg:right-8 lg:mx-0 lg:mt-0 lg:w-[27rem]">
+            {/* On a phone the steps still to come lie under this one. */}
+            {CARDS.slice(at + 1).map((card, index) => (
+              <span key={card.id} aria-hidden="true" className="step-sheet sm:hidden" style={{ '--depth': index + 1 }} />
+            )).reverse()}
+            <div key={at} className="panel-swap step-front relative grid rounded-3xl bg-white p-5 shadow-float sm:p-7">
               {CARDS.map(({ id, title, text, Demo }, index) => {
                 const on = index === at;
                 return (
                   <div key={`${id}-${on && seen}`} inert={on ? undefined : ''} className={`col-start-1 row-start-1 min-w-0 ${on ? '' : 'invisible lg:hidden'}`}>
-                    <h3 className="text-2xl font-bold leading-tight tracking-[-0.03em] text-ink lg:sr-only">{title}</h3>
-                    <p className="mb-5 mt-2 text-base leading-relaxed text-muted lg:hidden">{text}</p>
+                    <h3 className="text-xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-2xl sm:leading-tight lg:sr-only">{title}</h3>
+                    <p className="mb-4 mt-1.5 text-[15px] leading-snug sm:mb-5 sm:mt-2 sm:text-base sm:leading-relaxed text-muted lg:hidden">{text}</p>
                     <Demo play={on && seen} />
                   </div>
                 );

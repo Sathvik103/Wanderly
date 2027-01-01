@@ -22,7 +22,7 @@ export function DateLeaf({ date, className = '' }) {
   );
 }
 
-const shell = 'lift group relative isolate flex min-h-[19rem] flex-col sm:min-h-[24rem] overflow-hidden rounded-3xl bg-navy p-5 text-white shadow-card sm:p-7';
+const shell = 'lift group relative isolate flex min-h-[13.5rem] flex-col sm:min-h-[24rem] overflow-hidden rounded-3xl bg-navy p-4 text-white shadow-card sm:p-7';
 const scrim = 'absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.34)_0%,rgba(15,33,56,0.05)_30%,rgba(15,33,56,0.68)_66%,rgba(15,33,56,0.92)_100%)]';
 
 /** A trip as a poster made of its own photographs, which change while you look. */
@@ -55,16 +55,16 @@ export default function TripPoster({ trip, onDuplicate, offset = 0, className = 
         <p className="rounded-xl bg-ink/70 px-3.5 py-2 text-[15px] font-semibold">{state}</p>
       </div>
 
-      <div className="pointer-events-none relative mt-auto pt-12 sm:pt-20">
-        <h3 className="line-clamp-3 text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-none tracking-[-0.035em] [overflow-wrap:anywhere]">
+      <div className="pointer-events-none relative mt-auto pt-5 sm:pt-20">
+        <h3 className="line-clamp-3 text-[1.5rem] sm:text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-none tracking-[-0.035em] [overflow-wrap:anywhere]">
           {trip.name}
         </h3>
-        <p className="mt-2.5 text-base">{trip.destination}</p>
-        <p className="tnum text-base text-white/90">
+        <p className="mt-1.5 text-[15px] sm:mt-2.5 sm:text-base">{trip.destination}</p>
+        <p className="tnum text-[15px] text-white/90 sm:text-base">
           {formatDateRange(trip.startDate, trip.endDate)}, {days} {days === 1 ? 'day' : 'days'}
         </p>
 
-        <div className="mt-5 flex items-center justify-between gap-4 border-t border-white/30 pt-4">
+        <div className="mt-3 flex items-center justify-between gap-4 border-t border-white/30 pt-3 sm:mt-5 sm:pt-4">
           <MemberAvatarGroup members={trip.members || []} max={4} />
           {completed ? (
             <div className="flex items-center gap-4">
@@ -108,8 +108,8 @@ export function InvitationPoster({ invite, working, onAccept, onDecline, offset 
         <DateLeaf date={invite.startDate} />
         <p className="rounded-xl bg-ink/70 px-3.5 py-2 text-[15px] font-semibold">Invitation</p>
       </div>
-      <div className="relative mt-auto pt-12 sm:pt-20">
-        <h3 className="text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-none tracking-[-0.035em] [overflow-wrap:anywhere]">{invite.tripName}</h3>
+      <div className="relative mt-auto pt-5 sm:pt-20">
+        <h3 className="text-[1.5rem] sm:text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-none tracking-[-0.035em] [overflow-wrap:anywhere]">{invite.tripName}</h3>
         <p className="tnum mt-2.5 text-base">{invite.destination}, {formatDateRange(invite.startDate, invite.endDate)}</p>
         <p className="text-base text-white/90">{invite.invitedBy} asked you along. {invite.membersCount} going so far.</p>
         <div className="mt-5 flex gap-2.5 border-t border-white/30 pt-4">
@@ -129,7 +129,7 @@ export function NewTripPoster({ className = '' }) {
       <Snow density={1.6} />
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(15,33,56,0.8))]" />
       <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white text-navy shadow-float"><Plus className="h-7 w-7" /></span>
-      <span className="relative mt-auto block pt-10 sm:pt-20 text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-none tracking-[-0.035em]">Where next?</span>
+      <span className="relative mt-auto block pt-10 sm:pt-20 text-[1.5rem] sm:text-[clamp(1.75rem,3vw,2.75rem)] font-bold leading-none tracking-[-0.035em]">Where next?</span>
       <span className="relative mt-2.5 block text-base">Pick a place and dates, then bring the group in.</span>
     </Link>
   );

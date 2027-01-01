@@ -20,7 +20,7 @@ export default function TripTicket({ form }) {
     <div className="ticket">
       <div className="rounded-t-3xl bg-navy px-6 py-7 text-white sm:px-9 sm:py-9">
         <p className="text-lg text-pale [overflow-wrap:anywhere]">{form.name}</p>
-        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[clamp(1.6rem,3.6vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.035em]">
+        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[1.375rem] sm:text-[clamp(1.6rem,3.6vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.035em]">
           <span className="min-w-0 [overflow-wrap:anywhere]">{form.startingLocation.split(',')[0]}</span>
           <MoveRight className="h-8 w-8 shrink-0 text-sky" strokeWidth={2} aria-label="to" />
           <span className="min-w-0 [overflow-wrap:anywhere]">{form.destination.split(',')[0]}</span>

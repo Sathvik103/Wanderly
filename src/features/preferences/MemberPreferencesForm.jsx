@@ -22,7 +22,7 @@ export default function MemberPreferencesForm({
   budgetLabel = 'Your individual budget',
   budgetInputId = 'member-budget',
   showHeader = true,
-  className = 'space-y-12 panel p-5 sm:p-8',
+  className = 'space-y-8 sm:space-y-12 panel p-4 sm:p-8',
 }) {
   const [budget, setBudget] = useState('');
   const [vibes, setVibes] = useState([]);
@@ -93,7 +93,7 @@ export default function MemberPreferencesForm({
     <form onSubmit={handleSubmit} className={className}>
       {showHeader && (
         <div>
-          <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-ink">{title}</h2>
+          <h2 className="text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-ink">{title}</h2>
           <p className="mt-1.5 text-base text-muted">{description}</p>
         </div>
       )}

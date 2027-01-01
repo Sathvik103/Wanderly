@@ -6,9 +6,11 @@ import PlacePicker from '../../components/PlacePicker';
 import Snow from '../../components/Snow';
 import { POPULAR_DESTINATIONS } from '../../data/mockData';
 import { getUtcTodayIsoDate, formatCurrency } from '../../utils/formatters';
+import { usePhone } from '../../hooks/usePhone';
 import { useCycle } from '../../hooks/useCycle';
 import { lerp, prefersStill, span, useScene } from '../../hooks/useScene';
 import { afterBoot } from '../../utils/boot';
+import PhonePlanBar from './PhonePlanBar';
 import { PHOTOS, masked } from './scenery';
 
 const DECK_IDS = ['dest-meghalaya', 'dest-kerala', 'dest-jaipur', 'dest-kashmir', 'dest-goa'];
@@ -55,6 +57,11 @@ const SEATS = [
  * between them; scrolling walks the camera forward and the cloud closes over it.
  */
 export default function HeroScene() {
+  const phone = usePhone();
+  return <Hero key={phone ? 'phone' : 'wide'} phone={phone} />;
+}
+
+function Hero({ phone }) {
   const navigate = useNavigate();
   const today = getUtcTodayIsoDate();
   const cycle = useCycle(DECK.length, { delay: 5200, offset: CARDS_AFTER_MS + 1200 });
@@ -142,7 +149,7 @@ export default function HeroScene() {
   };
 
   return (
-    <section ref={section} className="relative h-[138svh] motion-reduce:h-auto">
+    <section ref={section} className="relative h-[122svh] motion-reduce:h-auto sm:motion-safe:h-[138svh]">
       <div className="hero-sky sticky top-0 h-[100svh] min-h-[560px] sm:min-h-[660px] overflow-clip">
         <div ref={farCloud} aria-hidden="true" className="layer inset-0">
           <img src="/scenes/mist-puff.webp" alt="" className="drift absolute left-[58%] top-[9%] w-[46vw] min-w-[420px] opacity-45" />
@@ -173,7 +180,7 @@ export default function HeroScene() {
         </div>
 
         <div className="frame pointer-events-none absolute inset-x-0 bottom-0 top-0 flex flex-col justify-end pb-5 sm:pb-8">
-          <div className="flex items-end justify-between gap-4 pb-6 sm:pb-9">
+          <div className="flex items-end justify-between gap-4 pb-3 sm:pb-9">
             <div ref={copy} className="relative max-w-[23rem] pb-1 sm:max-w-[min(23rem,38vw)] text-white will-change-transform">
               <span
                 aria-hidden="true"
@@ -186,7 +193,7 @@ export default function HeroScene() {
               <p className="text-base leading-snug sm:hidden">Budget, votes, days and bills in one place.</p>
             </div>
 
-            <div className="hero-cards shrink-0" data-in={cardsIn || undefined} inert={cardsIn ? undefined : ''}>
+            {!phone && <div className="hero-cards shrink-0" data-in={cardsIn || undefined} inert={cardsIn ? undefined : ''}>
             <div
               ref={(element) => {
                 deck.current = element;
@@ -249,10 +256,29 @@ export default function HeroScene() {
                 </span>
               </button>
             </div>
-            </div>
+            </div>}
           </div>
 
-          <form
+          {phone ? (
+            <div
+              ref={(element) => {
+                bar.current = element;
+                cycle.ref.current = element;
+              }}
+              className="pointer-events-auto will-change-transform"
+            >
+              <PhonePlanBar
+                deck={DECK}
+                cycle={cycle}
+                plan={plan}
+                min={today}
+                onSuggest={(place) => setPlan((previous) => ({ ...previous, destination: nameOf(place), end: addDays(previous.start, tripLength(place)) }))}
+                onPlace={(destination, place) => setPlace(place?.id || '', destination)}
+                onDates={(start, end) => setPlan((previous) => ({ ...previous, start, end }))}
+                onSubmit={handleSubmit}
+              />
+            </div>
+          ) : <form
             ref={bar}
             onSubmit={handleSubmit}
             aria-label="Plan a trip"
@@ -310,7 +336,7 @@ export default function HeroScene() {
               Plan this trip
               <ArrowRight className="arrow-nudge h-5 w-5" />
             </button>
-          </form>
+          </form>}
         </div>
       </div>
     </section>

@@ -186,7 +186,7 @@ export default function TripExpensesTab({ trip, readOnly = false }) {
   const entries = expenses.map((expense) => ({ ...expense, trip }));
   const money = getMyMoney(trip, user);
   const used = totalGroupBudget > 0 ? Math.round((totalSpent / totalGroupBudget) * 100) : 0;
-  const heading = 'text-[1.75rem] font-bold leading-tight tracking-[-0.03em]';
+  const heading = 'text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.03em]';
   const facts = [
     ['For each person', formatCurrency(totalSpent / memberCount)],
     [remainingBudget < 0 ? 'Over budget by' : 'Left to spend', totalGroupBudget ? formatCurrency(Math.abs(remainingBudget)) : 'No budget yet'],
@@ -195,32 +195,32 @@ export default function TripExpensesTab({ trip, readOnly = false }) {
   ];
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-9 sm:space-y-12">
       <section className="rounded-3xl bg-navy p-5 text-white shadow-card sm:p-9">
-        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-4 max-sm:items-end sm:gap-x-10 sm:gap-y-6">
           <div>
-            <h2 className="text-lg font-medium text-pale">Spent so far</h2>
-            <p className="tnum mt-1 text-[clamp(3.25rem,9vw,7rem)] font-bold leading-[0.88] tracking-[-0.055em]">{formatCurrency(totalSpent)}</p>
+            <h2 className="text-base font-medium text-pale sm:text-lg">Spent so far</h2>
+            <p className="tnum mt-1 text-[2.5rem] sm:text-[clamp(3.25rem,9vw,7rem)] font-bold leading-[0.88] tracking-[-0.055em]">{formatCurrency(totalSpent)}</p>
           </div>
           {isReadOnly ? (
             <p className="flex items-center gap-2 text-base text-pale"><Lock className="h-4 w-4" /> Closed with the trip</p>
           ) : (
-            <Button variant="inverse" size="lg" iconLeft={<Plus className="h-5 w-5" />} onClick={openAddModal}>Add expense</Button>
+            <Button variant="inverse" size="lg" className="max-sm:!h-11 max-sm:!min-h-11 max-sm:!px-4 max-sm:!text-[15px]" iconLeft={<Plus className="h-5 w-5" />} onClick={openAddModal}>Add expense</Button>
           )}
         </div>
         {totalGroupBudget > 0 && (
-          <div className="mt-9">
-            <div role="progressbar" aria-label="Budget used" aria-valuenow={used} aria-valuemin={0} aria-valuemax={100} className="h-5 overflow-hidden rounded-lg bg-white/15">
+          <div className="mt-5 sm:mt-9">
+            <div role="progressbar" aria-label="Budget used" aria-valuenow={used} aria-valuemin={0} aria-valuemax={100} className="h-3 overflow-hidden sm:h-5 rounded-lg bg-white/15">
               <span className={`bar-grow block h-full rounded-lg ${used > 100 ? 'bg-warning' : 'bg-sky'}`} style={{ width: `${Math.min(100, used)}%` }} />
             </div>
-            <p className="tnum mt-2.5 flex justify-between text-base text-pale"><span>{used}% used</span><span>{formatCurrency(totalGroupBudget)} together</span></p>
+            <p className="tnum mt-2 flex justify-between text-[15px] text-pale sm:mt-2.5 sm:text-base"><span>{used}% used</span><span>{formatCurrency(totalGroupBudget)} together</span></p>
           </div>
         )}
-        <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/20 pt-6 lg:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/20 pt-4 sm:mt-7 sm:gap-y-5 sm:pt-6 lg:grid-cols-4">
           {facts.map(([term, detail]) => (
             <div key={term}>
               <dt className="text-[15px] text-pale">{term}</dt>
-              <dd className="tnum mt-0.5 text-2xl font-bold tracking-[-0.03em]">{detail}</dd>
+              <dd className="tnum mt-0.5 text-xl font-bold sm:text-2xl tracking-[-0.03em]">{detail}</dd>
             </div>
           ))}
         </dl>
@@ -236,28 +236,28 @@ export default function TripExpensesTab({ trip, readOnly = false }) {
         />
       ) : (
         <>
-          <div className="grid gap-x-8 gap-y-10 lg:grid-cols-2">
+          <div className="grid gap-x-8 gap-y-8 sm:gap-y-10 lg:grid-cols-2">
             <section>
               <h3 className={heading}>{settlements.length ? `${settlements.length} ${settlements.length === 1 ? 'payment settles' : 'payments settle'} everything` : 'All square'}</h3>
-              <div className="mt-5"><Transfers settlements={settlements} user={user} /></div>
+              <div className="mt-3 sm:mt-5"><Transfers settlements={settlements} user={user} /></div>
             </section>
             <section>
               <h3 className={heading}>Who is ahead</h3>
-              <div className="mt-5"><BalanceChart balances={memberBalances} user={user} /></div>
+              <div className="mt-3 sm:mt-5"><BalanceChart balances={memberBalances} user={user} /></div>
             </section>
           </div>
 
-          <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[5fr_7fr]">
+          <div className="grid gap-x-10 gap-y-8 sm:gap-y-10 lg:grid-cols-[5fr_7fr]">
             <section className="self-start lg:sticky lg:top-36">
               <h3 className={heading}>Where it went</h3>
-              <div className="mt-4"><SpendByCategory expenses={expenses} value={category} onChange={setCategory} /></div>
+              <div className="mt-2 sm:mt-4"><SpendByCategory expenses={expenses} value={category} onChange={setCategory} /></div>
             </section>
             <section>
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className={heading}>{category ? categoryOf(category).short : 'Every payment'}</h3>
                 {category && <button type="button" onClick={() => setCategory('')} className="min-h-11 text-[15px] font-semibold text-action hover:underline">Show all</button>}
               </div>
-              <div className="mt-5">
+              <div className="mt-3 sm:mt-5">
                 <Ledger
                   entries={entries.filter((entry) => !category || (entry.category || 'Other') === category)}
                   user={user}
@@ -349,6 +349,19 @@ export default function TripExpensesTab({ trip, readOnly = false }) {
             )}
 
             <div className="flex justify-end gap-2 pt-2">
+              {editingExpenseId && (
+                <Button
+                  variant="ghost"
+                  className="mr-auto !text-rose-700 sm:hidden"
+                  disabled={saving}
+                  onClick={() => {
+                    setModalOpen(false);
+                    handleDeleteExpense(editingExpenseId);
+                  }}
+                >
+                  Delete
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 disabled={saving}

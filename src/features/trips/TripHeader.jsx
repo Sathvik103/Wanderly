@@ -4,6 +4,7 @@ import { ArrowLeft, MoreHorizontal, Pencil, RefreshCw } from 'lucide-react';
 import Button from '../../components/Button';
 import StatusMark from '../../components/StatusMark';
 import { MemberAvatarGroup } from '../../components/MemberAvatar';
+import { usePhone } from '../../hooks/usePhone';
 import { formatDateRange } from '../../utils/formatters';
 import { getTiming } from '../../utils/tripInsights';
 
@@ -70,6 +71,7 @@ function MoreMenu({ items }) {
 
 /** The same slim bar on every tab, so each section starts near the top and the tabs never move. */
 export default function TripHeader({ trip, isOrganizer, onShare, onEdit, onReplan, onArchive, onDelete }) {
+  const phone = usePhone();
   const timing = getTiming(trip);
   const moreItems = [
     onReplan && { label: 'Replan', onSelect: onReplan, phone: true },
@@ -80,15 +82,15 @@ export default function TripHeader({ trip, isOrganizer, onShare, onEdit, onRepla
   ].filter(Boolean);
 
   return (
-    <header className="flex items-start gap-x-3 gap-y-4 sm:flex-wrap sm:items-center sm:gap-x-5">
+    <header className="flex items-center gap-x-3 gap-y-4 sm:flex-wrap sm:items-center sm:gap-x-5">
       <Link to="/trips" aria-label="All trips" className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-pale">
         <ArrowLeft className="h-5 w-5" />
       </Link>
       <div className="min-w-0 flex-1 sm:basis-60">
-        <h1 className="text-[clamp(1.75rem,3.6vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.04em] [overflow-wrap:anywhere]">{trip.name}</h1>
-        <p className="tnum mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-muted">
+        <h1 className="text-[1.1875rem] sm:text-[clamp(1.75rem,3.6vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.04em] [overflow-wrap:anywhere]">{trip.name}</h1>
+        <p className="tnum mt-0.5 flex flex-wrap items-center gap-x-3 text-sm sm:mt-1.5 sm:gap-x-4 sm:gap-y-1 sm:text-base text-muted">
           {formatDateRange(trip.startDate, trip.endDate)}
-          <StatusMark status={trip.status}>{trip.status === 'Draft' ? 'Draft' : `${trip.status}, ${timing.short.toLowerCase()}`}</StatusMark>
+          <StatusMark status={trip.status}>{trip.status === 'Draft' ? 'Draft' : phone ? timing.short : `${trip.status}, ${timing.short.toLowerCase()}`}</StatusMark>
         </p>
       </div>
       <div className="flex items-center gap-2.5">

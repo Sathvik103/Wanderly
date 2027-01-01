@@ -26,7 +26,7 @@ export default function TagPicker({ label, presets, selected, onChange, placehol
     <fieldset className="min-w-0">
       <legend className="flex w-full items-baseline justify-between gap-3 text-xl font-bold tracking-[-0.025em] text-ink">
         {label}
-        <span className="tnum text-[15px] font-medium tracking-normal text-muted">{selected.length ? `${selected.length} chosen` : ''}</span>
+        <span className="tnum shrink-0 text-[15px] font-medium tracking-normal text-muted">{selected.length ? `${selected.length} chosen` : ''}</span>
       </legend>
       <div className="mt-3.5 flex flex-wrap gap-2">
         {options.map((item) => {

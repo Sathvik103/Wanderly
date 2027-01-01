@@ -4,6 +4,7 @@ import { Bell, ChevronDown, House, LogOut, Menu, Plus, Settings, X } from 'lucid
 import WanderlyLogo from '../assets/WanderlyLogo';
 import Button from '../components/Button';
 import LogoutConfirmModal from '../components/LogoutConfirmModal';
+import PhoneDock from './PhoneDock';
 import MemberAvatar from '../components/MemberAvatar';
 import { useAuth } from '../context/AuthContext';
 
@@ -69,7 +70,7 @@ export default function DashboardLayout({
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-paper text-ink">
       <header className="site-header sticky top-0 z-40 border-b border-line bg-white">
-        <div className="frame flex h-[4.5rem] items-stretch justify-between gap-4">
+        <div className="frame flex h-14 items-stretch sm:h-[4.5rem] justify-between gap-4">
           <Link to="/" aria-label="Wanderly home" className="flex shrink-0 items-center">
             <WanderlyLogo compact />
           </Link>
@@ -176,7 +177,7 @@ export default function DashboardLayout({
               onClick={() => setMobileMenuOpen((open) => !open)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="tap -mr-2 inline-flex h-10 w-10 items-center justify-center rounded text-ink hover:bg-wash lg:hidden"
+              className="tap -mr-2 inline-flex h-10 w-10 items-center justify-center rounded text-ink hover:bg-wash max-sm:hidden lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -210,7 +211,10 @@ export default function DashboardLayout({
         )}
       </header>
 
-      <main className="frame pb-20 pt-6 sm:pt-10">{children}</main>
+      <main className="frame pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pb-20 sm:pt-10">{children}</main>
+
+      {/* Setting up a trip has its own buttons at the bottom. */}
+      {location.pathname !== '/trips/new' && <PhoneDock items={navItems} isActive={(item) => isActiveItem(item, location)} />}
 
       <LogoutConfirmModal
         isOpen={logoutConfirmOpen}

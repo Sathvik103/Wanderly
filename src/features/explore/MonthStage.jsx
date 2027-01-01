@@ -30,13 +30,13 @@ export default function MonthStage({ onOpen, onPlan, covered = false }) {
   }, [at]);
 
   return (
-    <section ref={cycle.ref} aria-label="Where to go, month by month" className="relative isolate flex h-[min(78svh,42rem)] min-h-[33rem] flex-col justify-between overflow-hidden rounded-3xl bg-navy text-white">
+    <section ref={cycle.ref} aria-label="Where to go, month by month" className="relative isolate flex h-[25rem] sm:h-[min(78svh,42rem)] sm:min-h-[33rem] flex-col justify-between overflow-hidden rounded-3xl bg-navy text-white">
       <div className="absolute inset-0 -z-10">
         <PhotoFade photos={PICTURES} cycle={cycle} eager />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.55),rgba(15,33,56,0)_32%,rgba(15,33,56,0.1)_45%,rgba(15,33,56,0.88))]" />
       </div>
-      <div className="flex items-start justify-between gap-4 py-4 pl-6 pr-4 sm:py-7 sm:pl-10 sm:pr-7">
-        <h1 className="pt-2 text-xl font-bold tracking-[-0.02em] sm:text-2xl">Where to go in {MONTHS[month]}</h1>
+      <div className="flex items-start justify-between gap-4 py-2.5 pl-4 pr-2 sm:py-7 sm:pl-10 sm:pr-7">
+        <h1 className="pt-2.5 text-base font-bold sm:pt-2 tracking-[-0.02em] sm:text-2xl">Where to go in {MONTHS[month]}</h1>
         <button
           type="button"
           aria-label={cycle.playing ? 'Pause the months' : 'Play the months'}
@@ -47,17 +47,17 @@ export default function MonthStage({ onOpen, onPlan, covered = false }) {
         </button>
       </div>
       <div {...cycle.holdProps}>
-        <div key={place.id} aria-live={cycle.running ? 'off' : 'polite'} className="day-words flex flex-col gap-6 px-6 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
+        <div key={place.id} aria-live={cycle.running ? 'off' : 'polite'} className="day-words flex flex-col gap-4 px-4 sm:gap-6 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-bold leading-[0.92] tracking-[-0.045em]">{place.name}</h2>
-            <p className="mt-3 text-lg text-white sm:text-xl">{why}</p>
+            <h2 className="text-[2.125rem] sm:text-[clamp(2.5rem,7vw,6rem)] font-bold leading-[0.92] tracking-[-0.045em]">{place.name}</h2>
+            <p className="mt-1.5 text-base leading-snug text-white sm:mt-3 sm:text-xl">{why}</p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
+          <div className="flex shrink-0 flex-wrap gap-2.5 max-sm:[&>*]:!h-11 max-sm:[&>*]:!min-h-11 max-sm:[&>*]:flex-1 max-sm:[&>*]:!px-2 max-sm:[&>*]:!text-[15px] sm:gap-3">
             <Button size="lg" variant="inverse" onClick={() => onPlan(place)} iconRight={<ArrowRight className="h-5 w-5" />}>Plan this trip</Button>
             <Button size="lg" variant="inverseOutline" onClick={() => onOpen(place, PICTURES[at].src)}>See a day there</Button>
           </div>
         </div>
-        <div ref={strip} role="group" aria-label="Month" className="no-scrollbar relative mt-6 flex overflow-x-auto px-4 pb-4 sm:px-8 sm:pb-6">
+        <div ref={strip} role="group" aria-label="Month" className="no-scrollbar relative mt-3 flex overflow-x-auto px-2 pb-2 sm:mt-6 sm:px-8 sm:pb-6">
           {PICKS.map((entry, index) => {
             const on = index === at;
             return (
@@ -67,7 +67,7 @@ export default function MonthStage({ onOpen, onPlan, covered = false }) {
                 aria-pressed={on}
                 aria-label={MONTHS[entry.month]}
                 onClick={() => cycle.go(index)}
-                className={`min-h-12 min-w-[3.5rem] flex-1 px-2 pt-3 text-left text-base font-semibold transition-opacity duration-200 ${on ? '' : 'opacity-75 hover:opacity-100'}`}
+                className={`min-h-12 min-w-[3.5rem] flex-1 px-2 pt-2.5 text-left text-[15px] sm:pt-3 sm:text-base font-semibold transition-opacity duration-200 ${on ? '' : 'opacity-75 hover:opacity-100'}`}
               >
                 <span className="relative mb-2 block h-0.5 overflow-hidden rounded-full bg-white/40">
                   {on && <span key={String(cycle.running)} className={`absolute inset-0 origin-left bg-white ${cycle.running ? 'seg-fill' : ''}`} style={{ '--wait': `${cycle.delay}ms` }} />}

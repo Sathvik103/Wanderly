@@ -81,7 +81,7 @@ export default function TripPreferencesPage() {
 
   return (
     <AppLayout title="Your trip preferences" subtitle={`${trip.name}, ${trip.destination}`}>
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto max-w-3xl space-y-3 sm:space-y-5">
         <Link
           to={`/trips/${tripId}`}
           className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-action hover:text-navy"
@@ -90,7 +90,7 @@ export default function TripPreferencesPage() {
           Back to trip
         </Link>
 
-        <p className="max-w-2xl text-lg leading-relaxed text-ink">
+        <p className="max-w-2xl text-[15px] leading-relaxed text-ink sm:text-lg sm:leading-relaxed">
           Tell the group how you like to travel. The plan takes everyone&apos;s budget and interests into account.{' '}
           <span className="tnum text-muted">{formatDateRange(trip.startDate, trip.endDate)}.</span>
         </p>

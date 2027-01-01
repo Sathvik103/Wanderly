@@ -35,7 +35,7 @@ export default function PlaceView({ place, poster, onClose, onPlan }) {
           <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(15,33,56,0.88))]" />
           <div className="absolute inset-x-5 bottom-3 sm:inset-x-8 sm:bottom-5">
             <div key={cycle.index} className="day-words">
-              <p className="text-[clamp(1.75rem,3.6vw,3rem)] font-bold leading-[1] tracking-[-0.04em]">{scene.title}</p>
+              <p className="text-[1.5rem] sm:text-[clamp(1.75rem,3.6vw,3rem)] font-bold leading-[1] tracking-[-0.04em]">{scene.title}</p>
               <p className="mt-2.5 max-w-[44ch] text-lg leading-snug">{scene.text}</p>
             </div>
             <div role="group" aria-label="Time of day" className="mt-5 flex gap-2">

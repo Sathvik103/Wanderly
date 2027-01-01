@@ -68,21 +68,21 @@ export default function ExplorePage() {
     <div>
       <MonthStage onOpen={open} onPlan={plan} covered={Boolean(opened)} />
 
-      <div className="mt-12 flex flex-col gap-5 sm:mt-16 lg:flex-row lg:items-end lg:justify-between">
-        <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1] tracking-[-0.04em]">Or pick a mood</h2>
+      <div className="mt-8 flex flex-col gap-3.5 sm:gap-5 sm:mt-16 lg:flex-row lg:items-end lg:justify-between">
+        <h2 className="text-[1.375rem] sm:text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1] tracking-[-0.04em]">Or pick a mood</h2>
         <div className="relative w-full lg:w-96">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Beach, rafting, forts" aria-label="Search destinations" className="field pl-12" />
         </div>
       </div>
-      <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by travel style">
+      <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto sm:mt-6 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by travel style">
         {['All', ...TRAVEL_VIBES].map((vibe) => (
           <button
             key={vibe}
             type="button"
             aria-pressed={selectedVibe === vibe}
             onClick={() => setSelectedVibe(vibe)}
-            className={`tap min-h-11 shrink-0 rounded-xl px-4 text-base font-medium ${selectedVibe === vibe ? 'bg-action text-white' : 'bg-white text-ink hover:bg-pale'}`}
+            className={`tap min-h-11 shrink-0 rounded-xl px-4 text-[15px] font-medium sm:text-base ${selectedVibe === vibe ? 'bg-action text-white' : 'bg-white text-ink hover:bg-pale'}`}
           >
             {vibe}
           </button>
@@ -104,7 +104,7 @@ export default function ExplorePage() {
           />
         </div>
       ) : (
-        <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:gap-5">
+        <div className="mt-4 grid grid-cols-2 sm:mt-7 gap-3 sm:gap-4 lg:grid-cols-12 lg:gap-5">
           {filtered.map((destination, index) => (
             <PlaceTile key={destination.id} place={destination} onOpen={open} onPlan={plan} className={spans[index]} sizes={sizesOf(spans[index])} />
           ))}
@@ -123,7 +123,7 @@ export default function ExplorePage() {
           }
         : {})}
     >
-      {isAuthenticated ? content : <div className="frame py-10 sm:py-14">{content}</div>}
+      {isAuthenticated ? content : <div className="frame py-5 sm:py-14">{content}</div>}
     </Layout>
   );
 }

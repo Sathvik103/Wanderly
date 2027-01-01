@@ -472,7 +472,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
         />
       ) : activeDay && (
         <>
-          <div role="group" aria-label="Days" className="no-scrollbar -mx-4 !mt-6 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10">
+          <div role="group" aria-label="Days" className="no-scrollbar -mx-4 !mt-5 flex snap-x scroll-px-4 gap-2.5 sm:!mt-6 sm:gap-3 overflow-x-auto px-4 pb-3 pt-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10">
             {displayedItinerary.map((day) => {
               const selected = day === activeDay;
               return (
@@ -481,30 +481,30 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
                   type="button"
                   aria-pressed={selected}
                   onClick={() => openDay(day)}
-                  className={`tap group flex min-w-[15.5rem] flex-1 snap-start items-center gap-4 rounded-2xl p-2.5 pr-5 text-left shadow-card ${selected ? 'bg-navy text-white' : 'bg-white hover:bg-pale'}`}
+                  className={`tap group flex min-w-[12.5rem] flex-1 snap-start items-center gap-3 rounded-2xl p-2 pr-3.5 sm:min-w-[15.5rem] sm:gap-4 sm:p-2.5 sm:pr-5 text-left shadow-card ${selected ? 'bg-navy text-white' : 'bg-white hover:bg-pale'}`}
                 >
-                  <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-pale">
+                  <span className="h-12 w-12 shrink-0 overflow-hidden sm:h-16 sm:w-16 rounded-xl bg-pale">
                     <SmartImage src={dayPhotos(day)[0]?.src || trip.coverImage} alt="" className="photo-zoom h-full w-full object-cover" />
                   </span>
                   <span className="min-w-0">
-                    <span className={`tnum block whitespace-nowrap text-[15px] ${selected ? 'text-pale' : 'text-muted'}`}>Day {day.day}, {formatDate(day.date).replace(/,\s*\d{4}$/, '')}</span>
-                    <span className="block truncate text-xl font-bold tracking-[-0.025em]">{dayTitle(day)}</span>
+                    <span className={`tnum block whitespace-nowrap text-[0.875rem] sm:text-[15px] ${selected ? 'text-pale' : 'text-muted'}`}>Day {day.day}, {formatDate(day.date).replace(/,\s*\d{4}$/, '')}</span>
+                    <span className="block truncate text-base font-bold sm:text-xl tracking-[-0.025em]">{dayTitle(day)}</span>
                   </span>
                 </button>
               );
             })}
           </div>
 
-          <div key={`${selectedVersion}-${activeDay.day}`} className="tab-enter !mt-3 space-y-8">
-            <section className="relative isolate flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl bg-navy p-5 text-white shadow-card sm:min-h-[27rem] sm:p-9">
+          <div key={`${selectedVersion}-${activeDay.day}`} className="tab-enter !mt-2 space-y-5 sm:!mt-3 sm:space-y-8">
+            <section className="relative isolate flex min-h-[11rem] flex-col justify-end overflow-hidden rounded-3xl bg-navy p-4 text-white shadow-card sm:min-h-[27rem] sm:p-9">
               <div className="absolute inset-0 -z-10">
                 <PhotoFade photos={activePhotos.length ? activePhotos : [{ src: activeDayBannerImage || trip.coverImage }]} delay={4200} eager />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.22),rgba(15,33,56,0.12)_35%,rgba(15,33,56,0.88))]" />
               </div>
               <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
                 <div className="min-w-0">
-                  <h3 className="text-[clamp(3rem,9vw,7.5rem)] font-bold leading-[0.86] tracking-[-0.055em] [overflow-wrap:anywhere]">{dayTitle(activeDay)}</h3>
-                  <p className="tnum mt-4 text-lg">
+                  <h3 className="text-[2.125rem] sm:text-[clamp(3rem,9vw,7.5rem)] font-bold leading-[0.86] tracking-[-0.055em] [overflow-wrap:anywhere]">{dayTitle(activeDay)}</h3>
+                  <p className="tnum mt-2 text-[15px] leading-snug sm:mt-4 sm:text-lg">
                     {[
                       `${activeDayStopsCount} ${activeDayStopsCount === 1 ? 'stop' : 'stops'}`,
                       activeDayDistanceKm > 0 ? `${activeDayDistanceKm.toFixed(0)} km` : '',
@@ -514,7 +514,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
                   </p>
                 </div>
                 {displayedItinerary.length > 1 && (
-                  <div className="flex gap-2.5">
+                  <div className="hidden gap-2.5 sm:flex">
                     {[[-1, 'Day before', ArrowLeft], [1, 'Next day', ArrowRight]].map(([step, label, Icon]) => (
                       <button
                         key={label}
@@ -537,7 +537,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
                 {(activeDay.activities || []).map((activity, index) => (
                   <li key={activity.id}>
                     {index > 0 && (
-                      <p className="tnum ml-7 flex min-h-12 items-center border-l-2 border-dashed border-sky pl-6 text-[15px] text-muted">
+                      <p className="tnum ml-7 flex min-h-9 sm:min-h-12 items-center border-l-2 border-dashed border-sky pl-6 text-[15px] text-muted">
                         {activity.travelTimeMinutes > 0
                           ? `${formatTravelMinutes(activity.travelTimeMinutes)} on the way${activity.travelDistanceKm > 0 ? `, ${activity.travelDistanceKm} km` : ''}`
                           : ''}
@@ -582,7 +582,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
 
             {activeDay.mealBreaks?.length > 0 && (
               <section>
-                <h4 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">When to eat</h4>
+                <h4 className="text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">When to eat</h4>
                 <ul className="mt-4 grid gap-x-8 sm:grid-cols-3">
                   {activeDay.mealBreaks.map((meal) => (
                     <li key={meal.meal} className="border-t-2 border-action py-4">
@@ -596,7 +596,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
 
             {activeDay.foodRecommendations?.length > 0 && (
               <section>
-                <h4 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Where to eat</h4>
+                <h4 className="text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Where to eat</h4>
                 <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
                   {activeDay.foodRecommendations.map((food) => (
                     <li key={food.sourceId || food.name} className="border-t border-line py-4">
@@ -613,12 +613,12 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
             )}
           </div>
 
-          <section className="!mt-14 rounded-3xl bg-pale p-5 sm:p-9">
+          <section className="!mt-9 rounded-3xl bg-pale p-4 sm:!mt-14 sm:p-9">
             <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
               {displayedMeta.perPersonBudget > 0 && (
                 <div>
                   <h4 className="text-lg font-medium text-navy">The whole trip, for each person</h4>
-                  <p className="tnum mt-1 text-[clamp(2.75rem,6vw,4.75rem)] font-bold leading-[0.95] tracking-[-0.05em]">{formatCurrency(displayedMeta.totalBudget || 0)}</p>
+                  <p className="tnum mt-1 text-[2.125rem] sm:text-[clamp(2.75rem,6vw,4.75rem)] font-bold leading-[0.95] tracking-[-0.05em]">{formatCurrency(displayedMeta.totalBudget || 0)}</p>
                   <p className="tnum mt-3 text-base text-ink">
                     The limit is {formatCurrency(displayedMeta.perPersonBudget)}. {actualRecordedTotal > 0 ? `${formatCurrency(actualPerPerson)} each is already spent.` : 'Nothing is spent yet.'}
                   </p>
@@ -637,7 +637,7 @@ export default function TripItineraryTab({ trip, readOnly = false, replanTrigger
               )}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-navy/15 pt-6 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-3 max-sm:[&>p]:w-full">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-navy/15 pt-4 sm:mt-8 sm:pt-6 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-3 max-sm:[&>p]:w-full">
               {displayedMeta.status && (
                 <p className="mr-auto flex items-center gap-3 text-base font-medium">
                   {approvers.length > 0 && <MemberAvatarGroup members={approvers} max={5} size="sm" />}

@@ -32,7 +32,7 @@ export default function TripPhotoStage({ trip }) {
         bend={9}
         haze="#EDF4FB"
         gap={20}
-        className="h-[27rem] sm:h-[31rem]"
+        className="h-[19rem] sm:h-[31rem]"
         cardClass="w-[calc(100vw-2rem)] max-w-[70rem] sm:w-[calc(100vw-9rem)]"
       >
         {(photo, { active, away, index, go }) => {
@@ -54,21 +54,21 @@ export default function TripPhotoStage({ trip }) {
         }}
       </Reel>
 
-      <div className="pointer-events-none absolute inset-0 mx-auto flex w-[calc(100vw-2rem)] max-w-[70rem] flex-col justify-between p-5 pb-9 text-white sm:w-[calc(100vw-9rem)] sm:p-9 sm:pb-12">
+      <div className="pointer-events-none absolute inset-0 mx-auto flex w-[calc(100vw-2rem)] max-w-[70rem] flex-col justify-between p-4 pb-7 text-white sm:w-[calc(100vw-9rem)] sm:p-9 sm:pb-12">
         <p className="tnum flex items-end gap-3 font-bold [text-shadow:0_2px_24px_rgba(15,33,56,0.55)]">
           {timing.phase === 'before' && timing.days > 1 ? (
             <>
-              <span className="text-[clamp(4.5rem,10vw,8rem)] leading-[0.74] tracking-[-0.06em]">{timing.days}</span>
+              <span className="text-[3.25rem] sm:text-[clamp(4.5rem,10vw,8rem)] leading-[0.74] tracking-[-0.06em]">{timing.days}</span>
               <span className="text-lg leading-none sm:text-2xl sm:leading-none">days<br />to go</span>
             </>
           ) : (
-            <span className="text-[clamp(2rem,5vw,4rem)] leading-none tracking-[-0.04em]">{timing.short}</span>
+            <span className="text-[1.625rem] sm:text-[clamp(2rem,5vw,4rem)] leading-none tracking-[-0.04em]">{timing.short}</span>
           )}
         </p>
         <div>
-          <p className="max-w-[22ch] [text-wrap:balance] text-[clamp(1.9rem,4.4vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.04em] [overflow-wrap:anywhere]">{trip.destination}</p>
-          {trip.description && <p className="mt-2.5 max-w-[56ch] text-base leading-snug sm:text-lg">{trip.description}</p>}
-          <div className="pointer-events-auto mt-3 flex items-center gap-4">
+          <p className="max-w-[22ch] [text-wrap:balance] text-[1.5rem] sm:text-[clamp(1.9rem,4.4vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.04em] [overflow-wrap:anywhere]">{trip.destination}</p>
+          {trip.description && <p className="mt-1.5 line-clamp-2 max-w-[56ch] text-[15px] leading-snug sm:mt-2.5 sm:line-clamp-none sm:text-lg">{trip.description}</p>}
+          <div className="pointer-events-auto mt-1.5 flex items-center gap-4 sm:mt-3">
             <CycleControls cycle={cycle} count={photos.length} label="photo" light arrows="sm" className="max-w-xl flex-1" />
             <button
               type="button"

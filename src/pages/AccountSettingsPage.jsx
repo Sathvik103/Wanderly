@@ -243,7 +243,7 @@ export default function AccountSettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-5xl space-y-6 sm:space-y-7">
+      <div className="mx-auto max-w-5xl space-y-4 sm:space-y-7">
         <PageHeader title="Settings" description="Your details, travel preferences and account security." />
 
         {profileLoadError && (
@@ -253,8 +253,8 @@ export default function AccountSettingsPage() {
         )}
 
         {/* Profile Overview */}
-        <section className="panel p-6 sm:p-7">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="panel p-4 sm:p-7">
+          <div className="flex flex-col gap-3 sm:gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4 min-w-0">
               <MemberAvatar name={profileForm.name || user?.name} color={profileForm.avatarColor} size="lg" />
               <div className="min-w-0">
@@ -315,8 +315,8 @@ export default function AccountSettingsPage() {
           )}
         </section>
 
-        <section className="panel p-6 sm:p-8">
-          <div className="flex items-start gap-3 border-b border-line pb-5">
+        <section className="panel p-4 sm:p-8">
+          <div className="flex items-start gap-3 border-b border-line pb-3.5 sm:pb-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-action/10 text-action">
               <User className="h-5 w-5" />
             </div>
@@ -328,7 +328,7 @@ export default function AccountSettingsPage() {
             </div>
           </div>
 
-          <form onSubmit={handleProfileSubmit} className="mt-7 space-y-9" noValidate>
+          <form onSubmit={handleProfileSubmit} className="mt-4 space-y-6 sm:mt-7 sm:space-y-9" noValidate>
             {profileError && (
               <div role="alert" className="rounded border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700">
                 {profileError}
@@ -500,8 +500,8 @@ export default function AccountSettingsPage() {
           </form>
         </section>
 
-        <section className="panel p-6 sm:p-8">
-          <div className="flex items-start gap-3 border-b border-line pb-5">
+        <section className="panel p-4 sm:p-8">
+          <div className="flex items-start gap-3 border-b border-line pb-3.5 sm:pb-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-action/10 text-action">
               <Mail className="h-5 w-5" />
             </div>
@@ -562,8 +562,8 @@ export default function AccountSettingsPage() {
         </section>
 
         {/* Password Security */}
-        <section className="panel p-6 sm:p-8">
-          <div className="flex items-start gap-3 border-b border-line pb-5">
+        <section className="panel p-4 sm:p-8">
+          <div className="flex items-start gap-3 border-b border-line pb-3.5 sm:pb-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-action/10 text-action">
               <ShieldCheck className="h-5 w-5" />
             </div>

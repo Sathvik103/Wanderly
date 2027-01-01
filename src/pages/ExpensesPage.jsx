@@ -74,7 +74,7 @@ export default function ExpensesPage() {
     setCategory('');
   };
   const openTrip = trips.find((trip) => trip.status !== 'Completed') || trips[0];
-  const heading = 'text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]';
+  const heading = 'text-[1.375rem] sm:text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.035em]';
   const square = Math.abs(net) < 0.5;
 
   return (
@@ -93,12 +93,12 @@ export default function ExpensesPage() {
           onAction={() => navigate(openTrip ? `/trips/${openTrip.id}?tab=expenses` : '/trips/new')}
         />
       ) : (
-        <div className="space-y-12">
-          <section className="grid gap-x-14 gap-y-10 rounded-3xl bg-navy p-5 text-white shadow-card sm:p-9 lg:grid-cols-[7fr_5fr] lg:items-center">
+        <div className="space-y-9 sm:space-y-12">
+          <section className="grid gap-x-14 gap-y-5 sm:gap-y-10 rounded-3xl bg-navy p-5 text-white shadow-card sm:p-9 lg:grid-cols-[7fr_5fr] lg:items-center">
             <div>
-              <p className="text-xl font-medium text-pale">{square ? 'Nothing to pay, nothing to collect' : net > 0 ? 'Your friends owe you' : 'You owe your friends'}</p>
-              <p className="tnum mt-2 text-[clamp(3.5rem,10vw,8.5rem)] font-bold leading-[0.86] tracking-[-0.055em]">{square ? 'All square' : formatCurrency(Math.abs(net))}</p>
-              <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-pale">
+              <p className="text-base font-medium text-pale sm:text-xl">{square ? 'Nothing to pay, nothing to collect' : net > 0 ? 'Your friends owe you' : 'You owe your friends'}</p>
+              <p className="tnum mt-2 text-[2.75rem] sm:text-[clamp(3.5rem,10vw,8.5rem)] font-bold leading-[0.86] tracking-[-0.055em]">{square ? 'All square' : formatCurrency(Math.abs(net))}</p>
+              <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed sm:mt-6 sm:text-lg sm:leading-relaxed text-pale">
                 {tripId ? `On ${chosen[0]?.name}.` : `Across ${spending.length} ${spending.length === 1 ? 'trip' : 'trips'} and ${inTrips.length} payments.`}
               </p>
             </div>
@@ -112,20 +112,20 @@ export default function ExpensesPage() {
             <div className="mt-4"><TripSwitch trips={spending} value={tripId} onChange={chooseTrip} total={sum(spending.flatMap((trip) => trip.expenses))} /></div>
           </section>
 
-          <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[5fr_7fr]">
+          <div className="grid gap-x-10 gap-y-9 sm:gap-y-10 lg:grid-cols-[5fr_7fr]">
             <section className="self-start lg:sticky lg:top-28">
               <h2 className={heading}>Where it went</h2>
-              <div className="mt-5"><SpendByCategory expenses={inTrips} value={category} onChange={setCategory} /></div>
+              <div className="mt-2 sm:mt-5"><SpendByCategory expenses={inTrips} value={category} onChange={setCategory} /></div>
             </section>
             <section>
-              <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
                 <h2 className={heading}>{category ? categoryOf(category).short : 'Every payment'}</h2>
                 <div className="relative w-full sm:w-72">
                   <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Taxi, Goa, Dev" aria-label="Search expenses" className="field pl-11" />
                 </div>
               </div>
-              <div className="mt-6">
+              <div className="mt-4 sm:mt-6">
                 {entries.length ? (
                   <Ledger entries={entries} user={user} showTrip={!tripId} />
                 ) : (

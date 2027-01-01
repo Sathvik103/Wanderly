@@ -12,9 +12,9 @@ export default function PlaceGallery({ destinations, onSelect }) {
   const cycle = useCycle(destinations.length, { delay: 3600, start: 1 });
 
   return (
-    <section ref={cycle.ref} {...cycle.holdProps} className="overflow-hidden bg-navy pb-12 pt-20 text-white sm:pb-14 sm:pt-28">
-      <div className="frame flex flex-wrap items-end justify-between gap-5">
-        <h2 className="text-[clamp(2.4rem,6vw,5rem)] font-bold leading-[0.98] tracking-[-0.04em]">Start with a place</h2>
+    <section ref={cycle.ref} {...cycle.holdProps} className="overflow-hidden bg-navy pb-9 pt-12 text-white sm:pb-14 sm:pt-28">
+      <div className="frame flex flex-wrap items-end justify-between gap-3.5 sm:gap-5">
+        <h2 className="text-[2rem] sm:text-[clamp(2.4rem,6vw,5rem)] font-bold leading-[0.98] tracking-[-0.04em]">Start with a place</h2>
         <Button to="/explore" variant="inverseOutline" iconRight={<ArrowRight className="h-4 w-4" />}>
           All destinations
         </Button>
@@ -26,7 +26,7 @@ export default function PlaceGallery({ destinations, onSelect }) {
         label="Places to start with"
         gap={24}
         haze="#123B63"
-        className="mt-10 h-[clamp(22rem,58svh,33rem)] cursor-grab active:cursor-grabbing sm:mt-12"
+        className="mt-6 h-[clamp(19rem,48svh,26rem)] sm:h-[clamp(22rem,58svh,33rem)] cursor-grab active:cursor-grabbing sm:mt-12"
         cardClass="w-[72vw] max-w-[22rem]"
       >
         {(place, { active, go }) => (
@@ -55,7 +55,7 @@ export default function PlaceGallery({ destinations, onSelect }) {
         )}
       </Reel>
 
-      <div className="frame mt-8">
+      <div className="frame mt-5 sm:mt-8">
         <CycleControls cycle={cycle} count={destinations.length} label="place" light arrows="sm" className="mx-auto max-w-2xl max-sm:pr-14" />
       </div>
     </section>

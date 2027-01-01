@@ -408,15 +408,15 @@ function JourneyOption({
   return (
     <article className={`overflow-hidden rounded-3xl shadow-card transition-colors duration-200 ${selected ? 'bg-pale' : 'bg-white'}`}>
       <div className="relative md:grid md:grid-cols-[minmax(0,1fr)_15rem]">
-        <div className="min-w-0 p-5 sm:p-7">
+        <div className="min-w-0 p-4 sm:p-7">
           <h4 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-bold tracking-[-0.02em]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white"><IconForMode mode={option.mode} /></span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-navy sm:h-10 sm:w-10 text-white"><IconForMode mode={option.mode} /></span>
             {option.modeLabel || option.mode}
             {option.operator && <span className="text-base font-normal tracking-normal text-muted">{option.operator}</span>}
           </h4>
 
-          <div className="mt-6 grid grid-cols-[auto_minmax(2rem,1fr)_auto] items-center gap-3 sm:gap-5">
-            <span className="tnum text-[clamp(1.75rem,4.4vw,3rem)] font-bold leading-none tracking-[-0.045em]">{clock(option.departureAt) || <Untimed>Any time</Untimed>}</span>
+          <div className="mt-4 grid grid-cols-[auto_minmax(2rem,1fr)_auto] items-center gap-3 sm:mt-6 sm:gap-5">
+            <span className="tnum text-[1.5rem] sm:text-[clamp(1.75rem,4.4vw,3rem)] font-bold leading-none tracking-[-0.045em]">{clock(option.departureAt) || <Untimed>Any time</Untimed>}</span>
             <span className="min-w-0 text-center">
               <span className="tnum text-[15px] font-medium">{formatDuration(option.durationMinutes)}</span>
               <span aria-hidden="true" className="mt-1.5 flex items-center text-action">
@@ -431,15 +431,15 @@ function JourneyOption({
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-action" />
               </span>
             </span>
-            <span className="tnum text-right text-[clamp(1.75rem,4.4vw,3rem)] font-bold leading-none tracking-[-0.045em]">{clock(option.arrivalAt) || <Untimed>To the door</Untimed>}</span>
+            <span className="tnum text-right text-[1.5rem] sm:text-[clamp(1.75rem,4.4vw,3rem)] font-bold leading-none tracking-[-0.045em]">{clock(option.arrivalAt) || <Untimed>To the door</Untimed>}</span>
           </div>
           <div className="mt-2.5 flex justify-between gap-6 text-[15px] leading-snug text-muted">
             <span className="[overflow-wrap:anywhere]">{from}</span>
             <span className="text-right [overflow-wrap:anywhere]">{later && <span className="block font-semibold text-ink">{later}</span>}{to}</span>
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-5">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-5 sm:mt-5">
             <p className="text-[15px]">{facts.join(', ')}</p>
-            <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)} className="tap -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded px-2 text-[15px] font-semibold text-action">
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)} className="tap -mr-2 inline-flex max-sm:ml-auto min-h-11 items-center gap-1.5 rounded px-2 text-[15px] font-semibold text-action">
               Journey details
               <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
             </button>
@@ -449,10 +449,10 @@ function JourneyOption({
         {/* The stub, torn off along the dots. */}
         <span aria-hidden="true" className="absolute right-[15rem] top-0 hidden h-6 w-6 -translate-y-1/2 translate-x-1/2 rounded-full bg-paper md:block" />
         <span aria-hidden="true" className="absolute bottom-0 right-[15rem] hidden h-6 w-6 translate-x-1/2 translate-y-1/2 rounded-full bg-paper md:block" />
-        <div className="flex flex-wrap items-end justify-between gap-4 border-t-2 border-dashed border-slate-300 p-5 sm:p-6 md:flex-col md:items-stretch md:border-l-2 md:border-t-0">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t-2 border-dashed border-slate-300 p-4 sm:p-6 md:flex-col md:items-stretch md:border-l-2 md:border-t-0">
           <div className="max-md:min-w-0 max-md:flex-1">
             {badges.length > 0 && <p className="mb-1 text-[15px] font-semibold text-action">{badges.join(', ')}</p>}
-            <p className="tnum text-[1.75rem] font-bold leading-tight tracking-[-0.035em]">{price.label.replace(' / person', '')}</p>
+            <p className="tnum text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.035em]">{price.label.replace(' / person', '')}</p>
             <p className="tnum mt-0.5 text-[15px] text-muted">
               {price.isUnavailable && !hasAmount(option.farePerPersonINR) ? 'Check before you book' : `each${price.badge === 'Estimated' ? ', estimated' : ''}`}</p>
             <p className="tnum text-[15px] text-muted">{!price.isUnavailable && `${optionGroupPrice(option)} for all`}
@@ -750,14 +750,14 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
   ].filter(([id]) => id === 'all' || modeCounts[id] > 0);
 
   return (
-    <section className="space-y-8">
+    <section className="space-y-5 sm:space-y-8">
       <SectionHead title="There and back" description={plan?.lastUpdatedAt ? `Choose one way each. Times and fares were checked at ${formatTimestamp(plan.lastUpdatedAt)}.` : 'Choose one way each. The cost goes straight into the trip budget.'}>
         <Button variant="outline" onClick={() => loadRoutes({ refresh: true })} disabled={isReadOnly || loading} iconLeft={<RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />}>
           Check again
         </Button>
       </SectionHead>
 
-      <div role="group" aria-label="Direction" className="grid gap-4 md:grid-cols-2">
+      <div role="group" aria-label="Direction" className="grid gap-2.5 sm:gap-4 md:grid-cols-2">
         {directions.map((item) => {
           const active = activeDirection === item.id;
           return (
@@ -769,16 +769,16 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
                 setActiveDirection(item.id);
                 setModeFilter('all');
               }}
-              className={`tap flex flex-col rounded-3xl p-5 text-left shadow-card sm:p-7 ${active ? 'bg-navy text-white' : 'bg-white hover:bg-pale'}`}
+              className={`tap flex flex-col rounded-3xl p-4 text-left shadow-card sm:p-7 ${active ? 'bg-navy text-white' : 'bg-white hover:bg-pale'}`}
             >
-              <span className={`flex justify-between gap-4 text-base ${active ? 'text-pale' : 'text-muted'}`}>
+              <span className={`flex justify-between gap-4 text-[15px] sm:text-base ${active ? 'text-pale' : 'text-muted'}`}>
                 <span>{item.title}</span>
                 <span className="tnum">{formatDate(item.date)}</span>
               </span>
-              <span className="mt-2 flex flex-wrap items-center gap-x-3 text-[clamp(1.5rem,2.9vw,2.25rem)] font-bold leading-tight tracking-[-0.035em]">
+              <span className="mt-1 flex flex-wrap items-center gap-x-3 sm:mt-2 text-[1.25rem] sm:text-[clamp(1.5rem,2.9vw,2.25rem)] font-bold leading-tight tracking-[-0.035em]">
                 {short(item.from)} <ArrowRight className={`h-6 w-6 shrink-0 ${active ? 'text-sky' : 'text-action'}`} /> {short(item.to)}
               </span>
-              <span className={`mt-auto flex items-center gap-2.5 pt-5 text-base font-medium ${item.choice ? '' : active ? 'text-pale' : 'text-muted'}`}>
+              <span className={`mt-auto flex items-center gap-2.5 pt-2.5 text-[15px] font-medium sm:pt-5 sm:text-base ${item.choice ? '' : active ? 'text-pale' : 'text-muted'}`}>
                 {item.choice ? (
                   <>
                     <IconForMode mode={item.choice.mode} />
@@ -933,7 +933,7 @@ export default function TransportationPlanner({ trip, readOnly = false }) {
       {loading && !isReady ? (
         <Loader compact title="Looking up trains, buses and roads" className="min-h-64" />
       ) : (
-        <div key={activeDirection} className="tab-enter space-y-5">
+        <div key={activeDirection} className="tab-enter space-y-4 sm:space-y-5">
           {filteredOptions.length === 0 ? (
             <div className="rounded-3xl bg-white p-8 text-base text-muted shadow-card">
               <p className="text-xl font-bold tracking-[-0.025em] text-ink">

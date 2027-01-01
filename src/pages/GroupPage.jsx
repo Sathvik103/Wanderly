@@ -66,7 +66,7 @@ function Person({ person }) {
   return (
     <div key={person.key} id="person" className="tab-enter grid gap-6 rounded-3xl bg-navy p-5 text-white shadow-float sm:p-9 lg:grid-cols-[5fr_7fr] lg:gap-12">
       <div className="min-w-0">
-        <h2 className="text-[clamp(2rem,3.5vw,3.25rem)] font-bold leading-[1] tracking-[-0.045em] [overflow-wrap:anywhere]">{person.name}</h2>
+        <h2 className="text-[1.5rem] sm:text-[clamp(2rem,3.5vw,3.25rem)] font-bold leading-[1] tracking-[-0.045em] [overflow-wrap:anywhere]">{person.name}</h2>
         {person.email && <a href={`mailto:${person.email}`} className="mt-3 inline-flex min-h-11 items-center gap-2.5 text-base text-pale underline-offset-4 hover:underline [overflow-wrap:anywhere]"><Mail className="h-4 w-4 shrink-0" />{person.email}</a>}
         <div className="mt-5 space-y-2 text-lg leading-snug">
           {person.shared.size > 0 && <p>You both like {[...person.shared].slice(0, 5).join(', ').toLowerCase()}.</p>}
@@ -106,18 +106,18 @@ function Crew({ trip, invitations, user, offset }) {
 
   return (
     <li className="grid overflow-hidden rounded-3xl bg-white shadow-card lg:grid-cols-[5fr_7fr]">
-      <Link to={`/trips/${trip.id}`} className="relative isolate flex min-h-[11.5rem] flex-col justify-end overflow-hidden bg-navy p-5 sm:min-h-[16rem] text-white focus-visible:-outline-offset-4 focus-visible:outline-white sm:p-8">
+      <Link to={`/trips/${trip.id}`} className="relative isolate flex min-h-[8.5rem] flex-col justify-end overflow-hidden bg-navy p-5 sm:min-h-[16rem] text-white focus-visible:-outline-offset-4 focus-visible:outline-white sm:p-8">
         <PhotoFade photos={photos} offset={offset} delay={6200} />
         <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.05)_20%,rgba(15,33,56,0.88))]" />
-        <span className="relative text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]">{trip.name}</span>
+        <span className="relative text-[1.375rem] sm:text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-none tracking-[-0.04em] [overflow-wrap:anywhere]">{trip.name}</span>
         <span className="tnum relative mt-2 flex items-center justify-between gap-4 text-base">
           {formatDateRange(trip.startDate, trip.endDate)}
           <ArrowRight className="h-5 w-5 shrink-0" />
         </span>
       </Link>
 
-      <div className="min-w-0 p-5 sm:p-8">
-        <p className="text-lg font-semibold">
+      <div className="min-w-0 p-4 sm:p-8">
+        <p className="text-base font-semibold sm:text-lg">
           {finished
             ? `${plural(members.length, 'person', 'people')} went`
             : [`${members.length} going`, holding && `${holding} asked`, free && `${plural(free, 'seat')} free`].filter(Boolean).join(', ')}
@@ -128,7 +128,7 @@ function Crew({ trip, invitations, user, offset }) {
             <p className="min-w-0 text-[15px] leading-snug text-muted">{members.map((member) => (isMe(member, user) ? 'You' : firstName(member.name || member.email))).join(', ')}</p>
           </div>
         )}
-        <ul className={`mt-5 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2 sm:gap-y-4 ${finished ? 'max-sm:hidden' : ''}`}>
+        <ul className={`mt-3.5 grid grid-cols-1 gap-x-8 gap-y-2.5 sm:mt-5 sm:grid-cols-2 sm:gap-y-4 ${finished ? 'max-sm:hidden' : ''}`}>
           {members.map((member) => (
             <li key={member.id || member.email} className="flex min-w-0 items-center gap-3.5">
               <MemberAvatar name={member.name || member.email} color={member.avatarColor} size="lg" />
@@ -159,7 +159,7 @@ function Crew({ trip, invitations, user, offset }) {
           )}
         </ul>
         {!finished && ready < members.length && (
-          <p className="mt-6 text-[15px] text-muted">{ready} of {members.length} have added what they like. <Link to={`/trips/${trip.id}?tab=preferences`} className="font-semibold text-action underline-offset-2 hover:underline">See who has not</Link></p>
+          <p className="mt-4 text-[15px] text-muted sm:mt-6">{ready} of {members.length} have added what they like. <Link to={`/trips/${trip.id}?tab=preferences`} className="font-semibold text-action underline-offset-2 hover:underline">See who has not</Link></p>
         )}
       </div>
     </li>
@@ -251,19 +251,19 @@ export default function GroupPage() {
       ) : (
         <>
           {person && (
-            <section aria-label="People" className="mt-4">
-              <div role="group" aria-label="Choose a person" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-3 sm:-mx-2 sm:px-2">
+            <section aria-label="People" className="mt-1 sm:mt-4">
+              <div role="group" aria-label="Choose a person" className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 py-3 sm:gap-2 sm:-mx-2 sm:px-2">
                 {visiblePeople.map((item) => {
                   const on = item.key === person.key;
                   return (
-                    <button key={item.key} type="button" aria-pressed={on} onClick={() => setChosen(item.key)} className="tap flex w-28 shrink-0 flex-col items-center gap-3 rounded-2xl py-3 text-center">
+                    <button key={item.key} type="button" aria-pressed={on} onClick={() => setChosen(item.key)} className="tap flex w-[4.75rem] shrink-0 flex-col items-center gap-2.5 rounded-2xl py-1.5 sm:w-28 sm:gap-3 sm:py-3 text-center">
                       <span
                         style={{ backgroundColor: item.avatarColor || '#3072B5' }}
-                        className={`flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold tracking-[-0.03em] text-white transition-[box-shadow,transform] duration-200 ${on ? 'scale-105 shadow-[0_0_0_4px_#F5F9FE,0_0_0_8px_#3072B5]' : 'shadow-card'}`}
+                        className={`flex h-14 w-14 items-center justify-center rounded-full text-lg sm:h-20 sm:w-20 sm:text-2xl font-bold tracking-[-0.03em] text-white transition-[box-shadow,transform] duration-200 ${on ? 'scale-105 shadow-[0_0_0_4px_#F5F9FE,0_0_0_8px_#3072B5]' : 'shadow-card'}`}
                       >
                         {item.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}
                       </span>
-                      <span className={`w-full truncate text-base ${on ? 'font-bold' : 'font-medium text-muted'}`}>{firstName(item.name)}</span>
+                      <span className={`w-full truncate text-[15px] sm:text-base ${on ? 'font-bold' : 'font-medium text-muted'}`}>{firstName(item.name)}</span>
                     </button>
                   );
                 })}
@@ -272,9 +272,9 @@ export default function GroupPage() {
             </section>
           )}
 
-          <section className="mt-12 sm:mt-20">
-            <div className="flex flex-wrap items-end justify-between gap-5">
-              <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.035em]">Who is on which trip</h2>
+          <section className="mt-9 sm:mt-20">
+            <div className="flex flex-wrap items-end justify-between gap-3.5 sm:gap-5">
+              <h2 className="text-[1.375rem] sm:text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.05] tracking-[-0.035em]">Who is on which trip</h2>
               <div role="group" aria-label="Which trips" className="flex flex-wrap gap-2">
                 {FILTERS.map((item) => (
                   <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)} className={`tap min-h-11 rounded px-4 text-[15px] font-semibold ${filter === item.id ? 'bg-action text-white' : 'bg-white shadow-card hover:bg-pale'}`}>
@@ -284,7 +284,7 @@ export default function GroupPage() {
               </div>
             </div>
             {crews.length ? (
-              <ul className="mt-7 space-y-6">
+              <ul className="mt-4 space-y-4 sm:mt-7 sm:space-y-6">
                 {crews.map((trip, index) => <Crew key={trip.id} trip={trip} invitations={invitationsByTrip[trip.id] || []} user={user} offset={index * 1700} />)}
               </ul>
             ) : <p className="mt-7 text-lg text-muted">No trips here.</p>}

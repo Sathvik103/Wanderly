@@ -22,7 +22,7 @@ export default function BudgetSelector({ value, onChange, label = 'Budget per pe
   return (
     <div>
       <label htmlFor={id} className="text-xl font-bold tracking-[-0.025em] text-ink">{label}</label>
-      <div className="mt-1 flex items-baseline gap-1 text-[clamp(3rem,8vw,4.75rem)] font-bold leading-none tracking-[-0.05em] text-navy">
+      <div className="mt-1 flex items-baseline gap-1 text-[2.5rem] sm:text-[clamp(3rem,8vw,4.75rem)] font-bold leading-none tracking-[-0.05em] text-navy">
         <span aria-hidden="true">₹</span>
         <input
           id={id}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Plus, ThumbsDown, ThumbsUp } from 'lucide-react';
 import SectionHead from '../../components/SectionHead';
 import Button from '../../components/Button';
@@ -9,6 +9,8 @@ import EmptyState from '../../components/EmptyState';
 import { useTrips } from '../../context/TripContext';
 import { useToast } from '../../context/ToastContext';
 import { useFlip } from '../../hooks/useFlip';
+import { usePhone } from '../../hooks/usePhone';
+import { prefersStill } from '../../hooks/useScene';
 import { formatCurrency } from '../../utils/formatters';
 
 export default function TripVotingTab({ trip, readOnly = false }) {
@@ -70,6 +72,21 @@ export default function TripVotingTab({ trip, readOnly = false }) {
   const next = open.find((place) => place.id !== current?.id);
   const flip = useFlip(places.map((place) => place.id).join());
 
+  // On a phone the places still waiting for a vote stand behind this one, and the next steps forward.
+  const phone = usePhone();
+  const behind = phone && !isReadOnly ? open.filter((place) => place.id !== current?.id).slice(0, 2) : [];
+  const front = useRef(null);
+  const shownId = useRef(current?.id);
+  useEffect(() => {
+    if (shownId.current === current?.id) return;
+    shownId.current = current?.id;
+    if (!phone || prefersStill()) return;
+    front.current?.animate(
+      [{ transform: 'perspective(900px) translate3d(0, -12px, -70px)', opacity: 0.6 }, { transform: 'perspective(900px) translate3d(0, 0, 0)', opacity: 1 }],
+      { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+    );
+  }, [current?.id, phone]);
+
   return (
     <div className="space-y-8">
       <SectionHead
@@ -92,15 +109,20 @@ export default function TripVotingTab({ trip, readOnly = false }) {
           onAction={isReadOnly ? undefined : () => setModalOpen(true)}
         />
       ) : (
-        <div className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-10">
-          <article aria-live="polite" className="overflow-hidden rounded-3xl bg-white shadow-float">
-            <div className="relative h-[21rem] overflow-hidden bg-navy sm:h-[27rem]">
+        <div className="relative grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-10">
+          {behind.map((place, index) => (
+            <span key={place.id} aria-hidden="true" className="waiting-card" style={{ '--depth': index + 1, '--room': behind.length }}>
+              <SmartImage src={place.image} alt="" className="h-full w-full object-cover" />
+            </span>
+          )).reverse()}
+          <article ref={front} aria-live="polite" style={behind.length ? { marginTop: behind.length * 12 } : undefined} className="relative overflow-hidden rounded-3xl bg-white shadow-float">
+            <div className="relative h-[15rem] overflow-hidden bg-navy sm:h-[27rem]">
               <SmartImage key={current.id} src={current.image} alt="" eager className="photo-in h-full w-full object-cover" />
               <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.05)_30%,rgba(15,33,56,0.88))]" />
-              <div className="absolute inset-x-5 bottom-5 text-white sm:inset-x-8 sm:bottom-7">
-                <h3 className="text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.04em] [overflow-wrap:anywhere]">{current.name}</h3>
-                <p className="mt-2.5 max-w-[52ch] text-base leading-snug sm:text-lg">{current.description}</p>
-                <p className="tnum mt-2 text-[15px] text-pale">{current.category}, about {formatCurrency(current.estimatedCost)} each</p>
+              <div className="absolute inset-x-4 bottom-4 text-white sm:inset-x-8 sm:bottom-7">
+                <h3 className="text-[1.625rem] sm:text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.04em] [overflow-wrap:anywhere]">{current.name}</h3>
+                <p className="mt-1.5 max-w-[52ch] text-[15px] leading-snug sm:mt-2.5 sm:text-lg">{current.description}</p>
+                <p className="tnum mt-1 text-[15px] text-pale sm:mt-2">{current.category}, about {formatCurrency(current.estimatedCost)} each</p>
               </div>
             </div>
             <div className="p-4 sm:p-6">
@@ -110,7 +132,7 @@ export default function TripVotingTab({ trip, readOnly = false }) {
                   aria-pressed={current.userVote === 'dislike'}
                   disabled={isReadOnly || workingVoteId === current.id}
                   onClick={() => handleVote(current, 'dislike')}
-                  className={`tap flex h-16 items-center justify-center gap-3 rounded-2xl text-lg font-bold disabled:cursor-not-allowed ${
+                  className={`tap flex h-14 items-center justify-center gap-3 rounded-2xl text-base sm:h-16 sm:text-lg font-bold disabled:cursor-not-allowed ${
                     current.userVote === 'dislike' ? 'bg-ink text-white' : 'bg-wash text-ink hover:bg-pale'
                   }`}
                 >
@@ -122,7 +144,7 @@ export default function TripVotingTab({ trip, readOnly = false }) {
                   aria-pressed={current.userVote === 'like'}
                   disabled={isReadOnly || workingVoteId === current.id}
                   onClick={() => handleVote(current, 'like')}
-                  className={`tap flex h-16 items-center justify-center gap-3 rounded-2xl text-lg font-bold disabled:cursor-not-allowed ${
+                  className={`tap flex h-14 items-center justify-center gap-3 rounded-2xl text-base sm:h-16 sm:text-lg font-bold disabled:cursor-not-allowed ${
                     current.userVote === 'like' ? 'bg-action text-white' : 'bg-pale text-navy hover:bg-sky/60'
                   }`}
                 >
@@ -130,7 +152,7 @@ export default function TripVotingTab({ trip, readOnly = false }) {
                   <span className="tnum">Yes ({current.likes})</span>
                 </button>
               </div>
-              <div className="mt-4 flex min-h-11 items-center justify-between gap-4">
+              <div className="mt-2.5 flex min-h-11 sm:mt-4 items-center justify-between gap-4">
                 <p className="text-[15px] text-muted">
                   {current.userVote ? 'Your vote is in. Press it again to take it back.' : isReadOnly ? 'Voting has closed.' : 'What do you think?'}
                 </p>
@@ -144,8 +166,8 @@ export default function TripVotingTab({ trip, readOnly = false }) {
           </article>
 
           <section aria-label="Standings">
-            <h3 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Standings</h3>
-            <ol className="mt-4 space-y-3">
+            <h3 className="text-[1.375rem] sm:text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Standings</h3>
+            <ol className="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
               {places.map((place, index) => {
                 const selected = place.id === current.id;
                 return (
@@ -154,10 +176,10 @@ export default function TripVotingTab({ trip, readOnly = false }) {
                       type="button"
                       aria-current={selected || undefined}
                       onClick={() => setCurrentId(place.id)}
-                      className={`tap group grid w-full grid-cols-[1.75rem_4.5rem_minmax(0,1fr)] items-center gap-3.5 rounded-2xl p-3 pl-4 text-left ${selected ? 'bg-navy text-white shadow-card' : 'bg-white shadow-card hover:bg-pale'}`}
+                      className={`tap group grid w-full grid-cols-[1.25rem_3.75rem_minmax(0,1fr)] items-center gap-3 rounded-2xl p-2.5 pl-3.5 sm:grid-cols-[1.75rem_4.5rem_minmax(0,1fr)] sm:gap-3.5 sm:p-3 sm:pl-4 text-left ${selected ? 'bg-navy text-white shadow-card' : 'bg-white shadow-card hover:bg-pale'}`}
                     >
-                      <span className="tnum text-2xl font-bold tracking-[-0.03em]">{index + 1}</span>
-                      <span className="block h-[4.5rem] overflow-hidden rounded-xl bg-pale">
+                      <span className="tnum text-xl font-bold sm:text-2xl tracking-[-0.03em]">{index + 1}</span>
+                      <span className="block h-[3.75rem] sm:h-[4.5rem] overflow-hidden rounded-xl bg-pale">
                         <SmartImage src={place.image} alt="" className="photo-zoom h-full w-full object-cover" />
                       </span>
                       <span className="min-w-0 pr-1">

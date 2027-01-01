@@ -92,10 +92,10 @@ export default function TravelYear({ trips, invitations = [], onOpenInvitations 
   const width = view.months.length < 5 ? 1400 : 640;
 
   return (
-    <section aria-label={view.title} className="panel p-5 sm:p-8">
+    <section aria-label={view.title} className="panel p-4 sm:p-8">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5 sm:flex-nowrap sm:gap-x-6">
         <h2 className="tnum shrink-0 text-[clamp(1.35rem,min(6.9vw,1.05rem+2.4vw),3.25rem)] font-bold leading-none tracking-[-0.045em] text-navy">{view.title}</h2>
-        <p aria-live="polite" className="tnum order-last w-full text-lg leading-snug text-muted sm:order-none sm:w-auto sm:flex-1">{summary}</p>
+        <p aria-live="polite" className="tnum order-last w-full text-[15px] leading-snug text-muted sm:order-none sm:text-lg sm:leading-snug sm:w-auto sm:flex-1">{summary}</p>
         {views.length > 1 && (
           <div className="ml-auto flex shrink-0 gap-1.5 sm:gap-2">
             <button type="button" aria-label="Year before" disabled={index === 0} onClick={() => step(-1)} className={arrow}><ArrowLeft className="h-5 w-5" /></button>
@@ -104,7 +104,7 @@ export default function TravelYear({ trips, invitations = [], onOpenInvitations 
         )}
       </div>
 
-      <div key={view.id} ref={row} className="tab-enter no-scrollbar relative -mx-5 mt-6 flex gap-1.5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-2 sm:px-8" data-scroller>
+      <div key={view.id} ref={row} className="tab-enter no-scrollbar relative -mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mt-6 sm:-mx-8 sm:gap-2 sm:px-8" data-scroller>
         {view.months.map((entry, index) => {
           const on = entry.key === chosen.key;
           const own = entry.items.length > 0;
@@ -144,14 +144,14 @@ export default function TravelYear({ trips, invitations = [], onOpenInvitations 
       </div>
 
       {chosen.idea ? (
-        <div key={chosen.key} className="tab-enter mt-5 flex min-h-[4.5rem] flex-wrap items-center gap-x-6 gap-y-4">
-          <p className="min-w-0 text-lg leading-snug text-muted">
+        <div key={chosen.key} className="tab-enter mt-4 flex min-h-[4.5rem] flex-wrap items-center gap-x-6 gap-y-3 sm:mt-5 sm:gap-y-4">
+          <p className="min-w-0 text-[15px] leading-snug text-muted sm:text-lg sm:leading-snug">
             <strong className="text-ink">{chosen.idea.place.name} in {MONTHS[chosen.month]}.</strong> {chosen.idea.why}. <span className="tnum">About {formatCurrency(chosen.idea.place.avgBudget)} each for {chosen.idea.place.duration}.</span>
           </p>
           <Button to={chosen.idea.to} iconRight={<ArrowRight className="h-4 w-4" />}>Plan it</Button>
         </div>
       ) : (
-        <ul key={chosen.key} className="tab-enter -mx-2 mt-5 grid min-h-[4.5rem] items-center gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul key={chosen.key} className="tab-enter -mx-2 mt-3 sm:mt-5 grid min-h-[4.5rem] items-center gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           {chosen.items.map((item) => {
             const note = item.invite ? 'Invitation' : item.timing.phase === 'after' ? plural(tripDays(item.trip), 'day') : item.timing.short;
             const tone = item.invite ? 'text-amber-700' : 'text-action';

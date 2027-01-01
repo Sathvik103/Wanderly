@@ -18,7 +18,7 @@ function EmptyBanner() {
       <PeakScene />
       <Snow density={1.4} />
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,59,99,0.8),rgba(18,59,99,0.4)_50%,rgba(18,59,99,0)_80%)]" />
-      <div className="relative flex min-h-[28rem] flex-col justify-end p-6 sm:p-10">
+      <div className="relative flex min-h-[21rem] flex-col sm:min-h-[28rem] justify-end p-6 sm:p-10">
         <h1 className="max-w-[11ch] text-[clamp(2.5rem,6vw,5rem)] font-bold leading-[0.96] tracking-[-0.04em]">
           Plan the next one together
         </h1>

@@ -27,7 +27,7 @@ const STEPS = [
   { id: 4, title: 'Go' },
 ];
 
-const QUESTION = 'text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[0.98] tracking-[-0.045em]';
+const QUESTION = 'text-[1.75rem] sm:text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[0.98] tracking-[-0.045em]';
 
 function addDaysToIsoDate(date, days) {
   const [year, month, day] = date.split('-').map(Number);
@@ -459,7 +459,7 @@ export default function CreateTripPage() {
                   placeholder="Goa, or anywhere else"
                   className="line-field mt-6"
                 />
-                <div role="group" aria-label="Places to start with" className="no-scrollbar -mx-4 mt-5 flex snap-x gap-3 overflow-x-auto px-4 py-1.5 sm:-mx-1.5 sm:px-1.5">
+                <div role="group" aria-label="Places to start with" className="no-scrollbar -mx-4 mt-5 flex snap-x gap-3 max-sm:scroll-px-4 overflow-x-auto px-4 py-1.5 sm:-mx-1.5 sm:px-1.5">
                   {places.map((place) => {
                     const name = `${place.name}, ${place.country}`;
                     const on = formData.destination === name;
