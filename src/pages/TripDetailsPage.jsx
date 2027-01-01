@@ -7,6 +7,8 @@ import EmptyState from '../components/EmptyState';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
 import Tabs from '../components/Tabs';
+import Segments from '../components/Segments';
+import { usePhone } from '../hooks/usePhone';
 import TripHeader from '../features/trips/TripHeader';
 import TripOverviewTab from '../features/trips/TripOverviewTab';
 import CompletedTripSummaryView from '../features/trips/CompletedTripSummaryView';
@@ -33,6 +35,15 @@ const TABS = [
   { id: 'map', label: 'Map' },
   { id: 'expenses', label: 'Expenses' },
   { id: 'packing', label: 'Packing' },
+];
+
+/* Eight sections do not fit across a phone, so there they share five tabs. */
+const PHONE_TABS = [
+  { id: 'overview', label: 'Overview', parts: ['overview'] },
+  { id: 'plan', label: 'Plan', parts: ['itinerary', 'map'] },
+  { id: 'travel', label: 'Travel', parts: ['transport', 'packing'] },
+  { id: 'choices', label: 'Choices', parts: ['voting', 'preferences'] },
+  { id: 'money', label: 'Money', parts: ['expenses'] },
 ];
 
 export default function TripDetailsPage() {
@@ -86,6 +97,9 @@ export default function TripDetailsPage() {
       window.scrollTo({ top: anchor.getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' });
     }
   };
+
+  const phone = usePhone();
+  const phoneTab = PHONE_TABS.find((tab) => tab.parts.includes(activeTab));
 
   const trip = getTripById(tripId);
   const hasTripRef = useRef(false);
@@ -321,8 +335,27 @@ export default function TripDetailsPage() {
 
         <div ref={tabsAnchorRef} aria-hidden="true" className="!mt-1 sm:!mt-4" />
         <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:top-[72px] z-20 -mx-4 !mt-0 pt-1 bg-paper px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-          <Tabs label="Trip sections" tabs={TABS} value={activeTab} onChange={changeTab} />
+          {phone ? (
+            <Tabs
+              label="Trip sections"
+              tabs={PHONE_TABS}
+              value={phoneTab.id}
+              onChange={(id) => changeTab(PHONE_TABS.find((tab) => tab.id === id).parts[0])}
+              className="!gap-0 [&>button]:min-w-11 [&>button]:grow [&>button]:px-1"
+            />
+          ) : (
+            <Tabs label="Trip sections" tabs={TABS} value={activeTab} onChange={changeTab} />
+          )}
         </div>
+
+        {phone && phoneTab.parts.length > 1 && (
+          <Segments
+            label={`${phoneTab.label} sections`}
+            options={phoneTab.parts.map((id) => TABS.find((tab) => tab.id === id))}
+            value={activeTab}
+            onChange={changeTab}
+          />
+        )}
 
         {isDuplicatedDraft && isOrganizer && (
           <div role="status" className="flex flex-col gap-3 rounded border border-amber-600/40 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">

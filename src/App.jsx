@@ -1,8 +1,9 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { TripProvider } from './context/TripContext';
 import { ToastProvider } from './context/ToastContext';
+import Detour from './components/Detour';
 import PageStage from './components/PageStage';
 import ProtectedRoute from './components/ProtectedRoute';
 import {
@@ -95,7 +96,7 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<Detour title="We could not find that page" text="The link may be old, or part of it is missing." />} />
             </Routes>
               )}
             </PageStage>

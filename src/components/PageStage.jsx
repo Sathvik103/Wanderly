@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'r
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import Loader from './Loader';
+import PageGuard from './PageGuard';
 import { loadPage } from '../routes';
 import { dissolve } from '../utils/glide';
 
@@ -73,7 +74,9 @@ export default function PageStage({ children }) {
     <>
       {waiting && <div role="status" aria-label="Opening the page" className="line-loader !fixed inset-x-0 top-0 z-[90] !h-[3px]" />}
       {waiting === 'climb' && <div className="loader-in fixed inset-0 z-[80] bg-paper"><Loader full title="Opening the page" /></div>}
-      <Suspense fallback={<Loader full title="Opening the page" />}>{children(shown)}</Suspense>
+      <PageGuard path={shown.pathname}>
+        <Suspense fallback={<Loader full title="Opening the page" />}>{children(shown)}</Suspense>
+      </PageGuard>
     </>
   );
 }
