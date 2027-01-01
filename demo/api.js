@@ -6,7 +6,7 @@ import { buildTransport, withBudget } from './transport.js';
  * in the visitor's browser: any email and password opens it, nothing is sent anywhere, and
  * changes last until the tab is closed. Normal builds leave this file out.
  */
-const STORAGE_KEY = 'wanderly_demo_4';
+const STORAGE_KEY = 'wanderly_demo_5';
 
 const loadState = () => {
   try {

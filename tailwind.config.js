@@ -25,7 +25,7 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
-      fontSize: { xs: ['0.8125rem', { lineHeight: '1.15rem' }] },
+      fontSize: { xs: ['0.875rem', { lineHeight: '1.25rem' }] },
       colors: {
         ink: '#172B45',
         navy: '#123B63',
@@ -39,7 +39,7 @@ export default {
         wash: '#EDF4FB',
         paper: '#F5F9FE',
         line: '#DCE7F2',
-        muted: '#586A81',
+        muted: '#4b5d74',
         teal: { DEFAULT: '#087E8B', 50: '#E8F4F5', 100: '#CDE7E9', 200: '#9DD0D5', 700: '#066470' },
         success: '#16866A',
         warning: '#E6A23C',
@@ -50,7 +50,7 @@ export default {
           200: '#DCE7F2',
           300: '#C5D6E6',
           400: '#8398AE',
-          500: '#586A81',
+          500: '#4b5d74',
           600: '#475A70',
           700: '#172B45',
           800: '#172B45',

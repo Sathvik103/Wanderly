@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronDown, Pause, Play } from 'lucide-react';
+import { ArrowRight, ChevronDown, Pause, Play } from 'lucide-react';
+import DateRange, { shortDate } from '../../components/DateRange';
 import PlacePicker from '../../components/PlacePicker';
 import Snow from '../../components/Snow';
 import { POPULAR_DESTINATIONS } from '../../data/mockData';
@@ -19,6 +20,8 @@ const addDays = (iso, days) => {
 };
 /** The scene takes a second and a half to come to rest; the cards follow a moment after that. */
 const CARDS_AFTER_MS = 2700;
+/* A phone shows the mountain smaller, so it needs less of the photograph. */
+const PEAK_WIDTH = window.innerWidth < 640 ? 1800 : 2400;
 const nameOf = (place) => `${place.name}, ${place.country}`;
 const tripLength = (place) => Math.max(1, (parseInt(place?.duration, 10) || 5) - 1);
 
@@ -152,7 +155,7 @@ export default function HeroScene() {
         </h1>
 
         <div ref={range} aria-hidden="true" className="layer inset-0 origin-[50%_60%]">
-          <div className="hero-plate plate" style={masked(PHOTOS.peak, 'peak-range', 2400)}>
+          <div className="hero-plate plate" style={masked(PHOTOS.peak, 'peak-range', PEAK_WIDTH)}>
             <div className="h-full bg-[linear-gradient(180deg,transparent_52%,rgba(18,59,99,0.72)_86%)]" />
           </div>
         </div>
@@ -161,7 +164,7 @@ export default function HeroScene() {
         </div>
         <Snow depth={[0, 0.45]} density={1.1} />
         <div ref={near} aria-hidden="true" className="layer inset-0 origin-[50%_78%]">
-          <div className="hero-plate plate" style={masked(PHOTOS.peak, 'peak-near', 2400)} />
+          <div className="hero-plate plate" style={masked(PHOTOS.peak, 'peak-near', PEAK_WIDTH)} />
         </div>
         <Snow depth={[0.45, 1]} density={0.6} />
         <div ref={bank} aria-hidden="true" className="layer inset-x-[-8%] top-[78%] h-[190%]">
@@ -190,6 +193,7 @@ export default function HeroScene() {
                 cycle.ref.current = element;
               }}
               {...cycle.holdProps}
+              onKeyDown={(event) => ({ ArrowRight: cycle.next, ArrowLeft: cycle.prev })[event.key]?.()}
               onTouchStart={(event) => { swipe.current = event.touches[0].clientX; }}
               onTouchEnd={(event) => {
                 const moved = event.changedTouches[0].clientX - swipe.current;
@@ -229,37 +233,21 @@ export default function HeroScene() {
                   );
                 })}
               </div>
-              <div className="absolute -bottom-2 -right-2 flex flex-col gap-2 sm:-left-16 sm:bottom-0 sm:right-auto">
-                <button
-                  type="button"
-                  aria-label="Next place"
-                  onClick={cycle.next}
-                  className="tap relative hidden h-12 w-12 items-center justify-center rounded-full bg-white text-navy shadow-float hover:bg-pale sm:flex"
-                >
-                  <ArrowRight className="h-5 w-5" />
+              <button
+                type="button"
+                aria-label={cycle.playing ? 'Pause the places' : 'Play the places'}
+                onClick={() => cycle.setPlaying((value) => !value)}
+                className="tap absolute -bottom-2 -right-2 flex h-11 w-11 items-center justify-center rounded-full text-white sm:-left-14 sm:bottom-0 sm:right-auto"
+              >
+                <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-navy/80 sm:h-10 sm:w-10">
+                  {cycle.playing ? <Pause className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} /> : <Play className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />}
                   {cycle.running && (
-                    <svg key={front} viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
-                      <circle cx="24" cy="24" r="22.5" pathLength="1" className="ring-fill" style={{ '--wait': `${cycle.delay}ms` }} />
+                    <svg key={front} viewBox="0 0 48 48" className="absolute inset-0 hidden h-full w-full -rotate-90 sm:block" aria-hidden="true">
+                      <circle cx="24" cy="24" r="22.5" pathLength="1" className="ring-fill !stroke-white" style={{ '--wait': `${cycle.delay}ms` }} />
                     </svg>
                   )}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Previous place"
-                  onClick={cycle.prev}
-                  className="tap hidden h-12 w-12 items-center justify-center rounded-full bg-white text-navy shadow-float hover:bg-pale sm:flex"
-                >
-                  <ArrowLeft className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={cycle.playing ? 'Pause the places' : 'Play the places'}
-                  onClick={() => cycle.setPlaying((value) => !value)}
-                  className="tap flex h-11 w-11 items-center justify-center rounded-full text-white sm:h-12 sm:w-12 sm:bg-navy sm:shadow-float sm:hover:bg-action"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full max-sm:bg-navy max-sm:shadow-float">{cycle.playing ? <Pause className="h-4 w-4" fill="currentColor" strokeWidth={0} /> : <Play className="h-4 w-4" fill="currentColor" strokeWidth={0} />}</span>
-                </button>
-              </div>
+                </span>
+              </button>
             </div>
             </div>
           </div>
@@ -285,31 +273,23 @@ export default function HeroScene() {
                 </button>
               )}
             />
-            <Field id="hero-start" title="From">
-              <input
-                id="hero-start"
-                type="date"
-                required
-                min={today}
-                value={plan.start}
-                onChange={(event) => {
-                  const start = event.target.value;
-                  setPlan((previous) => ({ ...previous, start, end: previous.end < start ? start : previous.end }));
-                }}
-                className={fieldClass}
-              />
-            </Field>
-            <Field id="hero-end" title="Until">
-              <input
-                id="hero-end"
-                type="date"
-                required
-                min={plan.start || today}
-                value={plan.end}
-                onChange={(event) => setPlan((previous) => ({ ...previous, end: event.target.value }))}
-                className={fieldClass}
-              />
-            </Field>
+            <DateRange
+              start={plan.start}
+              end={plan.end}
+              min={today}
+              onChange={(start, end) => setPlan((previous) => ({ ...previous, start, end }))}
+              className="col-span-2"
+              trigger={({ open, toggle }) => (
+                <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={toggle} className={`grid w-full grid-cols-2 gap-1 rounded-xl text-left transition-colors hover:bg-wash ${open ? 'bg-wash' : ''}`}>
+                  {[['From', plan.start], ['Until', plan.end]].map(([name, date]) => (
+                    <span key={name} className="block min-w-0 px-3 pb-1 pt-1.5 sm:px-4 sm:pb-2 sm:pt-2.5">
+                      <span className="block text-sm text-muted">{name}</span>
+                      <span className="tnum mt-0.5 flex h-7 items-center truncate text-base font-semibold text-ink">{shortDate(date)}</span>
+                    </span>
+                  ))}
+                </button>
+              )}
+            />
             <Field id="hero-travellers" title="Travellers" className="hidden sm:block">
               <input
                 id="hero-travellers"

@@ -4,6 +4,7 @@ import MemberAvatar from '../../components/MemberAvatar';
 import { formatCurrency } from '../../utils/formatters';
 import { calculateExpenseSplits } from '../../utils/splitCalculator';
 import { prefersStill, useScene } from '../../hooks/useScene';
+import { useNear } from '../../hooks/useNear';
 import { PHOTOS, photo } from './scenery';
 
 /* One example trip, reused by every fragment so the numbers agree with each other. */
@@ -280,6 +281,7 @@ export default function TripStack() {
   const stage = useRef(null);
   const [at, setAt] = useState(0);
   const [seen, setSeen] = useState(false);
+  const near = useNear(stage);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
@@ -329,9 +331,8 @@ export default function TripStack() {
                 <img
                   key={card.id}
                   data-pan
-                  src={photo(card.photo, 1600)}
+                  src={near ? photo(card.photo, window.innerWidth < 640 ? 1000 : 1600) : undefined}
                   alt={index === at ? card.alt : ''}
-                  loading="lazy"
                   className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out will-change-transform ${index === at ? '' : 'opacity-0'}`}
                 />
               ))}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Copy, Calendar } from 'lucide-react';
 import Modal from '../../components/Modal';
+import DateField from '../../components/DateField';
 import Button from '../../components/Button';
 import { getTripDurationDays, getUtcTodayIsoDate } from '../../utils/formatters';
 
@@ -97,39 +98,19 @@ export default function DuplicateTripModal({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="field-label">
-              Start date
-            </label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                if (endDate && e.target.value > endDate) {
-                  setEndDate(e.target.value);
-                }
-                setError('');
-              }}
-              className="field"
-            />
-          </div>
-          <div>
-            <label className="field-label">
-              End date
-            </label>
-            <input
-              type="date"
-              value={endDate}
-              min={startDate || undefined}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setError('');
-              }}
-              className="field"
-            />
-          </div>
+        <div>
+          <p className="field-label">Dates</p>
+          <DateField
+            compact
+            start={startDate}
+            end={endDate}
+            min={getUtcTodayIsoDate()}
+            onChange={(start, end) => {
+              setStartDate(start);
+              setEndDate(end);
+              setError('');
+            }}
+          />
         </div>
 
         {durationDays > 0 && (

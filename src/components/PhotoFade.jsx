@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import SmartImage from './SmartImage';
 import { useCycle } from '../hooks/useCycle';
+import { useNear } from '../hooks/useNear';
 
 /**
  * Photographs that dissolve into each other inside a `relative overflow-hidden` box, each one
@@ -9,6 +10,8 @@ import { useCycle } from '../hooks/useCycle';
  * `poster` already on screen can stand in for the first one. Pass a `cycle` to control it from outside.
  */
 export default function PhotoFade({ photos, cycle: outer, offset = 0, delay = 5200, eager = false, poster = '' }) {
+  const box = useRef(null);
+  const near = useNear(box, eager);
   const own = useCycle(photos.length, { delay, offset });
   const cycle = outer || own;
   const wanted = Math.min(cycle.index, photos.length - 1);
@@ -22,6 +25,10 @@ export default function PhotoFade({ photos, cycle: outer, offset = 0, delay = 52
   const wantedSrc = photos[wanted]?.src;
   useEffect(() => {
     if (wanted === current || !wantedSrc) return undefined;
+    if (!near) {
+      setCurrent(wanted);
+      return undefined;
+    }
     let live = true;
     const timer = window.setTimeout(() => setSlow(true), 300);
     const show = () => {
@@ -37,20 +44,20 @@ export default function PhotoFade({ photos, cycle: outer, offset = 0, delay = 52
       live = false;
       window.clearTimeout(timer);
     };
-  }, [wanted, wantedSrc, current]);
+  }, [wanted, wantedSrc, current, near]);
 
   // Fetch the next picture early so it never dissolves into an empty frame, but after the page's own.
   const following = photos[(current + 1) % photos.length]?.src;
   useEffect(() => {
-    if (!following) return undefined;
+    if (!following || !near) return undefined;
     const timer = window.setTimeout(() => { new Image().src = following; }, 1200);
     return () => window.clearTimeout(timer);
-  }, [following]);
+  }, [following, near]);
 
   return (
-    <div ref={outer ? undefined : own.ref} aria-hidden="true" className="absolute inset-0">
+    <div ref={(element) => { box.current = element; if (!outer) own.ref.current = element; }} aria-hidden="true" className="absolute inset-0">
       {poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-      {layers.current.map(({ key, index }) => photos[index] && (
+      {near && layers.current.map(({ key, index }) => photos[index] && (
         <div key={key} className={`absolute inset-0 ${key ? 'photo-in' : ''}`}>
           <SmartImage src={photos[index].src} alt="" eager={eager || key > 0} className="photo-drift h-full w-full object-cover" />
         </div>

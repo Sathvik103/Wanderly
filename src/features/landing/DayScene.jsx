@@ -7,6 +7,9 @@ import { getMood } from '../../data/moods';
 import { useCycle } from '../../hooks/useCycle';
 import { useScene } from '../../hooks/useScene';
 
+/* As large as the window and no larger. Phones get the tall middle of each picture. */
+const SIZE = window.innerWidth < 640 ? [760, 1520] : [Math.min(2000, Math.max(1200, Math.ceil(window.innerWidth / 200) * 200))];
+
 const PLACES = [
   ['Kashmir', 'dest-kashmir'],
   ['Goa', 'dest-goa'],
@@ -14,7 +17,7 @@ const PLACES = [
   ['Rajasthan', 'dest-jaipur'],
 ].map(([label, id]) => {
   const place = POPULAR_DESTINATIONS.find((item) => item.id === id);
-  return { label, place, day: getMood(place, 2000) };
+  return { label, place, day: getMood(place, ...SIZE) };
 });
 
 /** One day somewhere, from first light to evening, filling the window. */

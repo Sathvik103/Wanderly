@@ -17,13 +17,13 @@ export const shortDate = (date) => {
   return `${weekday} ${day} ${MONTHS[month - 1].slice(0, 3)}`;
 };
 
-function Month({ year, month, start, end, hover, min, focus, onPick, onHover, onFocusDay }) {
+export function Month({ bare = false, year, month, start, end, hover, min, max, focus, onPick, onHover, onFocusDay }) {
   const lead = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const until = end || (hover && hover > start ? hover : null);
   return (
     <div className="min-w-0 flex-1">
-      <p className="tnum text-center text-lg font-bold tracking-[-0.02em]">{MONTHS[month]} {year}</p>
+      {!bare && <p className="tnum text-center text-lg font-bold tracking-[-0.02em]">{MONTHS[month]} {year}</p>}
       <div aria-hidden="true" className="mt-3 grid grid-cols-7 text-center text-sm text-muted">
         {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((name) => <span key={name}>{name}</span>)}
       </div>
@@ -33,7 +33,7 @@ function Month({ year, month, start, end, hover, min, focus, onPick, onHover, on
           const from = date === start;
           const to = date === until;
           const inside = until && date > start && date < until;
-          const off = date < min;
+          const off = date < min || date > max;
           return (
             <button
               key={date}
@@ -61,7 +61,7 @@ function Month({ year, month, start, end, hover, min, focus, onPick, onHover, on
 }
 
 /** Two dates on one calendar: press the first day, then the last. */
-export default function DateRange({ start, end, min, onChange, trigger }) {
+export default function DateRange({ start, end, min, onChange, trigger, className = '' }) {
   const anchor = useRef(null);
   const grid = useRef(null);
   const [open, setOpen] = useState(false);
@@ -119,7 +119,7 @@ export default function DateRange({ start, end, min, onChange, trigger }) {
   const nights = draft.start && (draft.end || hover) ? nightsBetween(draft.start, draft.end || hover) : 0;
 
   return (
-    <div ref={anchor} className="min-w-0">
+    <div ref={anchor} className={`min-w-0 ${className}`}>
       {trigger({ open, toggle: () => setOpen((now) => !now) })}
       {open && (
         <Popover anchor={anchor} onClose={() => setOpen(false)} label="Travel dates" width={700}>

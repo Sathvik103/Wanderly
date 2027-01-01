@@ -32,7 +32,7 @@
     --pale: #dceeff;
     --paper: #f5f9fe;
     --line: #dce7f2;
-    --muted: #586a81;
+    --muted: #4b5d74;
     --teal: #087e8b;
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -160,7 +160,7 @@
   select.field {
     appearance: none;
     padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23586A81' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5d74' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 0.9rem center;
     background-repeat: no-repeat;
     background-size: 1.15rem;

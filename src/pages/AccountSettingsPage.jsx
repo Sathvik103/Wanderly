@@ -13,13 +13,13 @@ import {
   Save,
   MapPin,
   Phone,
-  CalendarDays,
   User,
 } from 'lucide-react';
 import TagPicker from '../components/TagPicker';
 import { FOOD_PREFERENCES, TRAVEL_INTERESTS } from '../data/mockData';
 import PageHeader from '../components/PageHeader';
 import DashboardLayout from '../layouts/DashboardLayout';
+import DayPicker from '../components/DayPicker';
 import Button from '../components/Button';
 import MemberAvatar from '../components/MemberAvatar';
 import PasswordRequirementsChecklist from '../components/PasswordRequirementsChecklist';
@@ -411,7 +411,7 @@ export default function AccountSettingsPage() {
                     value={profileForm.phoneNumber}
                     onChange={(event) => updateProfileField('phoneNumber', event.target.value)}
                     className={`${PROFILE_INPUT_CLASS} pl-10`}
-                    placeholder="+1 555 123 4567"
+                    placeholder="+91 98765 43210"
                   />
                 </div>
               </div>
@@ -433,17 +433,7 @@ export default function AccountSettingsPage() {
                 <label htmlFor="profile-birthday" className="field-label">
                   Date of birth
                 </label>
-                <div className="relative">
-                  <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <input
-                    id="profile-birthday"
-                    type="date"
-                    max={new Date().toISOString().slice(0, 10)}
-                    value={profileForm.dateOfBirth}
-                    onChange={(event) => updateProfileField('dateOfBirth', event.target.value)}
-                    className={`${PROFILE_INPUT_CLASS} pl-10`}
-                  />
-                </div>
+                <DayPicker far id="profile-birthday" label="Date of birth" max={new Date().toISOString().slice(0, 10)} value={profileForm.dateOfBirth} onChange={(date) => updateProfileField('dateOfBirth', date)} />
               </div>
               <div>
                 <label htmlFor="profile-bio" className="field-label">
@@ -496,7 +486,7 @@ export default function AccountSettingsPage() {
                     value={profileForm.emergencyContactPhone}
                     onChange={(event) => updateProfileField('emergencyContactPhone', event.target.value)}
                     className={PROFILE_INPUT_CLASS}
-                    placeholder="+1 555 123 4567"
+                    placeholder="+91 98765 43210"
                   />
                 </div>
               </div>

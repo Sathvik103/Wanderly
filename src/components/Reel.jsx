@@ -7,7 +7,7 @@ const wrap = (value, size) => ((((value + size / 2) % size) + size) % size) - si
  * An endless row of cards standing round a wide drum: the chosen one is nearest and faces you, the
  * others turn away and sink into `haze`, the colour of the page behind. It follows `cycle` (see useCycle), can be dragged
  * or swiped with momentum, and answers to the arrow keys. The page itself scrolls past freely.
- * `children(item, { active, index })` draws one card.
+ * `children(item, { active, away, index })` draws one card; `away` counts the cards from the centre.
  */
 export default function Reel({ items, cycle, cardClass, bend = 13, gap = 24, haze = '#0F2138',  label, children, className = '' }) {
   const stage = useRef(null);
@@ -181,7 +181,7 @@ export default function Reel({ items, cycle, cardClass, bend = 13, gap = 24, haz
           >
             {/* One clip around picture and haze together, so a turned card has a single clean edge. */}
             <div className="absolute inset-0 [clip-path:inset(1px_round_1.5rem)]">
-              {children(items[real], { active, index: real, go: () => cycle.go(real) })}
+              {children(items[real], { active, away: Math.abs(wrap(index - centre, count)), index: real, go: () => cycle.go(real) })}
             </div>
             <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 [clip-path:inset(1px_round_1.5rem)]" style={{ backgroundColor: haze }} />
           </div>

@@ -7,25 +7,11 @@ import LogoutConfirmModal from '../components/LogoutConfirmModal';
 import MemberAvatar from '../components/MemberAvatar';
 import { useAuth } from '../context/AuthContext';
 
+/** Everything inside a trip belongs to Trips, whichever of its tabs is open. */
 function isActiveItem(item, location) {
-  const tripTab = new URLSearchParams(location.search).get('tab');
-
-  if (item.id === 'dashboard') {
-    return location.pathname === '/dashboard' && location.hash !== '#trips';
-  }
-  if (item.id === 'trips') {
-    return location.pathname === '/trips' ||
-      (location.pathname === '/dashboard' && location.hash === '#trips') ||
-      (location.pathname.startsWith('/trips/') && !['expenses', 'voting'].includes(tripTab));
-  }
-  if (item.id === 'expenses') {
-    return location.pathname === '/expenses' ||
-      (location.pathname.startsWith('/trips/') && tripTab === 'expenses');
-  }
-  if (item.id === 'group') {
-    return location.pathname === '/group' ||
-      (location.pathname.startsWith('/trips/') && tripTab === 'voting');
-  }
+  const onTripsList = location.pathname === '/dashboard' && location.hash === '#trips';
+  if (item.id === 'dashboard') return location.pathname === '/dashboard' && !onTripsList;
+  if (item.id === 'trips') return location.pathname === '/trips' || location.pathname.startsWith('/trips/') || onTripsList;
   return location.pathname === item.to;
 }
 

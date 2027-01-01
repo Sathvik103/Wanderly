@@ -34,7 +34,7 @@ function EmptyBanner() {
 }
 
 function TripBanner({ trip }) {
-  const photos = useMemo(() => getTripPhotos(trip, { width: window.innerWidth < 640 ? 1000 : 2000, max: 6 }), [trip]);
+  const photos = useMemo(() => getTripPhotos(trip, { width: 1600, max: 6 }), [trip]);
   const cycle = useCycle(photos.length, { delay: 6000 });
   const timing = getTiming(trip);
 

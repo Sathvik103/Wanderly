@@ -165,10 +165,10 @@ const ANYWHERE = [
 const TIMES = ['Morning', 'Midday', 'At the table', 'Evening'];
 
 /** Four scenes from the trip: [{ time, src, title, text }]. */
-export function getMood({ name = '', destination = '' } = {}, width = 1200) {
+export function getMood({ name = '', destination = '' } = {}, width = 1200, height = 0) {
   const found = MOODS.find((mood) => mood.match.test(`${destination} ${name}`));
   return (found?.scenes || ANYWHERE)
-    .map((scene, index) => scene && { time: TIMES[index], src: unsplash(scene[0], width), title: scene[1], text: scene[2] })
+    .map((scene, index) => scene && { time: TIMES[index], src: unsplash(scene[0], width, height), title: scene[1], text: scene[2] })
     .filter(Boolean);
 }
 

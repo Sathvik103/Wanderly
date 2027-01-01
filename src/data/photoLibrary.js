@@ -124,8 +124,15 @@ const ANYWHERE = [
   ['1504280390367-361c6d9f38f4', 'Waking up outside'],
 ];
 
-export const unsplash = (id, width = 1400) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=78`;
+/** With a `height` the picture is cut to shape before it is sent, which a tall phone screen needs. */
+export const unsplash = (id, width = 1400, height = 0) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}${height ? `&h=${height}` : ''}&q=80`;
+
+/** A few shared sizes, so one photograph used in several places is only fetched once. */
+const sharedWidth = (width) => {
+  const sizes = window.innerWidth < 640 ? [200, 640, 900] : [200, 640, 1100, 1600, 2000];
+  return sizes.find((size) => size >= width) || sizes[sizes.length - 1];
+};
 
 const photoKey = (src = '') => src.match(/photo-(\d+)/)?.[1] || src;
 export const atWidth = (src, width) =>
@@ -135,7 +142,8 @@ export const atWidth = (src, width) =>
  * Every picture a trip can show: its cover, the photographs of its own stops, then the region's.
  * Returns [{ src, caption }], never empty, without repeats.
  */
-export function getTripPhotos(trip = {}, { width = 1400, max = 7, min = 4 } = {}) {
+export function getTripPhotos(trip = {}, { width: asked = 1400, max = 7, min = 4 } = {}) {
+  const width = sharedWidth(asked);
   const region = REGIONS.find((entry) => entry.match.test(`${trip.destination || ''} ${trip.name || ''}`));
   const seen = new Set();
   const photos = [];

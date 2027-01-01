@@ -99,7 +99,7 @@ export default function DailyRouteMap({
       popupEl.append(badgeEl, titleEl);
       if (stop.timeWindow) {
         const timeEl = document.createElement('div');
-        timeEl.style.cssText = 'font-size:12px;color:#586A81;margin-top:3px;';
+        timeEl.style.cssText = 'font-size:12px;color:#4b5d74;margin-top:3px;';
         timeEl.textContent = stop.timeWindow;
         popupEl.append(timeEl);
       }

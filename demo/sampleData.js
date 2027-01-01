@@ -56,6 +56,11 @@ export const members = [
     preferencesSubmitted: false,
   },
 ];
+const lasts = (from, to) => {
+  const [a, b] = [from, to].map((time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3)));
+  const hours = (b - a) / 60;
+  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+};
 const act = (id, title, s, e, c, coords, x = {}) => ({
   id,
   title,
@@ -66,8 +71,7 @@ const act = (id, title, s, e, c, coords, x = {}) => ({
   slot: s < '12' ? 'Morning' : s < '16' ? 'Afternoon' : 'Evening',
   location: 'Meghalaya, India',
   address: 'East Khasi Hills, Meghalaya',
-  description: 'A quiet stop with good views; allow time to walk around and take photographs before moving on.',
-  duration: '2 hours',
+  duration: lasts(s, e),
   priceStatus: 'estimated',
   travelTimeMinutes: 35,
   travelDistanceKm: 14.2,
@@ -141,9 +145,9 @@ const trip = {
       paceNote: 'Easy pace',
       budgetBreakdown: bb,
       activities: [
-        act('a1', "Ward's Lake", '09:30', '10:30', 50, [25.5733, 91.8885], { rating: 4.4, reviewCount: 210, image: img('1473448912268-2022ce9509d8') }),
-        act('a2', 'Don Bosco Museum of Indigenous Cultures', '11:15', '13:15', 150, [25.5942, 91.9025]),
-        act('a3', 'Police Bazaar', '16:00', '18:00', 0, [25.5772, 91.8832]),
+        act('a1', "Ward's Lake", '09:30', '10:30', 50, [25.5733, 91.8885], { rating: 4.4, reviewCount: 210, image: img('1473448912268-2022ce9509d8'), description: 'A boathouse, a wooden bridge and ducks that expect to be fed. Loveliest before the town wakes up.' }),
+        act('a2', 'Don Bosco Museum of Indigenous Cultures', '11:15', '13:15', 150, [25.5942, 91.9025], { description: 'Seven floors of weaving, hunting and music from all over the north-east, then a walkway around the roof.' }),
+        act('a3', 'Police Bazaar', '16:00', '18:00', 0, [25.5772, 91.8832], { description: 'The whole town comes here in the evening. Try the grilled corn and the momos, and carry small notes.' }),
       ],
       mealBreaks: [
         { meal: 'Lunch', timeWindow: '13:15 to 14:15', note: 'Khasi thali near the museum' },
@@ -167,9 +171,9 @@ const trip = {
       date: '2027-01-21',
       budgetBreakdown: bb,
       activities: [
-        act('b1', 'Double Decker Living Root Bridge', '07:30', '11:30', 100, [25.2515, 91.6707], { image: img('1448375240586-882707db888b') }),
-        act('b2', 'Nohkalikai Falls', '14:00', '15:30', 50, [25.2756, 91.6858], { image: img('1625826415766-001bd75aaf52') }),
-        act('b3', 'Mawsmai Cave', '16:00', '17:00', 50, [25.2448, 91.7242]),
+        act('b1', 'Double Decker Living Root Bridge', '07:30', '11:30', 100, [25.2515, 91.6707], { image: img('1448375240586-882707db888b'), description: 'Living roots, trained over the river for generations. About 3,500 steps each way, so start early.' }),
+        act('b2', 'Nohkalikai Falls', '14:00', '15:30', 50, [25.2756, 91.6858], { image: img('1625826415766-001bd75aaf52'), description: 'A single drop into a blue-green pool. Cloud often hides it, and it is worth waiting for it to clear.' }),
+        act('b3', 'Mawsmai Cave', '16:00', '17:00', 50, [25.2448, 91.7242], { description: 'A lit path through narrow limestone. Ten minutes inside, some of it bent double.' }),
       ],
     },
     {
@@ -178,8 +182,8 @@ const trip = {
       date: '2027-01-22',
       budgetBreakdown: bb,
       activities: [
-        act('c1', 'Umngot River boats', '09:00', '11:00', 400, [25.1848, 92.0168], { image: img('1501785888041-af3ef285b470') }),
-        act('c2', 'Mawlynnong village', '12:00', '14:00', 50, [25.2018, 91.9164], { image: img('1622308644420-b20142dc993c') }),
+        act('c1', 'Umngot River boats', '09:00', '11:00', 400, [25.1848, 92.0168], { image: img('1501785888041-af3ef285b470'), description: 'On a clear day the boat looks as if it is floating in air. Life jackets are on board.' }),
+        act('c2', 'Mawlynnong village', '12:00', '14:00', 50, [25.2018, 91.9164], { image: img('1622308644420-b20142dc993c'), description: 'Bamboo bins, swept paths and flowers at every door. Climb the treehouse for a view into Bangladesh.' }),
       ],
     },
   ],
@@ -216,7 +220,7 @@ const trip = {
       estimatedCost: 600,
       likes: 2,
       dislikes: 1,
-      image: '',
+      image: img('1554118811-1e0d58224f24'),
     },
     {
       id: 'v3',
@@ -292,16 +296,16 @@ const done = {
   ],
   itinerary: [
     place(1, 'Anjuna', '2026-02-10', [
-      act('ga1', 'Villa check-in', '14:00', '15:00', 0, [15.5735, 73.7414], goa),
-      act('ga2', 'Anjuna beach', '16:30', '19:00', 0, [15.5829, 73.7434], { ...goa, image: img('1560179406-1c6c60e0dc76') }),
+      act('ga1', 'Villa check-in', '14:00', '15:00', 0, [15.5735, 73.7414], { ...goa, description: 'Drop the bags, choose the beds, and send someone out for cold drinks.' }),
+      act('ga2', 'Anjuna beach', '16:30', '19:00', 0, [15.5829, 73.7434], { ...goa, image: img('1560179406-1c6c60e0dc76'), description: 'Rock pools at low tide and a long orange sunset. The shacks fill up by seven.' }),
     ]),
     place(2, 'Panjim', '2026-02-11', [
-      act('gb1', 'Fontainhas walk', '09:00', '11:30', 0, [15.4968, 73.8313], goa),
-      act('gb2', 'Dona Paula', '16:00', '18:00', 0, [15.4529, 73.8043], { ...goa, image: img('1582972236019-ea4af5ffe587') }),
+      act('gb1', 'Fontainhas walk', '09:00', '11:30', 0, [15.4968, 73.8313], { ...goa, description: 'Yellow, blue and red Portuguese houses, with a bakery on almost every corner.' }),
+      act('gb2', 'Dona Paula', '16:00', '18:00', 0, [15.4529, 73.8043], { ...goa, image: img('1582972236019-ea4af5ffe587'), description: 'Two rivers meet the sea here. Go for the breeze and the last of the light.' }),
     ]),
     place(3, 'Palolem', '2026-02-12', [
-      act('gc1', 'Kayaks to Butterfly beach', '08:00', '11:00', 900, [15.0189, 73.9997], { ...goa, image: img('1512343879784-a960bf40e7f2') }),
-      act('gc2', 'Palolem huts', '13:00', '17:00', 0, [15.01, 74.0232], { ...goa, image: img('1614082242765-7c98ca0f3df3') }),
+      act('gc1', 'Kayaks to Butterfly beach', '08:00', '11:00', 900, [15.0189, 73.9997], { ...goa, image: img('1512343879784-a960bf40e7f2'), description: 'Paddle out while the sea is flat. Dolphins come by most mornings.' }),
+      act('gc2', 'Palolem huts', '13:00', '17:00', 0, [15.01, 74.0232], { ...goa, image: img('1614082242765-7c98ca0f3df3'), description: 'A hut on the sand, a slow lunch, and nothing else on the list.' }),
     ]),
   ],
 };

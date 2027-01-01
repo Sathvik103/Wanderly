@@ -89,7 +89,7 @@ export default function TravelYear({ trips, invitations = [], onOpenInvitations 
     setPicked('');
   };
   const arrow = 'tap flex h-11 w-11 items-center justify-center rounded-full bg-wash text-navy hover:bg-pale disabled:opacity-35';
-  const width = view.months.length < 5 ? 1400 : 600;
+  const width = view.months.length < 5 ? 1400 : 640;
 
   return (
     <section aria-label={view.title} className="panel p-5 sm:p-8">

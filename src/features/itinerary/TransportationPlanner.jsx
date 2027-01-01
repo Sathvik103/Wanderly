@@ -286,6 +286,14 @@ function humanizePlanNote(note) {
 /**
  * Assigns Cheapest / Fastest / Best value only when >= 2 options provide verified/comparable metrics.
  */
+/** "Next day" when a journey that leaves at a clock time runs past midnight. */
+function arrivesLater(start, minutes) {
+  const time = /^(\d{1,2}):(\d{2})$/.exec(start || '');
+  if (!time || !hasAmount(minutes)) return '';
+  const days = Math.floor((Number(time[1]) * 60 + Number(time[2]) + Number(minutes)) / 1440);
+  return days < 1 ? '' : days === 1 ? 'Next day' : `${days} days later`;
+}
+
 function qualityLabels(options, option) {
   const labels = [];
   const priced = options.filter((entry) => hasAmount(entry.farePerPersonINR));
@@ -386,6 +394,7 @@ function JourneyOption({
   const clock = (value) => (value && !/^\d{1,2}:\d{2}/.test(value) ? formatTimestamp(value) : value) || '';
   const from = option.departureStation || option.departurePoint;
   const to = option.arrivalStation || option.arrivalPoint;
+  const later = arrivesLater(clock(option.departureAt), option.durationMinutes);
   const facts = [
     formatTransferLabel(option.transferCount),
     totalKm !== null && `${totalKm} km`,
@@ -426,7 +435,7 @@ function JourneyOption({
           </div>
           <div className="mt-2.5 flex justify-between gap-6 text-[15px] leading-snug text-muted">
             <span className="[overflow-wrap:anywhere]">{from}</span>
-            <span className="text-right [overflow-wrap:anywhere]">{to}</span>
+            <span className="text-right [overflow-wrap:anywhere]">{later && <span className="block font-semibold text-ink">{later}</span>}{to}</span>
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-5">
             <p className="text-[15px]">{facts.join(', ')}</p>
@@ -533,7 +542,7 @@ function JourneyOption({
                     </p>
                     {(leg.departureAt || leg.arrivalAt) && (
                       <p className="font-medium text-muted">
-                        {leg.departureAt || ''} to {leg.arrivalAt || ''}
+                        {leg.departureAt || ''} to {leg.arrivalAt || ''}{arrivesLater(leg.departureAt, leg.durationMinutes) && `, ${arrivesLater(leg.departureAt, leg.durationMinutes).toLowerCase()}`}
                       </p>
                     )}
                     <p className="text-muted">{humanizeLegFare(leg, option)}</p>

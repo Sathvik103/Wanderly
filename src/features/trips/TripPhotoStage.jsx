@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import CycleControls from '../../components/CycleControls';
 import PhotoViewer from '../../components/PhotoViewer';
@@ -10,9 +10,16 @@ import { getTiming } from '../../utils/tripInsights';
 
 /** The trip's photographs as a film running the full width of the window behind the countdown. */
 export default function TripPhotoStage({ trip }) {
-  const photos = useMemo(() => getTripPhotos(trip, { width: window.innerWidth < 640 ? 1000 : 1800, max: 8 }), [trip]);
+  const photos = useMemo(() => getTripPhotos(trip, { width: 1600, max: 8 }), [trip]);
   const cycle = useCycle(photos.length, { delay: 4600 });
   const [viewing, setViewing] = useState(null);
+  // First the photographs in view, then, once the page has settled, one more on either side.
+  const [reach, setReach] = useState(1);
+  const fetched = useRef(new Set());
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReach(2), 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
   const timing = getTiming(trip);
   const caption = photos[cycle.index]?.caption;
 
@@ -28,7 +35,9 @@ export default function TripPhotoStage({ trip }) {
         className="h-[27rem] sm:h-[31rem]"
         cardClass="w-[calc(100vw-2rem)] max-w-[70rem] sm:w-[calc(100vw-9rem)]"
       >
-        {(photo, { active, index, go }) => (
+        {(photo, { active, away, index, go }) => {
+          if (away <= reach) fetched.current.add(photo.src);
+          return (
           <button
             type="button"
             tabIndex={active ? 0 : -1}
@@ -37,11 +46,12 @@ export default function TripPhotoStage({ trip }) {
             className="relative block h-full w-full bg-navy [clip-path:inset(0_round_1.5rem)] focus-visible:-outline-offset-4 focus-visible:outline-white"
           >
             <span data-pan className="absolute inset-0 block will-change-transform">
-              <SmartImage src={photo.src} alt="" eager={index < 2} className="h-full w-full object-cover" />
+              {fetched.current.has(photo.src) && <SmartImage src={photo.src} alt="" eager={index < 2} className="h-full w-full object-cover" />}
             </span>
             <span className={`absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.3)_0%,rgba(15,33,56,0.04)_34%,rgba(15,33,56,0.86)_100%)] transition-opacity duration-500 ${active ? '' : 'opacity-50'}`} />
           </button>
-        )}
+          );
+        }}
       </Reel>
 
       <div className="pointer-events-none absolute inset-0 mx-auto flex w-[calc(100vw-2rem)] max-w-[70rem] flex-col justify-between p-5 pb-9 text-white sm:w-[calc(100vw-9rem)] sm:p-9 sm:pb-12">

@@ -12,7 +12,7 @@ export default function PlaceGallery({ destinations, onSelect }) {
   const cycle = useCycle(destinations.length, { delay: 3600, start: 1 });
 
   return (
-    <section ref={cycle.ref} {...cycle.holdProps} className="overflow-hidden bg-navy pb-16 pt-20 text-white sm:pb-20 sm:pt-28">
+    <section ref={cycle.ref} {...cycle.holdProps} className="overflow-hidden bg-navy pb-12 pt-20 text-white sm:pb-14 sm:pt-28">
       <div className="frame flex flex-wrap items-end justify-between gap-5">
         <h2 className="text-[clamp(2.4rem,6vw,5rem)] font-bold leading-[0.98] tracking-[-0.04em]">Start with a place</h2>
         <Button to="/explore" variant="inverseOutline" iconRight={<ArrowRight className="h-4 w-4" />}>

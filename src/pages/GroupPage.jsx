@@ -81,7 +81,7 @@ function Person({ person }) {
           {person.trips.map(({ trip, member }) => (
             <li key={trip.id} className="snap-start">
               <Link to={`/trips/${trip.id}`} className="tap group relative flex h-36 flex-col justify-end overflow-hidden rounded-2xl p-4">
-                <SmartImage src={getTripPhotos(trip, { width: 700, max: 1 })[0]?.src} alt="" className="photo-zoom absolute inset-0 h-full w-full object-cover" />
+                <SmartImage src={getTripPhotos(trip, { width: 640, max: 1 })[0]?.src} alt="" className="photo-zoom absolute inset-0 h-full w-full object-cover" />
                 <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,56,0.05),rgba(15,33,56,0.88))]" />
                 <span className="relative text-lg font-bold leading-tight tracking-[-0.02em]">{trip.name}</span>
                 <span className="relative text-[15px]">{member.role === 'Organizer' ? `${firstName(person.name)} organised it` : getTiming(trip).short}</span>

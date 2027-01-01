@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Lock, Plus, Receipt } from 'lucide-react';
+import DayPicker from '../../components/DayPicker';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import MemberAvatar from '../../components/MemberAvatar';
@@ -340,7 +341,7 @@ export default function TripExpensesTab({ trip, readOnly = false }) {
 
             <div>
               <label htmlFor="expense-date" className="field-label">When</label>
-              <input id="expense-date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="field" />
+              <DayPicker id="expense-date" label="When" value={form.date} onChange={(date) => setForm({ ...form, date })} />
             </div>
 
             {error && (
